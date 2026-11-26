@@ -155,7 +155,7 @@ export function AwwwardsNav({
     onOpenChangeRef.current?.(opening);
 
     if (opening) {
-      gsap.to(nav, { height: EXPANDED_HEIGHT, duration: 0.75, ease: "power4.inOut" });
+      gsap.to(nav, { height: placement === "top" ? 270 : EXPANDED_HEIGHT, duration: 0.75, ease: "power4.inOut" });
       gsap.to(navItems, {
         opacity: 0,
         duration: 0.1,
@@ -208,7 +208,7 @@ export function AwwwardsNav({
       ref={navRef}
       className={cn(
         placement === "top" ? "fixed top-3 left-1/2 z-50 -translate-x-1/2" : "fixed bottom-6 left-1/2 z-50 -translate-x-1/2",
-        placement === "top" ? "w-[min(1120px,94vw)]" : "w-[min(680px,92vw)]",
+        placement === "top" ? "w-[min(720px,94vw)]" : "w-[min(680px,92vw)]",
         "h-[60px] overflow-hidden rounded-xl border backdrop-blur-xl",
         "border-black/10 bg-white/70 dark:border-white/25 dark:bg-black/75",
         className,

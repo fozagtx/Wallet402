@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { HeroBackground } from "@/components/hero-background";
 import { ThoughtAnimation } from "@/components/thought-animation";
 import { ProductAnimation } from "@/components/product-animation";
@@ -14,64 +14,41 @@ import { APP_NAME } from "@/lib/config";
 // The ribbon in brand colours: coral face, peach / lavender / paper folds.
 const RIBBON = { face: "#f6a19a", foldA: "#ffcf8a", foldB: "#c9b7f2", foldC: "#fffdf9" };
 
-const NAV_ITEMS = [
-  { label: "How it works", href: "#how" },
-  { label: "Features", href: "#features" },
-  { label: "Invoices", href: "/invoices" },
-  { label: "Products", href: "/products" },
-];
-
-// Phones get fewer, shorter entries so the bar never overflows.
-const NAV_ITEMS_PHONE: typeof NAV_ITEMS = [];
-const NAV_COLUMNS_PHONE = [
+// One clean bar: logo, a "More" menu, Sign in. Everything else lives in the menu.
+const NAV_COLUMNS = [
+  {
+    title: "Explore",
+    links: [
+      { label: "How it works", href: "#how" },
+      { label: "Selling", href: "#sell" },
+      { label: "Features", href: "#features" },
+    ],
+  },
   {
     title: "App",
     links: [
       { label: "New invoice", href: "/invoices/new" },
-      { label: "All invoices", href: "/invoices" },
-      { label: "Sell a skill", href: "/products/new" },
-      { label: "Your products", href: "/products" },
+      { label: "Invoices", href: "/invoices" },
+      { label: "Products", href: "/products" },
     ],
   },
   {
-    title: "More",
+    title: "For agents",
     links: [
-      { label: "How it works", href: "#how" },
-      { label: "Pay over x402", href: "#features" },
       { label: "Product catalog", href: "/api/catalog" },
+      { label: "Pay over x402", href: "#features" },
     ],
   },
 ];
-const PHONE = "(max-width: 639px)";
-const subscribePhone = (cb: () => void) => {
-  const m = window.matchMedia(PHONE);
-  m.addEventListener("change", cb);
-  return () => m.removeEventListener("change", cb);
-};
 
-const NAV_COLUMNS = [
-  { title: "Invoices", links: [{ label: "New invoice", href: "/invoices/new" }, { label: "All invoices", href: "/invoices" }] },
-  { title: "Products", links: [{ label: "How selling works", href: "#sell" }, { label: "Sell a skill", href: "/products/new" }, { label: "Your products", href: "/products" }] },
-  { title: "For agents", links: [{ label: "Product catalog", href: "/api/catalog" }, { label: "Pay over x402", href: "#features" }] },
-  {
-    title: "Built with",
-    links: [
-      { label: "ElevenLabs", href: "https://elevenlabs.io" },
-      { label: "Firecrawl", href: "https://firecrawl.dev" },
-      { label: "Pollar", href: "https://pollar.xyz" },
-    ],
-  },
-];
 
 export function Landing({ onSignIn }: { onSignIn: () => void }) {
-  const phone = useSyncExternalStore(subscribePhone, () => window.matchMedia(PHONE).matches, () => false);
   return (
     <>
       <AwwwardsNav
-        key={phone ? "phone" : "wide"}
         placement="top"
-        items={phone ? NAV_ITEMS_PHONE : NAV_ITEMS}
-        columns={phone ? NAV_COLUMNS_PHONE : NAV_COLUMNS}
+        items={[]}
+        columns={NAV_COLUMNS}
         className="border-line bg-surface/80 shadow-[0_20px_50px_-30px_rgba(29,23,48,.45)]"
         start={<span className="text-[17px] font-semibold tracking-[-0.03em] text-ink">{APP_NAME}</span>}
         end={
