@@ -11,7 +11,7 @@ export async function GET(req: Request) {
     .limit(500);
   const posts = (res.data ?? []) as unknown as { slug: string; title: string; price_cents: number; profiles: { display_name: string } }[];
   const lines = [
-    "# TalkTuapay",
+    "# Pennyread",
     "",
     "> Independent writers' posts, readable by AI agents for a small price per read in USDC on Solana (devnet), paid over x402.",
     "",

@@ -1,6 +1,6 @@
 // Every network and money constant in one place. Devnet only.
 
-export const APP_NAME = "TalkTuapay";
+export const APP_NAME = "Pennyread";
 
 export const RPC_URL = process.env.NEXT_PUBLIC_RPC_URL || "https://api.devnet.solana.com";
 export const EXPLORER = (sig: string) => `https://explorer.solana.com/tx/${sig}?cluster=devnet`;

@@ -4,7 +4,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * TalkTuapay palette.
+ * Pennyread palette.
  * Audience: freelancers billing from a phone, and judges seeing a demo once.
  * Warm paper and ink everywhere. Colour lives only in the hero's live gradient.
  * Green means paid, red means something needs fixing. Use nothing outside this list.

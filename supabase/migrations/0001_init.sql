@@ -1,4 +1,4 @@
--- TalkTuapay schema. Sign-in is Pollar, so owner_id holds the Pollar userId (text).
+-- Pennyread schema. Sign-in is Pollar, so owner_id holds the Pollar userId (text).
 -- Every table has RLS on and no policies: anon and authenticated roles see nothing.
 -- The Next.js server reads and writes with the service role, scoping every query
 -- to the verified Pollar user (src/lib/db/server.ts).

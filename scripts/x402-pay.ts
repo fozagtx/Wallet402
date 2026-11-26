@@ -1,4 +1,4 @@
-// Demo AI-agent payer. Pays a TalkTuapay invoice or product over x402 (v2, exact, Solana devnet).
+// Demo AI-agent payer. Pays a Pennyread invoice or product over x402 (v2, exact, Solana devnet).
 //
 //   AGENT_KEYPAIR=~/.config/solana/agent.json node --experimental-strip-types scripts/x402-pay.ts <url>
 //
