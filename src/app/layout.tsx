@@ -11,11 +11,11 @@ const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 const DESCRIPTION = "Get paid when AI reads your work. Gate your best posts: people read the start free, AI agents pay per read in USDC on Solana."
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://talktuapay.vercel.app"),
-  title: { default: "TalkTuapay", template: "%s · TalkTuapay" },
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://pennypay.vercel.app"),
+  title: { default: "Pennypay", template: "%s · Pennypay" },
   description: DESCRIPTION,
-  openGraph: { type: "website", siteName: "TalkTuapay", title: "TalkTuapay: get paid when AI reads your work", description: DESCRIPTION },
-  twitter: { card: "summary_large_image", title: "TalkTuapay: get paid when AI reads your work", description: DESCRIPTION },
+  openGraph: { type: "website", siteName: "Pennypay", title: "Pennypay: get paid when AI reads your work", description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: "Pennypay: get paid when AI reads your work", description: DESCRIPTION },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

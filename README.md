@@ -1,12 +1,12 @@
-# TalkTuapay
+# Pennypay
 
 Get paid when AI reads your work: gate your best posts so people read the start free and AI agents pay per read in USDC on Solana.
 
-Live: https://talktuapay.vercel.app (Solana devnet, test USDC only)
+Live: https://pennypay.vercel.app (Solana devnet, test USDC only)
 
 ## Why
 
-AI answers give readers the gist of a post without a click. Writers lose the traffic that paid them, and earn nothing from the reads AI does. Guides and how-to content are hit hardest. Big publishers now have tools for this (Cloudflare pay per crawl, AWS CloudFront per-request USDC). Independent writers on Substack, Ghost, Medium or their own blog don't. TalkTuapay is that tool, with no CDN and no code.
+AI answers give readers the gist of a post without a click. Writers lose the traffic that paid them, and earn nothing from the reads AI does. Guides and how-to content are hit hardest. Big publishers now have tools for this (Cloudflare pay per crawl, AWS CloudFront per-request USDC). Independent writers on Substack, Ghost, Medium or their own blog don't. Pennypay is that tool, with no CDN and no code.
 
 ## What is it?
 
@@ -55,8 +55,8 @@ Agents find gated posts at `/llms.txt` and `/api/catalog`.
 Requires Node.js 22 or newer.
 
 ```bash
-git clone https://github.com/fozagtx/Talktuapay.git
-cd Talktuapay
+git clone https://github.com/fozagtx/Pennypay.git
+cd Pennypay
 npm install
 cp .env.example .env.local   # then fill in the keys
 ```
@@ -87,7 +87,7 @@ Open http://localhost:3000, sign in, then:
 To pay as an AI agent, run the demo agent with its own devnet keypair (holding devnet USDC from faucet.circle.com):
 
 ```bash
-AGENT_KEYPAIR=~/.config/solana/agent.json npm run agent:pay -- https://talktuapay.vercel.app/api/p/<slug>/buy
+AGENT_KEYPAIR=~/.config/solana/agent.json npm run agent:pay -- https://pennypay.vercel.app/api/p/<slug>/buy
 ```
 
 ## Configuration

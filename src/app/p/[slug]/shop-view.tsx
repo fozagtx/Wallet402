@@ -23,7 +23,7 @@ type Preview = {
 };
 type Unlocked = { title: string; markdown: string; original: string | null; receipt: string };
 
-const KEY = (slug: string) => `talktuapay.receipt.${slug}`;
+const KEY = (slug: string) => `pennypay.receipt.${slug}`;
 
 /** The public page of a gated post: free teaser, then pay per read to unlock the rest. */
 export default function ReaderView() {

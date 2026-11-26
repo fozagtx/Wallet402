@@ -5,7 +5,7 @@ import { join } from "node:path";
 // The social card is the sign-in panel, full width: a fine ASCII field, a soft
 // colour bloom with dithered pixels at its edge, and one short line in the middle.
 
-export const alt = "TalkTuapay: get paid when AI reads your work. USDC on Solana.";
+export const alt = "Pennypay: get paid when AI reads your work. USDC on Solana.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -134,7 +134,7 @@ export default async function Image() {
               ))}
             </div>
           </div>
-          <div style={{ fontSize: 26, fontWeight: 600, letterSpacing: -0.8 }}>TalkTuapay</div>
+          <div style={{ fontSize: 26, fontWeight: 600, letterSpacing: -0.8 }}>Pennypay</div>
         </div>
 
         {/* the line, centred */}
