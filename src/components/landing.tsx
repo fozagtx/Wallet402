@@ -8,6 +8,8 @@ import { AwwwardsNav } from "@/components/ui/awwwards-nav";
 import { FeatureCopy, Panel, ResearchBentoGrid } from "@/components/ui/research-bento-grid";
 import { SiElevenlabs, SiSolana, SiSupabase } from "react-icons/si";
 import { TwistingRibbon } from "@/components/ui/twisting-ribbon";
+import { MagneticSpotlightMarquee } from "@/components/ui/magnetic-spotlight-marquee";
+import { PRODUCT_TILES } from "@/lib/product-tiles";
 import { APP_NAME } from "@/lib/config";
 
 // The ribbon in brand colours: coral face, peach / lavender / paper folds.
@@ -91,6 +93,22 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
           </div>
         </div>
       </section>
+
+      {/* The strip of product covers follows the cursor; the words part around it. */}
+      <MagneticSpotlightMarquee
+        className="min-h-[760px]"
+        images={PRODUCT_TILES}
+        restOffset={phone ? 230 : 260}
+        navEmail=""
+        navLinks=""
+        title={["Know it.", "Sell it."]}
+        subtitle={["Sell to humans", "and AI agents"]}
+        paragraphs={[
+          ["Say what you’re good at.", "Link the work you’ve shipped.", "The agent writes the product from it."],
+          ["Every section cites a real page.", "People pay with a link.", "Agents pay over x402. USDC on Solana."],
+        ]}
+        footerText="Example covers. Real products are on the market."
+      />
 
       <div className="px-4 md:px-8">
         <HowItWorks />
