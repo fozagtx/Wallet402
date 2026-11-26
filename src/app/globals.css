@@ -88,7 +88,7 @@ body {
 .orb-core { animation: orb-core 2.4s ease-in-out infinite; }
 .wave-bar { height: 6px; animation: wave 0.9s ease-in-out infinite; }
 
-/* Thought animation: the sentence forms in a cloud, words fly into invoice fields */
+/* Thought animation: the sentence forms in a cloud, then the product assembles */
 @keyframes think-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes puff { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.04); } }
 @keyframes land { 0% { opacity: 0; transform: translateY(-10px); filter: blur(3px); } 100% { opacity: 1; transform: none; filter: none; } }

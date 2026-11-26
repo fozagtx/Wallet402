@@ -3,7 +3,7 @@ import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { claude } from "@/lib/agent/claude";
 import { AGENT_MODEL } from "@/lib/config";
-import { BuiltProduct, InvoiceDraft, JOBS, ProductBrief, type JobType } from "@/lib/schemas";
+import { BuiltProduct, ProductBrief } from "@/lib/schemas";
 
 async function structured<T extends z.ZodTypeAny>(schema: T, system: string, user: string, maxTokens = 2048): Promise<z.infer<T>> {
   const res = await claude().messages.parse({
@@ -19,16 +19,6 @@ async function structured<T extends z.ZodTypeAny>(schema: T, system: string, use
 
 const NO_GUESS = "Never guess or invent a value. If something is not stated, return null for it.";
 
-/** Step 1 of the agent chain: transcript to draft fields, with a fixed prompt and schema. */
-export function parseInvoiceTranscript(transcript: string, today: string) {
-  return structured(
-    InvoiceDraft,
-    `You turn a freelancer's spoken invoice into fields. Today is ${today}. Amounts are in US dollars; read spoken numbers as full amounts ("eight hundred" = 800). ${NO_GUESS}`,
-    transcript,
-    1024,
-  );
-}
-
 export function parseProductBrief(transcript: string) {
   return structured(
     ProductBrief,
@@ -36,12 +26,6 @@ export function parseProductBrief(transcript: string) {
     transcript,
     512,
   );
-}
-
-/** Paste fallback: the same schema a Firecrawl job would fill, from pasted text. */
-export function extractFromText<J extends JobType>(job: J, text: string) {
-  const { schema, prompt } = JOBS[job];
-  return structured(schema, `${prompt} Use only the text given. ${NO_GUESS}`, text.slice(0, 40_000), 2048);
 }
 
 /** Writes the product only from scraped past work and the spoken brief. */

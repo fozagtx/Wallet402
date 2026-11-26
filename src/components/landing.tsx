@@ -2,7 +2,6 @@
 
 import { useSyncExternalStore, type ReactNode } from "react";
 import { HeroBackground } from "@/components/hero-background";
-import { ThoughtAnimation } from "@/components/thought-animation";
 import { ProductAnimation } from "@/components/product-animation";
 import { UsdcOnSolana } from "@/components/brand-logos";
 import { AwwwardsNav } from "@/components/ui/awwwards-nav";
@@ -17,7 +16,7 @@ const RIBBON = { face: "#f6a19a", foldA: "#ffcf8a", foldB: "#c9b7f2", foldC: "#f
 // One clean bar: logo, a "More" menu, two links, Sign in. Phones drop the two links.
 const NAV_ITEMS = [
   { label: "How it works", href: "#how" },
-  { label: "Features", href: "#features" },
+  { label: "Market", href: "/market" },
 ];
 const PHONE = "(max-width: 639px)";
 const subscribePhone = (cb: () => void) => {
@@ -30,23 +29,22 @@ const NAV_COLUMNS = [
     title: "Explore",
     links: [
       { label: "How it works", href: "#how" },
-      { label: "Selling", href: "#sell" },
       { label: "Features", href: "#features" },
+      { label: "Market", href: "/market" },
     ],
   },
   {
-    title: "App",
+    title: "Sell",
     links: [
-      { label: "New invoice", href: "/invoices/new" },
-      { label: "Invoices", href: "/invoices" },
-      { label: "Products", href: "/products" },
+      { label: "New product", href: "/products/new" },
+      { label: "Your products", href: "/products" },
     ],
   },
   {
     title: "For agents",
     links: [
       { label: "Product catalog", href: "/api/catalog" },
-      { label: "Pay over x402", href: "#features" },
+      { label: "Buy over x402", href: "#features" },
     ],
   },
 ];
@@ -77,23 +75,25 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
         <div className="grid w-full max-w-6xl items-center gap-12 md:grid-cols-[1.05fr_1fr]">
           <div className="flex flex-col items-center text-center md:items-start md:text-left">
             <h1 className="text-balance text-[clamp(42px,6.6vw,84px)] font-semibold leading-[0.95] tracking-[-0.05em] text-ink">
-              Request money at the speed of thought.
+              Sell what you know at the speed of thought.
             </h1>
-            <p className="mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[19px] text-ink/70 md:justify-start">
-              <span>Say the invoice. Get paid in</span>
-              <UsdcOnSolana size={20} className="font-medium text-ink" />
-            </p>
-            <div className="mt-8">
+            <p className="mt-5 max-w-md text-pretty text-[19px] leading-snug text-ink/70">Say it. We build the product from your real work. People and AI agents buy it.</p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 md:justify-start">
               <CTA onClick={onSignIn}>Start talking</CTA>
+              <a href="/market" className="inline-flex min-h-12 items-center rounded-full border border-line bg-surface/70 px-6 text-[15px] font-medium text-ink backdrop-blur hover:bg-surface">
+                Browse the market
+              </a>
             </div>
+            <UsdcOnSolana size={18} className="mt-6 text-[14px] text-ink/70" />
           </div>
-          <ThoughtAnimation />
+          <div id="sell" className="scroll-mt-24">
+            <ProductAnimation />
+          </div>
         </div>
       </section>
 
       <div className="px-4 md:px-8">
         <HowItWorks />
-        <SellSection onSignIn={onSignIn} />
         <Features />
         <HeroBackground
           kind="mesh"
@@ -105,10 +105,10 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
           className="mx-auto mt-32 min-h-0 w-full max-w-6xl rounded-[28px] px-6 py-24"
         >
           <h2 className="max-w-2xl text-balance text-[clamp(30px,4.4vw,52px)] font-semibold leading-[1.02] tracking-[-0.04em] text-ink">
-            Bill while the work is still fresh.
+            Your know-how, for sale tonight.
           </h2>
           <div className="mt-8">
-            <CTA onClick={onSignIn}>Create your first invoice</CTA>
+            <CTA onClick={onSignIn}>Make your first product</CTA>
           </div>
         </HeroBackground>
         <footer className="mx-auto mt-16 flex w-full max-w-6xl flex-col gap-3 border-t border-line py-8 text-[13px] text-muted sm:flex-row sm:items-center sm:justify-between">
@@ -142,7 +142,7 @@ function SectionHead({ id, kicker, title }: { id: string; kicker: string; title:
 const STEPS: { title: string; body: string; ui: ReactNode }[] = [
   {
     title: "Say it",
-    body: "Who it's for, the work, the amount.",
+    body: "What you know, the format, the price.",
     ui: (
       <div className="flex items-center gap-3">
         <span className="flex h-9 items-center gap-[3px]">
@@ -150,23 +150,23 @@ const STEPS: { title: string; body: string; ui: ReactNode }[] = [
             <span key={i} className="w-[3px] rounded-full bg-ink/70" style={{ height: h }} />
           ))}
         </span>
-        <span className="text-[13px] text-ink/80">“Invoice Acme, $800, due in 7 days”</span>
+        <span className="text-[13px] text-ink/80">“Turn my landing page process into a checklist, $25”</span>
       </div>
     ),
   },
   {
-    title: "Paste two links",
-    body: "The client's page and the work you delivered.",
+    title: "Link your work",
+    body: "Portfolio, repos, case studies. Firecrawl reads them.",
     ui: (
       <div className="flex flex-col gap-1.5">
-        <Chip>acme.com/jobs/landing-page</Chip>
-        <Chip>acme-launch.vercel.app</Chip>
+        <Chip>github.com/you/site</Chip>
+        <Chip>you.dev/case-study</Chip>
       </div>
     ),
   },
   {
     title: "Hear it back",
-    body: "Client, total, due date, read aloud. Say confirm.",
+    body: "Title, price and sections read aloud. Say confirm.",
     ui: (
       <div className="flex items-center gap-3">
         <span className="grid h-9 w-9 place-items-center rounded-full bg-ink text-surface">
@@ -182,11 +182,11 @@ const STEPS: { title: string; body: string; ui: ReactNode }[] = [
   },
   {
     title: "Get paid",
-    body: "One link. Paid in USDC. Your list updates live.",
+    body: "People and AI agents buy it in USDC.",
     ui: (
       <div className="flex items-center justify-between rounded-xl border border-line bg-paper/60 px-3 py-2">
-        <span className="text-[13px] font-medium">Acme Inc.</span>
-        <span className="rounded-full bg-ok/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-ok">Paid</span>
+        <span className="text-[13px] font-medium">An AI agent bought it</span>
+        <span className="rounded-full bg-[#edff00] px-2 py-0.5 text-[11px] font-semibold text-black">+$25</span>
       </div>
     ),
   },
@@ -199,7 +199,7 @@ function Chip({ children }: { children: ReactNode }) {
 function HowItWorks() {
   return (
     <section className="mx-auto mt-24 w-full max-w-6xl">
-      <SectionHead id="how" kicker="How it works" title="From a sentence to a paid invoice in under two minutes." />
+      <SectionHead id="how" kicker="How it works" title="From a sentence to a product on sale in minutes." />
       <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {STEPS.map((s, i) => (
           <li key={s.title} className="surface flex flex-col p-5">
@@ -243,27 +243,27 @@ function PollarIcon({ className }: { className?: string }) {
 function Features() {
   return (
     <section className="mx-auto mt-32 w-full max-w-6xl">
-      <SectionHead id="features" kicker="Features" title="Everything checked before you hit send." />
+      <SectionHead id="features" kicker="Features" title="Built from your real work. Sold to anyone." />
       <div className="mt-10 overflow-hidden rounded-[22px]">
         <ResearchBentoGrid
           className="h-auto overflow-visible"
           brands={STACK}
           defaultSelectedBrand={0}
-          previousPrice={800}
-          monthlyPrice={750}
+          previousPrice={49}
+          monthlyPrice={25}
           userLabel="You"
           collaboratorLabel="Agent"
           copy={{
             showcaseTitle: "Five tools, one sentence.",
-            showcaseDescription: "ElevenLabs hears you. Firecrawl reads the pages. Pollar signs you in and moves the USDC. Supabase keeps it live. Solana settles it.",
+            showcaseDescription: "ElevenLabs hears you. Firecrawl reads your work. Pollar signs you in and moves the USDC. Supabase keeps it live. Solana settles it.",
             pricingTitle: (
               <>
-                Catches the wrong amount.
+                Your price.
                 <br />
-                Before it&rsquo;s sent.
+                Paid in USDC.
               </>
             ),
-            pricingDescription: "You said $800, the job post says $750. You pick one before the link exists.",
+            pricingDescription: "Buyers pay the exact price on Solana. A wrong amount never unlocks the product.",
             pauseTitle: (
               <>
                 Hear it back.
@@ -271,50 +271,46 @@ function Features() {
                 Say confirm.
               </>
             ),
-            activeDescription: "Client, total, currency and due date, read aloud. Nothing goes out until you confirm.",
-            pausedDescription: "Confirmed. The payment link is ready to send.",
-            buttonLabel: "Confirm",
-            buttonPressedLabel: "Sent",
+            activeDescription: "Title, price and every section read aloud. Nothing is listed until you confirm.",
+            pausedDescription: "Listed. People and agents can buy it now.",
+            buttonLabel: "List it",
+            buttonPressedLabel: "Listed",
           }}
         />
         <div className="grid gap-2.5 bg-[#eeeeeb] p-2 pt-0 sm:gap-3 sm:p-3 sm:pt-0 md:grid-cols-3">
-          <BentoPanel title="Every field shows its source" body="Name, email, rate and proof each link to the page they came from.">
+          <BentoPanel title="Every section cites real work" body="Nothing is invented. Each section links to the page it came from.">
             <div className="flex flex-col gap-1.5">
               {[
-                ["Client", "Acme Inc.", "acme.com/about"],
-                ["Rate", "$100 / hour", "acme.com/jobs/42"],
-              ].map(([k, v, src]) => (
-                <div key={k} className="rounded-[9px] border border-black/[0.1] bg-white/70 px-3 py-2">
-                  <div className="flex justify-between text-[11px] text-zinc-500">
-                    <span>{k}</span>
-                    <span className="underline decoration-black/20 underline-offset-2">from {src}</span>
-                  </div>
-                  <div className="text-[14px] font-medium tracking-[-0.02em]">{v}</div>
+                ["Structure the hero first", "you.dev/case-study"],
+                ["Ship the copy before the colours", "github.com/you/site"],
+              ].map(([h, src]) => (
+                <div key={h} className="rounded-[9px] border border-black/[0.1] bg-white/70 px-3 py-2">
+                  <div className="text-[14px] font-medium tracking-[-0.02em]">{h}</div>
+                  <div className="text-[11px] text-zinc-500 underline decoration-black/20 underline-offset-2">from {src}</div>
                 </div>
               ))}
             </div>
           </BentoPanel>
-          <BentoPanel title="AI agents pay too" body="The same invoice answers agents with HTTP 402 and takes USDC over x402.">
+          <BentoPanel title="AI agents buy too" body="Every product answers agents with HTTP 402 and delivers after a USDC payment over x402.">
             <pre className="mono overflow-hidden rounded-[10px] bg-zinc-950 p-3 text-[11px] leading-relaxed text-white/85">
-              {`GET /api/pay/…/x402
+              {`GET /api/p/landing-checklist/buy
 ← 402 Payment Required
-  800.00 USDC · solana
+  25.00 USDC · solana
 → PAYMENT-SIGNATURE
-← 200  status: paid`}
+← 200  sections: [ … ]`}
             </pre>
           </BentoPanel>
-          <BentoPanel title="Paid, live" body="The moment the USDC lands on Solana, the invoice flips to paid.">
+          <BentoPanel title="Sales, live" body="Every sale shows up the moment the USDC lands on Solana.">
             <div className="flex flex-col gap-1.5">
               {[
-                ["Acme Inc.", "$800", "Paid"],
-                ["Northwind", "$1,200", "Sent"],
-              ].map(([c, a, st]) => (
-                <div key={c} className="flex items-center justify-between rounded-[9px] border border-black/[0.1] bg-white/70 px-3 py-2 text-[13px]">
-                  <span className="font-medium">{c}</span>
-                  <span className="flex items-center gap-2">
-                    <span className="num">{a}</span>
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${st === "Paid" ? "bg-[#edff00] text-black" : "bg-black/[0.06] text-zinc-500"}`}>{st}</span>
+                ["A person", "paid with a link"],
+                ["An AI agent", "paid over x402"],
+              ].map(([who, via]) => (
+                <div key={who} className="flex items-center justify-between rounded-[9px] border border-black/[0.1] bg-white/70 px-3 py-2 text-[13px]">
+                  <span>
+                    <span className="font-medium">{who}</span> <span className="text-zinc-500">{via}</span>
                   </span>
+                  <span className="rounded-full bg-[#edff00] px-2 py-0.5 text-[10px] font-semibold text-black">+$25</span>
                 </div>
               ))}
             </div>
@@ -331,30 +327,5 @@ function BentoPanel({ title, body, children }: { title: string; body: string; ch
       <div className="absolute inset-x-5 top-5 sm:inset-x-7 sm:top-7">{children}</div>
       <FeatureCopy title={title}>{body}</FeatureCopy>
     </Panel>
-  );
-}
-
-// ─── Sell what you know ──────────────────────────────────────────────────────
-
-function SellSection({ onSignIn }: { onSignIn: () => void }) {
-  return (
-    <section className="mx-auto mt-32 grid w-full max-w-6xl items-center gap-12 md:grid-cols-[1fr_1.05fr]">
-      <div id="sell" className="order-2 scroll-mt-24 md:order-1">
-        <ProductAnimation />
-      </div>
-      <div className="order-1 md:order-2">
-        <p className="text-[13px] font-medium text-muted">Sell what you know</p>
-        <h2 className="mt-2 text-balance text-[clamp(30px,4vw,48px)] font-semibold leading-[1.02] tracking-[-0.04em]">
-          Turn a skill into a product by talking about it.
-        </h2>
-        <p className="mt-4 max-w-md text-[17px] leading-snug text-ink/70">
-          Say what you’re good at and link your past work. The agent builds it from what you actually did. People and AI agents buy it.
-        </p>
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <CTA onClick={onSignIn}>Make a product</CTA>
-          <UsdcOnSolana size={18} className="text-[14px] text-ink/80" />
-        </div>
-      </div>
-    </section>
   );
 }

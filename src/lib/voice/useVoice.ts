@@ -41,11 +41,11 @@ export function useVoice(fetcher: Fetcher = fetch) {
   }, []);
 
   /**
-   * Reads back a saved invoice or product. The server builds the line from the
+   * Reads back a saved product. The server builds the line from the
    * record, so the spoken numbers are the ones on screen. Resolves when playback ends.
    */
   const readBack = useCallback(
-    async (target: { kind: "invoice" | "product"; id: string }) => {
+    async (target: { kind: "product"; id: string }) => {
       audioRef.current?.pause();
       setSpeaking(true);
       try {

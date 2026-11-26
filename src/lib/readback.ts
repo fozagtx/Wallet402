@@ -13,16 +13,6 @@ export function spokenDate(iso: string | null) {
   return d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 }
 
-export function invoiceScript(i: { client: string | null; work: string | null; total_cents: number; due_date: string | null; proof: string | null }) {
-  return [
-    `Invoice for ${i.client || "a client with no name yet"}.`,
-    `${i.work || "Work delivered"}, ${spokenAmount(i.total_cents)}.`,
-    `Due ${spokenDate(i.due_date)}.`,
-    i.proof ? `Delivered work: ${i.proof}.` : "No delivered work link.",
-    "Say confirm, or tap edit to change anything.",
-  ].join(" ");
-}
-
 export function productScript(p: { title: string; format: string; price_cents: number; sections: number; summary: string | null }) {
   return [
     `${p.title}. A ${p.format.replace("-", " ")} with ${p.sections} section${p.sections === 1 ? "" : "s"}.`,

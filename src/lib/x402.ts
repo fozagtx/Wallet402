@@ -67,7 +67,7 @@ export async function settle(header: string, req: Requirement): Promise<Settled>
   if (!tx) throw new X402Error("invalid_payload", "The payment has no transaction.");
   const a = payload.accepted ?? {};
   if (a.amount !== req.amount || a.payTo !== req.payTo || a.asset !== req.asset || a.network !== req.network) {
-    throw new X402Error("invalid_payment_requirements", "The payment doesn't match this invoice's requirements.");
+    throw new X402Error("invalid_payment_requirements", "The payment doesn't match this product's price.");
   }
   // Our own pre-send check: exactly one USDC TransferChecked, to the payout ATA, for the exact amount.
   try {

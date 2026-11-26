@@ -11,7 +11,7 @@ import { kindDefaults } from "@/lib/gradient-engine";
 import { useAccount } from "@/lib/pollar/useAccount";
 
 /** Only same-site paths are allowed as the place to land after sign-in. */
-const safeNext = (n: string | null) => (n && n.startsWith("/") && !n.startsWith("//") ? n : "/invoices");
+const safeNext = (n: string | null) => (n && n.startsWith("/") && !n.startsWith("//") ? n : "/products");
 
 export default function SigninView() {
   const { isAuthenticated, openLogin } = useAccount();

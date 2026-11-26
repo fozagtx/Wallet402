@@ -8,8 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "agent:pay": "node --experimental-strip-types scripts/x402-pay.ts",
-    "test:live": "vitest run --config tests/vitest.live.ts"
+    "agent:pay": "node --experimental-strip-types scripts/x402-pay.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

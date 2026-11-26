@@ -65,7 +65,7 @@ export function checkTransferTx(txBase64: string, want: { mint: string; payTo: s
   const acct = (n: number) => keys[ix.accountKeyIndexes[n]]?.toBase58();
   // TransferChecked accounts: [source, mint, destination, authority]
   if (acct(1) !== want.mint) throw new Error("The transfer isn't USDC.");
-  if (!destinations.includes(acct(2) ?? "")) throw new Error("The transfer doesn't go to the invoice's payout wallet.");
+  if (!destinations.includes(acct(2) ?? "")) throw new Error("The transfer doesn't go to the seller's payout wallet.");
   const data = Buffer.from(ix.data);
   const amount = data.readBigUInt64LE(1);
   if (amount !== want.amount) throw new Error(`The transfer is for ${amount} base units, the price is ${want.amount}.`);

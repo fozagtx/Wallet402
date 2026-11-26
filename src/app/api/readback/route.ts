@@ -1,27 +1,16 @@
 import { db, must } from "@/lib/db/server";
 import { fail, Invalid } from "@/lib/http";
-import { getInvoice } from "@/lib/invoices";
-import { invoiceScript, productScript } from "@/lib/readback";
+import { productScript } from "@/lib/readback";
 import { owner } from "@/lib/session";
 import { elevenLabsReady, localize, speak } from "@/lib/voice/elevenlabs";
 
-/** Reads back the saved invoice or product (never free text), in the user's language. */
+/** Reads back the saved product (never free text), in the user's language. */
 export async function POST(req: Request) {
   try {
     const { userId } = await owner(req);
     const { kind, id, language } = await req.json();
     let english: string;
-    if (kind === "invoice") {
-      const inv = await getInvoice(userId, String(id));
-      const client = inv.client_id ? (await db().from("clients").select("legal_name").eq("id", inv.client_id).maybeSingle()).data : null;
-      english = invoiceScript({
-        client: client?.legal_name || inv.client_hint,
-        work: inv.work_title,
-        total_cents: inv.total_cents,
-        due_date: inv.due_date,
-        proof: inv.work_url ? inv.work_title || new URL(inv.work_url).hostname : null,
-      });
-    } else if (kind === "product") {
+    if (kind === "product") {
       const p = must(await db().from("products").select("title, format, price_cents, sections, summary").eq("id", String(id)).eq("owner_id", userId).maybeSingle(), "Product") as {
         title: string; format: string; price_cents: number; sections: unknown[]; summary: string | null;
       };

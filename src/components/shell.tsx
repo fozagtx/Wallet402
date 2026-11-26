@@ -7,20 +7,20 @@ import { usePollar, WalletButton } from "@pollar/react";
 import { APP_NAME } from "@/lib/config";
 
 const NAV = [
-  { href: "/invoices", label: "Invoices" },
   { href: "/products", label: "Products" },
+  { href: "/market", label: "Market" },
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const { isAuthenticated } = usePollar();
-  const publicPage = path.startsWith("/pay/") || path.startsWith("/p/");
+  const publicPage = path.startsWith("/p/") || path === "/market";
   // The landing page has its own single top nav.
   const landing = (path === "/" && !isAuthenticated) || path === "/signin";
   return (
     <div className="flex w-full flex-1 flex-col">
       {landing ? null : <header className="relative z-10 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-4 md:flex-nowrap md:px-8">
-        <Link href={isAuthenticated && !publicPage ? "/invoices" : "/"} className="flex items-baseline gap-2">
+        <Link href={isAuthenticated && !publicPage ? "/products" : "/"} className="flex items-baseline gap-2">
           <span className="text-[19px] font-semibold tracking-[-0.03em]">{APP_NAME}</span>
         </Link>
         {isAuthenticated && !publicPage ? (
