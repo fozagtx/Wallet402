@@ -16,7 +16,7 @@ export type Candidate = { url: string; title: string | null };
 export const cleanTitle = (t: string) => t.replace(/\s+[|·–—-]\s+[^|·–—-]+$/, "").trim();
 
 // Pages that are almost never a post.
-const NOT_A_POST = /\/(tag|tags|category|categories|author|authors|page|search|about|contact|privacy|terms|login|signin|signup|subscribe|archive|feed|rss|sitemap|cdn-cgi)(\/|$)|\.(xml|png|jpe?g|gif|svg|webp|pdf|css|js)$/i;
+const NOT_A_POST = /\/(tag|tags|category|categories|author|authors|page|search|about|contact|privacy|terms|login|signin|signup|subscribe|archive|feed|rss|sitemap|cdn-cgi|comments|comment)(\/|$)|\.(xml|png|jpe?g|gif|svg|webp|pdf|css|js)$/i;
 
 /** Lists likely post URLs on the writer's site, same host only, newest-looking first. */
 export async function mapSite(siteUrl: string, limit = 40): Promise<Candidate[]> {
