@@ -7,46 +7,135 @@ import { usePollar, WalletButton } from "@pollar/react";
 import { APP_NAME } from "@/lib/config";
 
 const NAV = [
-  { href: "/products", label: "Products" },
-  { href: "/market", label: "Market" },
-];
+  { href: "/products", label: "Products", match: (p: string) => p === "/products" || (p.startsWith("/products/") && p !== "/products/new"), icon: "grid" },
+  { href: "/products/new", label: "New product", match: (p: string) => p === "/products/new", icon: "plus" },
+  { href: "/market", label: "Market", match: (p: string) => p === "/market", icon: "store" },
+] as const;
+
+function Icon({ name }: { name: (typeof NAV)[number]["icon"] | "bot" }) {
+  const common = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+  if (name === "grid")
+    return (
+      <svg {...common}>
+        <rect x="3.5" y="3.5" width="7" height="7" rx="2" />
+        <rect x="13.5" y="3.5" width="7" height="7" rx="2" />
+        <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
+        <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
+      </svg>
+    );
+  if (name === "plus")
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 8v8M8 12h8" />
+      </svg>
+    );
+  if (name === "store")
+    return (
+      <svg {...common}>
+        <path d="M4 9.5 5.5 4h13L20 9.5" />
+        <path d="M4 9.5c0 1.4 1.1 2.5 2.7 2.5S9.3 10.9 9.3 9.5c0 1.4 1.2 2.5 2.7 2.5s2.7-1.1 2.7-2.5c0 1.4 1.1 2.5 2.6 2.5S20 10.9 20 9.5" />
+        <path d="M5.5 12v8h13v-8" />
+      </svg>
+    );
+  return (
+    <svg {...common}>
+      <rect x="4" y="8" width="16" height="12" rx="3" />
+      <path d="M12 4v4M9 13h.01M15 13h.01M9 17h6" />
+    </svg>
+  );
+}
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const { isAuthenticated } = usePollar();
-  const publicPage = path.startsWith("/p/") || path === "/market";
-  // The landing page has its own single top nav.
-  const landing = (path === "/" && !isAuthenticated) || path === "/signin";
+  // The landing and sign-in pages carry their own nav; a buyer's product page stays clean.
+  const bare = (path === "/" && !isAuthenticated) || path === "/signin";
+  const withSidebar = isAuthenticated && !bare && !path.startsWith("/p/");
+
+  if (bare) return <main className="flex w-full flex-1 flex-col">{children}</main>;
+
+  if (withSidebar)
+    return (
+      <div className="flex w-full flex-1">
+        {/* sidebar (desktop) */}
+        <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col border-r border-line bg-surface/70 px-4 py-5 backdrop-blur md:flex">
+          <Link href="/products" className="px-2 text-[19px] font-semibold tracking-[-0.03em]">
+            {APP_NAME}
+          </Link>
+          <nav className="mt-8 flex flex-col gap-1">
+            {NAV.map((s) => {
+              const on = s.match(path);
+              return (
+                <Link
+                  key={s.href}
+                  href={s.href}
+                  aria-current={on ? "page" : undefined}
+                  className={`flex min-h-11 items-center gap-3 rounded-[11px] px-3 text-[14px] font-medium transition-colors ${on ? "bg-ink text-surface" : "text-ink/70 hover:bg-sunk hover:text-ink"}`}
+                >
+                  <Icon name={s.icon} />
+                  {s.label}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="mt-8 px-3 text-[11px] font-medium uppercase tracking-wider text-muted">For agents</div>
+          <a href="/api/catalog" target="_blank" rel="noreferrer" className="mt-1 flex min-h-11 items-center gap-3 rounded-[11px] px-3 text-[14px] font-medium text-ink/70 hover:bg-sunk hover:text-ink">
+            <Icon name="bot" />
+            Catalog (x402)
+          </a>
+          <div className="mt-auto border-t border-line pt-4">
+            <WalletButton />
+          </div>
+        </aside>
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* top bar (phones) */}
+          <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur md:hidden">
+            <div className="flex items-center justify-between gap-3 px-4 py-3">
+              <Link href="/products" className="text-[18px] font-semibold tracking-[-0.03em]">
+                {APP_NAME}
+              </Link>
+              <div className="min-w-0 shrink-0">
+                <WalletButton />
+              </div>
+            </div>
+            <nav className="flex gap-1 overflow-x-auto px-3 pb-2">
+              {NAV.map((s) => (
+                <Link
+                  key={s.href}
+                  href={s.href}
+                  className={`flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium ${s.match(path) ? "bg-ink text-surface" : "text-ink/70"}`}
+                >
+                  <Icon name={s.icon} />
+                  {s.label}
+                </Link>
+              ))}
+            </nav>
+          </header>
+          <main className="flex-1 pt-6">{children}</main>
+        </div>
+      </div>
+    );
+
+  // Signed out on an app page or the market: a simple top bar with sign-in.
   return (
     <div className="flex w-full flex-1 flex-col">
-      {landing ? null : <header className="relative z-10 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-4 md:flex-nowrap md:px-8">
-        <Link href={isAuthenticated && !publicPage ? "/products" : "/"} className="flex items-baseline gap-2">
-          <span className="text-[19px] font-semibold tracking-[-0.03em]">{APP_NAME}</span>
+      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-4 md:px-8">
+        <Link href="/" className="text-[19px] font-semibold tracking-[-0.03em]">
+          {APP_NAME}
         </Link>
-        {isAuthenticated && !publicPage ? (
-          <nav className="order-last flex w-full items-center gap-1 text-sm md:order-none md:w-auto">
-            {NAV.map((s) => (
-              <Link
-                key={s.href}
-                href={s.href}
-                className={`flex min-h-11 items-center rounded-full px-3.5 ${path.startsWith(s.href) ? "bg-ink text-surface" : "text-muted hover:text-ink"}`}
-              >
-                {s.label}
-              </Link>
-            ))}
-          </nav>
-        ) : null}
-        {/* Pollar's own button: sign-in when signed out; wallet, balance and sign-out when signed in. */}
-        <div className="min-w-0 shrink-0">
-          {isAuthenticated ? (
-            <WalletButton />
-          ) : (
-            <Link href={`/signin?next=${encodeURIComponent(path)}`} className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-surface hover:bg-ink/85">
-              Sign in
+        <div className="flex items-center gap-2">
+          {path !== "/market" ? (
+            <Link href="/market" className="hidden min-h-11 items-center rounded-full px-4 text-sm text-muted hover:text-ink sm:inline-flex">
+              Market
             </Link>
-          )}
+          ) : null}
+          <Link href={`/signin?next=${encodeURIComponent(path)}`} className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-surface hover:bg-ink/85">
+            Sign in
+          </Link>
         </div>
-      </header>}
+      </header>
       <main className="flex-1">{children}</main>
     </div>
   );
