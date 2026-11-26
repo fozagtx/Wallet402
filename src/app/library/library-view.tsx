@@ -7,6 +7,7 @@ import { PageLoader } from "@/components/page-loader";
 import { Container, ErrorLine, hostOf } from "@/components/shell";
 import { publicApi } from "@/lib/client";
 import { fmtUsd } from "@/lib/money";
+import EXAMPLES from "@/lib/substack-examples.json";
 
 type Item = { slug: string; title: string; teaser: string | null; words: number; price_cents: number; author: string; original: string | null };
 
@@ -57,6 +58,27 @@ export default function LibraryView() {
           ))}
         </ul>
       </div>
+
+      {/* Real posts by other writers, shown only as examples: no price, nothing for sale, links to the original. */}
+      <section className="mt-16">
+        <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Examples from Substack</h2>
+        <p className="mt-1 max-w-xl text-[14px] text-muted">The kind of writing Pennyread is for. These writers aren’t on Pennyread and nothing here is for sale; each one opens on Substack.</p>
+        <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {EXAMPLES.map((x) => (
+            <li key={x.url}>
+              <a href={x.url} target="_blank" rel="noreferrer" className="surface flex h-full flex-col p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="text-[12px] text-muted">{x.publication}</span>
+                  <span className="shrink-0 rounded-full bg-sunk px-2 py-0.5 text-[11px] text-muted">Example</span>
+                </div>
+                <h3 className="mt-2 text-[17px] font-semibold leading-snug tracking-[-0.02em]">{x.title}</h3>
+                <p className="mt-1.5 line-clamp-3 text-[14px] text-ink/70">{x.description}</p>
+                <div className="mt-auto pt-4 text-[12px] text-muted">by {x.author} · read on Substack ↗</div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
     </Container>
   );
 }

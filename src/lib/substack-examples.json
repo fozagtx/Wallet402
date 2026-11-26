@@ -1,0 +1,79 @@
+[
+  {
+    "title": "San Francisco is back as the world’s leading tech hub",
+    "description": "Impressions from a week in San Fran spent visiting engineering teams at Cursor, OpenAI, Anthropic, Wispr, Factory, and more",
+    "url": "https://newsletter.pragmaticengineer.com/p/san-francisco-is-back",
+    "publication": "The Pragmatic Engineer",
+    "author": "Gergely Orosz"
+  },
+  {
+    "title": "State of the software engineering job market in 2026, part 2",
+    "description": "Deepdive into the tech jobs market with exclusive data revealing AI labs are more attractive than Big Tech, native mobile & frontend roles are declining, man...",
+    "url": "https://newsletter.pragmaticengineer.com/p/the-job-market-in-2026-part-2",
+    "publication": "The Pragmatic Engineer",
+    "author": "Gergely Orosz"
+  },
+  {
+    "title": "How software engineering is changing: a tale of two eras",
+    "description": "We invited readers to write about how building software changed, in an essay challenge. Many of you took part, and today we’re sharing the winning piece from...",
+    "url": "https://newsletter.pragmaticengineer.com/p/how-software-engineering-is-changing",
+    "publication": "The Pragmatic Engineer",
+    "author": "Gergely Orosz"
+  },
+  {
+    "title": "The complete beginner’s guide to coding with AI: from PRD",
+    "description": "A step-by-step walkthrough for non-technical people to create their first coding project using AI tools.",
+    "url": "https://www.lennysnewsletter.com/p/the-complete-beginners-guide-to-coding",
+    "publication": "Lenny's Newsletter",
+    "author": "Lenny Rachitsky"
+  },
+  {
+    "title": "10 growth tactics that never work",
+    "description": "Elena Verna shares 10 growth strategies that teams often try but don’t work, plus her 3 favorite growth frameworks, and advice for exploring a non-traditiona...",
+    "url": "https://www.lennysnewsletter.com/p/10-growth-tactics-that-never-work-elena-verna",
+    "publication": "Lenny's Newsletter",
+    "author": "Lenny Rachitsky"
+  },
+  {
+    "title": "How to describe your business as an equation",
+    "description": "And why you don’t fully understand your business until you can",
+    "url": "https://www.lennysnewsletter.com/p/the-math-formula-behind-your-business",
+    "publication": "Lenny's Newsletter",
+    "author": "Lenny Rachitsky"
+  },
+  {
+    "title": "Mantic Monday 10/17/22",
+    "description": "What do Sam Altman, Matt Bruenig, and the Sacramento Kings have in common? -- Are the polls wrong? -- CFTC vs. Everybody, Resolved YES. Free to play with pla...",
+    "url": "https://www.astralcodexten.com/p/mantic-monday-101722",
+    "publication": "Astral Codex Ten",
+    "author": "Scott Alexander"
+  },
+  {
+    "title": "Your Book Review: The History And Adventures Of An Atom",
+    "description": "That champion is Tobias Smollett's 1769 The History and Adventures of an Atom, a book of exquisite beauty and mind-numbing tedium, of obscurity ...",
+    "url": "https://www.astralcodexten.com/p/your-book-review-the-history-and",
+    "publication": "Astral Codex Ten",
+    "author": "Scott Alexander"
+  },
+  {
+    "title": "Rox",
+    "description": "Rox is a fuzzy acronym for Revenue Operating System. That is the long-term goal, to “run the world's revenue.” The official name is Rox Data ...",
+    "url": "https://www.notboring.co/p/rox",
+    "publication": "Not Boring",
+    "author": "Packy McCormick"
+  },
+  {
+    "title": "Snappr: Building API-First, Last",
+    "description": "From Self-Service Photography Marketplace to Visual Content Workflow Software",
+    "url": "https://www.notboring.co/p/snappr-building-api-first-last",
+    "publication": "Not Boring",
+    "author": "Packy McCormick"
+  },
+  {
+    "title": "America Spins on Westmag",
+    "description": "Building the Electric Stack by making motors and actuators next to drones and robots",
+    "url": "https://www.notboring.co/p/westmag",
+    "publication": "Not Boring",
+    "author": "Packy McCormick"
+  }
+]
