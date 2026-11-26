@@ -55,8 +55,8 @@ Agents find gated posts at `/llms.txt` and `/api/catalog`.
 Requires Node.js 22 or newer.
 
 ```bash
-git clone https://github.com/fozagtx/Talktuapay.git
-cd Talktuapay
+git clone https://github.com/fozagtx/Pennyread.git
+cd Pennyread
 npm install
 cp .env.example .env.local   # then fill in the keys
 ```
