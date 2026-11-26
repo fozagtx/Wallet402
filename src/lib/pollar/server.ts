@@ -39,6 +39,10 @@ export async function verifyPollarToken(token: string): Promise<Verified> {
     message?: string;
     content?: { userId: string; expiresAt: string | number; wallet?: unknown };
   };
+  // A wrong kind of key (e.g. a personal access token) is a setup problem, not the user's session.
+  if (body.code === "API_KEY_TYPE_NOT_ALLOWED" || body.code === "API_KEY_INVALID" || res.status === 403) {
+    throw new Error("Pollar rejected POLLAR_SECRET_KEY. It must be a Test-mode secret key (sec_testnet_…) from Developers > API keys.");
+  }
   if (!res.ok || body.code !== "SERVER_TOKEN_VERIFIED" || !body.content) {
     cache.delete(token);
     throw new Unauthorized(body.code === "SDK_AUTH_TOKEN_EXPIRED" ? "Your session expired. Sign in again." : "Sign in first.");
