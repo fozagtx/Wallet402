@@ -333,8 +333,9 @@ function InvoicePanel({ monthlyPrice, previousPrice, currency, locale, autoPlay,
   const reduceMotion = useReducedMotion();
   const [invoiceIndex, setInvoiceIndex] = React.useState(0);
   const formatPrice = React.useMemo(
-    () => new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 0 }),
-    [currency, locale],
+    // Whole dollars for big prices; cents when the price is under a dollar (e.g. $0.05 per read).
+    () => new Intl.NumberFormat(locale, { style: "currency", currency, minimumFractionDigits: monthlyPrice < 1 ? 2 : 0, maximumFractionDigits: monthlyPrice < 1 ? 2 : 0 }),
+    [currency, locale, monthlyPrice],
   );
   const invoices = [
     { label: "Invoice", price: previousPrice, previousPrice: null, accent: false },

@@ -8,14 +8,14 @@ import { SmoothScroll } from "@/components/smooth-scroll";
 const sans = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
-const DESCRIPTION = "Sell what you know at the speed of thought. Say it, link your past work, and sell the product to people and AI agents for USDC on Solana.";
+const DESCRIPTION = "Get paid when AI reads your work. Gate your best posts: people read the start free, AI agents pay per read in USDC on Solana."
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://talktuapay.vercel.app"),
   title: { default: "TalkTuapay", template: "%s · TalkTuapay" },
   description: DESCRIPTION,
-  openGraph: { type: "website", siteName: "TalkTuapay", title: "TalkTuapay: sell what you know at the speed of thought", description: DESCRIPTION },
-  twitter: { card: "summary_large_image", title: "TalkTuapay: sell what you know at the speed of thought", description: DESCRIPTION },
+  openGraph: { type: "website", siteName: "TalkTuapay", title: "TalkTuapay: get paid when AI reads your work", description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: "TalkTuapay: get paid when AI reads your work", description: DESCRIPTION },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

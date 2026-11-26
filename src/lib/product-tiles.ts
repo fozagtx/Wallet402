@@ -1,13 +1,13 @@
-// Product-cover tiles for the spotlight marquee: example covers drawn as SVG in the
+// Post-cover tiles for the spotlight marquee: example posts drawn as SVG in the
 // brand palette (no stock photos). Each is a data URI usable as an <img> src.
 
 const TILES = [
-  { kind: "Checklist", title: "Landing page launch", price: "$25", bg: ["#ffcf8a", "#f6a19a"] },
-  { kind: "Guide", title: "Cold email that gets replies", price: "$19", bg: ["#c9b7f2", "#f6a19a"] },
-  { kind: "Template", title: "Pitch deck, 10 slides", price: "$29", bg: ["#f6a19a", "#c9b7f2"] },
-  { kind: "Prompt pack", title: "UI copy prompts", price: "$12", bg: ["#ffcf8a", "#c9b7f2"] },
-  { kind: "Checklist", title: "Solana program audit", price: "$49", bg: ["#c9b7f2", "#ffcf8a"] },
-  { kind: "Guide", title: "Pricing your freelance work", price: "$15", bg: ["#f6a19a", "#ffcf8a"] },
+  { kind: "Engineering", title: "How I cut build time in half", price: "$0.05", bg: ["#ffcf8a", "#f6a19a"] },
+  { kind: "Teardown", title: "The pricing page that doubled signups", price: "$0.05", bg: ["#c9b7f2", "#f6a19a"] },
+  { kind: "Tutorial", title: "Solana program testing, start to finish", price: "$0.10", bg: ["#f6a19a", "#c9b7f2"] },
+  { kind: "Newsletter", title: "What I learned from 200 cold emails", price: "$0.02", bg: ["#ffcf8a", "#c9b7f2"] },
+  { kind: "Guide", title: "Postgres indexes, explained plainly", price: "$0.05", bg: ["#c9b7f2", "#ffcf8a"] },
+  { kind: "Essay", title: "Why our startup stopped using Kubernetes", price: "$0.03", bg: ["#f6a19a", "#ffcf8a"] },
 ];
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -36,7 +36,7 @@ function tile(t: (typeof TILES)[number], i: number) {
 <rect width="360" height="360" fill="url(#g)"/>
 <g font-family="ui-monospace,Menlo,monospace" font-size="13" fill="#1d1730" fill-opacity=".14">${ascii.map((l, r) => `<text x="20" y="${70 + r * 16}" xml:space="preserve">${esc(l)}</text>`).join("")}</g>
 <text x="24" y="40" font-family="Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#1d1730" fill-opacity=".7">${esc(t.kind)}</text>
-<rect x="270" y="20" width="66" height="30" rx="15" fill="#1d1730"/><text x="303" y="40" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#f7f7f5">${esc(t.price)}</text>
+<rect x="252" y="20" width="84" height="30" rx="15" fill="#1d1730"/><text x="294" y="40" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#f7f7f5">${esc(t.price)}</text>
 ${lines.map((l, k) => `<text x="24" y="${330 - (lines.length - 1 - k) * 34}" font-family="Helvetica,Arial,sans-serif" font-size="30" font-weight="700" letter-spacing="-1" fill="#1d1730">${esc(l)}</text>`).join("")}
 </svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;

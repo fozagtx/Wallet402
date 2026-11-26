@@ -1,8 +1,8 @@
 import { fail } from "@/lib/http";
 import { productBySlug } from "@/lib/payments";
-import { publicPreview } from "@/lib/products";
+import { publicPreview } from "@/lib/posts";
 
-/** Public preview of a listed product. The body is only sold, never shown here. */
+/** Public preview of a gated post: the teaser only. The full post is sold, never shown here. */
 export async function GET(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const p = await productBySlug((await params).slug);

@@ -7,9 +7,9 @@ import { usePollar, WalletButton } from "@pollar/react";
 import { APP_NAME } from "@/lib/config";
 
 const NAV = [
-  { href: "/products", label: "Products", match: (p: string) => p === "/products" || (p.startsWith("/products/") && p !== "/products/new"), icon: "grid" },
-  { href: "/products/new", label: "New product", match: (p: string) => p === "/products/new", icon: "plus" },
-  { href: "/market", label: "Market", match: (p: string) => p === "/market", icon: "store" },
+  { href: "/posts", label: "Earnings", match: (p: string) => p === "/posts" || (p.startsWith("/posts/") && p !== "/posts/import"), icon: "grid" },
+  { href: "/posts/import", label: "Import posts", match: (p: string) => p === "/posts/import", icon: "plus" },
+  { href: "/library", label: "Library", match: (p: string) => p === "/library", icon: "store" },
 ] as const;
 
 function Icon({ name }: { name: (typeof NAV)[number]["icon"] | "bot" }) {
@@ -60,7 +60,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="flex w-full flex-1">
         {/* sidebar (desktop) */}
         <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col border-r border-line bg-surface/70 px-4 py-5 backdrop-blur md:flex">
-          <Link href="/products" className="px-2 text-[19px] font-semibold tracking-[-0.03em]">
+          <Link href="/posts" className="px-2 text-[19px] font-semibold tracking-[-0.03em]">
             {APP_NAME}
           </Link>
           <nav className="mt-8 flex flex-col gap-1">
@@ -80,9 +80,9 @@ export function Shell({ children }: { children: ReactNode }) {
             })}
           </nav>
           <div className="mt-8 px-3 text-[11px] font-medium uppercase tracking-wider text-muted">For agents</div>
-          <a href="/api/catalog" target="_blank" rel="noreferrer" className="mt-1 flex min-h-11 items-center gap-3 rounded-[11px] px-3 text-[14px] font-medium text-ink/70 hover:bg-sunk hover:text-ink">
+          <a href="/llms.txt" target="_blank" rel="noreferrer" className="mt-1 flex min-h-11 items-center gap-3 rounded-[11px] px-3 text-[14px] font-medium text-ink/70 hover:bg-sunk hover:text-ink">
             <Icon name="bot" />
-            Catalog (x402)
+            llms.txt (x402)
           </a>
           <div className="mt-auto border-t border-line pt-4">
             <WalletButton />
@@ -93,7 +93,7 @@ export function Shell({ children }: { children: ReactNode }) {
           {/* top bar (phones) */}
           <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur md:hidden">
             <div className="flex items-center justify-between gap-3 px-4 py-3">
-              <Link href="/products" className="text-[18px] font-semibold tracking-[-0.03em]">
+              <Link href="/posts" className="text-[18px] font-semibold tracking-[-0.03em]">
                 {APP_NAME}
               </Link>
               <div className="min-w-0 shrink-0">
@@ -126,9 +126,9 @@ export function Shell({ children }: { children: ReactNode }) {
           {APP_NAME}
         </Link>
         <div className="flex items-center gap-2">
-          {path !== "/market" ? (
-            <Link href="/market" className="hidden min-h-11 items-center rounded-full px-4 text-sm text-muted hover:text-ink sm:inline-flex">
-              Market
+          {path !== "/library" ? (
+            <Link href="/library" className="hidden min-h-11 items-center rounded-full px-4 text-sm text-muted hover:text-ink sm:inline-flex">
+              Library
             </Link>
           ) : null}
           <Link href={`/signin?next=${encodeURIComponent(path)}`} className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-surface hover:bg-ink/85">

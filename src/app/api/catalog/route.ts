@@ -1,8 +1,8 @@
 import { db } from "@/lib/db/server";
 import { fail } from "@/lib/http";
-import { publicPreview, type Section } from "@/lib/products";
+import { publicPreview, type Section } from "@/lib/posts";
 
-/** Machine-readable catalog of listed products, so agents can find something to buy over x402. */
+/** Machine-readable catalog of gated posts, so agents can find something to read over x402. */
 export async function GET(req: Request) {
   try {
     const res = await db()
@@ -15,7 +15,7 @@ export async function GET(req: Request) {
     const origin = new URL(req.url).origin;
     return Response.json({
       x402Version: 2,
-      products: (res.data ?? []).map((p) => publicPreview(p as unknown as Parameters<typeof publicPreview>[0] & { sections: Section[] }, origin)),
+      posts: (res.data ?? []).map((p) => publicPreview(p as unknown as Parameters<typeof publicPreview>[0] & { sections: Section[] }, origin)),
     });
   } catch (e) {
     return fail(e);

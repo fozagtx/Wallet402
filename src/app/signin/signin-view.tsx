@@ -11,7 +11,7 @@ import { kindDefaults } from "@/lib/gradient-engine";
 import { useAccount } from "@/lib/pollar/useAccount";
 
 /** Only same-site paths are allowed as the place to land after sign-in. */
-const safeNext = (n: string | null) => (n && n.startsWith("/") && !n.startsWith("//") ? n : "/products");
+const safeNext = (n: string | null) => (n && n.startsWith("/") && !n.startsWith("//") ? n : "/posts");
 
 export default function SigninView() {
   const { isAuthenticated, openLogin } = useAccount();
@@ -67,7 +67,7 @@ export default function SigninView() {
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_45%_35%_at_50%_50%,rgba(239,238,234,0.85),transparent_75%)]" />
         <div className="relative flex h-full min-h-[420px] flex-col items-center justify-center p-8 text-center sm:p-12">
           <h2 className="max-w-md text-balance text-[clamp(34px,4.4vw,58px)] font-semibold leading-[0.98] tracking-[-0.05em] text-ink">
-            Sell to humans and agents. Get paid.
+            AI reads your work. Now it pays.
           </h2>
           <p className="mt-4 inline-flex items-center gap-2 text-[15px] font-medium text-ink/80">
             <UsdcLogo size={18} /> USDC on <SolanaLogo size={18} /> Solana

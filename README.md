@@ -1,65 +1,54 @@
 # TalkTuapay
 
-Sell what you know at the speed of thought: say what you're good at, link your past work, and sell the product to people and AI agents for USDC on Solana.
+Get paid when AI reads your work: gate your best posts so people read the start free and AI agents pay per read in USDC on Solana.
 
 Live: https://talktuapay.vercel.app (Solana devnet, test USDC only)
 
+## Why
+
+AI answers give readers the gist of a post without a click. Writers lose the traffic that paid them, and earn nothing from the reads AI does. Guides and how-to content are hit hardest. Big publishers now have tools for this (Cloudflare pay per crawl, AWS CloudFront per-request USDC). Independent writers on Substack, Ghost, Medium or their own blog don't. TalkTuapay is that tool, with no CDN and no code.
+
 ## What is it?
 
-TalkTuapay turns a spoken skill into a digital product (a guide, checklist, template or prompt pack) and sells it. It is built from five parts:
+- **Import** finds the posts on your site and reads each one. Firecrawl. Required.
+- **Paywall** keeps the teaser free and puts the full post behind HTTP 402. People pay with a link; AI agents pay over x402. Required.
+- **Payments** sign you in with email, create your payout wallet, and move USDC on Solana. Pollar for people, x402 for agents. Required.
+- **Dashboard** shows every paid read as it lands, split by AI agents and people. Supabase. Required.
 
-- **Voice** hears what you want to make and reads the finished product back. ElevenLabs speech-to-text and text-to-speech. Optional; without it, the browser's own speech is used.
-- **Reader** reads your portfolio, repos, posts and case studies. Firecrawl with a fixed JSON schema. Required.
-- **Agent** writes the product only from what the Reader found, and every section cites the page it came from. OpenServ SERV running Claude. Required.
-- **Payments** signs people in, holds the seller's payout wallet, and moves USDC on Solana. Pollar for people, x402 for AI agents. Required.
-- **Store** keeps products, sources and sales, and shows each sale live. Supabase. Required.
-
-You stay in charge. Nothing is listed until you hear it read back and confirm.
+Nothing is rewritten or generated. Buyers get your post, exactly as you published it.
 
 ## How it works
 
 ```text
-                        YOU SPEAK
-  "Turn my landing page process into a checklist, twenty-five dollars"
-                            |
-                            v
-                AGENT: skill, format, price
-                            |
-                            v
-            READER: your past work (1-5 links)
-                            |
-                            v
-        AGENT writes sections from those pages only
-        (a section that cites nothing real is dropped)
-                            |
-                            v
-        VOICE READS IT BACK -> you say "confirm"
-                            |
-                            v
-                  LISTED on /market and /p/<slug>
-                 |                          |
-                 v                          v
-      person buys (Pollar)        AI agent buys (x402)
-                 |                          |
-                 +------------+-------------+
-                              |
-                              v
-     server reads the transfer on Solana, checks price + wallet
-                              |
-                              v
-           buyer gets the product, seller sees the sale live
+            YOU: paste yourblog.com
+                     |
+                     v
+       FIRECRAWL lists your posts -> you pick some
+                     |
+                     v
+        each post: free teaser + gated full text
+           price per read (e.g. $0.05)
+                     |
+      +--------------+---------------+
+      |                              |
+      v                              v
+  AI agent: GET /api/p/<slug>/buy    person: /p/<slug>
+  <- 402 + x402 requirements         "Unlock for 0.05 USDC"
+  -> PAYMENT-SIGNATURE               pays with Pollar
+  <- 200 + full post (markdown)      sees the full post
+      |                              |
+      +--------------+---------------+
+                     |
+                     v
+  server checks the transfer on Solana (price + your wallet)
+                     |
+                     v
+       YOUR DASHBOARD: +$0.05, live
 ```
 
-A purchase unlocks only when the exact price reaches the seller's payout wallet after the product was listed. A wrong amount unlocks nothing and is recorded. Reusing a transaction is refused.
+A read unlocks only when the exact price reaches your payout wallet after the post was gated. A wrong amount unlocks nothing. Reusing a transaction is refused.
 
-## Why use it?
-
-- Package what you already know without writing it from scratch.
-- Buyers see which real pages each section came from.
-- One product page works for people, and the same product is sold to AI agents over x402.
-- Sales land in USDC on Solana and show up the moment they settle.
-
-How good a product is depends on the pages you link. Thin material produces fewer sections and a warning, never filler.
+Agents find gated posts at `/llms.txt` and `/api/catalog`.
 
 ## Install
 
@@ -74,12 +63,12 @@ cp .env.example .env.local   # then fill in the keys
 
 Create the database: open your Supabase project's SQL Editor, paste `supabase/migrations/0001_init.sql`, and run it.
 
-In the Pollar dashboard (Test mode is Solana devnet), under Developers > Websites:
+In the Pollar dashboard (Test mode is Solana devnet):
 
-- **Allowed origins:** your site, for example `http://localhost:3000` and your deployed URL.
-- **Allowed redirect URIs:** `<your site>/signin`. Google sign-in is refused until this list has an entry. Email sign-in works without it.
-
-Also enable Solana and add the devnet USDC mint `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU` under Wallets > Tokens.
+- Developers > API keys: copy the **secret key** (`sec_testnet_…`) into `POLLAR_SECRET_KEY`. A personal access token (`pat_…`) does not work.
+- Developers > Websites > **Allowed origins**: your site, e.g. `http://localhost:3000` and your deployed URL.
+- Developers > Websites > **Allowed redirect URIs**: your site again, for Google sign-in.
+- Wallets > Tokens: enable Solana and add the devnet USDC mint `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`.
 
 ## Quick start
 
@@ -90,15 +79,12 @@ npm run dev
 Open http://localhost:3000, sign in, then:
 
 ```text
-1. Products -> New product -> tap the orb ->
-   "Turn my landing page process into a checklist for founders, twenty-five dollars."
-2. Paste 1-5 links to your past work -> Build my product
-3. Read back to me -> say "confirm" -> it's listed
+1. Import posts -> paste https://yourblog.com -> Find posts
+2. Pick posts, pick a price per read -> Gate
+3. Open a post's public page, or send an AI agent to its x402 URL
 ```
 
-To buy as a person, open the product from `/market` and pay with a Pollar wallet that holds devnet USDC (faucet.circle.com, Solana devnet).
-
-To buy as an AI agent, run the demo buyer with its own devnet keypair:
+To pay as an AI agent, run the demo agent with its own devnet keypair (holding devnet USDC from faucet.circle.com):
 
 ```bash
 AGENT_KEYPAIR=~/.config/solana/agent.json npm run agent:pay -- https://talktuapay.vercel.app/api/p/<slug>/buy
@@ -106,41 +92,37 @@ AGENT_KEYPAIR=~/.config/solana/agent.json npm run agent:pay -- https://talktuapa
 
 ## Configuration
 
-All keys live in `.env.local` (see `.env.example`). It always wins over variables already set in your shell.
-
 | Variable | Used for |
 |---|---|
-| `NEXT_PUBLIC_POLLAR_PUBLISHABLE_KEY`, `POLLAR_SECRET_KEY` | Sign-in, wallets, USDC payments |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Database and live sales. Publishable key in the anon slot, secret key in the service role slot |
-| `FIRECRAWL_API_KEY` | Reading your past work |
-| `SERV_API_KEY`, `AGENT_MODEL` | The agent (default `claude-sonnet-5.5`) |
-| `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` | Voice. The key needs Speech to Text and Text to Speech permissions |
+| `NEXT_PUBLIC_POLLAR_PUBLISHABLE_KEY`, `POLLAR_SECRET_KEY` | Sign-in, payout wallets, USDC payments |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Database and live earnings. Publishable key in the anon slot, secret key in the service role slot |
+| `FIRECRAWL_API_KEY` | Importing posts |
 | `NEXT_PUBLIC_RPC_URL`, `NEXT_PUBLIC_USDC_MINT` | Solana devnet and the USDC mint |
 | `X402_FACILITATOR_URL` | Optional. Defaults to `https://www.x402.org/facilitator` |
 
-Never paste keys into chat, issues or commits. `.env.local` is git-ignored.
+`.env.local` always wins over variables already set in your shell. It is git-ignored; never commit keys.
 
 ## API
 
 ```text
-POST /api/parse-product          spoken brief -> draft product
-POST /api/products/<id>/sources  read one past-work link
-POST /api/products/<id>/build    write the product from what was read
-POST /api/readback               read the saved product aloud
-POST /api/products/<id>/list     list or unlist
-GET  /api/catalog                every listed product, with x402 buy URLs
-GET  /api/p/<slug>               public preview (no section bodies)
-POST /api/p/<slug>/confirm       verify a person's purchase on Solana
-GET  /api/p/<slug>/buy           x402 purchase for agents
-GET  /api/p/<slug>/content       re-open a purchase with its receipt
+POST /api/import/map             list the posts on a site (Firecrawl)
+POST /api/import                 import one post and gate it at a price per read
+GET  /api/products               your posts with paid reads
+POST /api/products/<id>/list     paywall on or off
+GET  /api/p/<slug>               public preview: teaser, price, word count
+GET  /api/p/<slug>/buy           x402 for agents: 402, then the full post as markdown
+POST /api/p/<slug>/confirm       verify a person's payment on Solana
+GET  /api/p/<slug>/content       re-open a paid post with its receipt
+GET  /llms.txt, /api/catalog     where agents find gated posts
 ```
 
 ## Important limits
 
-- Devnet only. Payments use test USDC.
-- The app holds no keypair. People pay from their own wallet through Pollar; for agents, the x402 facilitator pays the network fee.
-- Pages behind a login cannot be read. Link public pages.
-- The agent never fills gaps with generic advice. Sections without a real source are dropped.
+- Devnet only, test USDC.
+- The paywall protects only what's gated here. If the full post stays public on your own site, scrapers can still read it there. Gate the deep posts, or trim the original to the teaser.
+- Few AI crawlers pay per read yet, so early earnings are small.
+- Pages behind a login can't be imported.
+- The app holds no keypair. People pay from their own wallet; the x402 facilitator pays the network fee for agents.
 - The x402 path has not yet been run end to end against the live facilitator.
 
 ## Development
@@ -148,7 +130,7 @@ GET  /api/p/<slug>/content       re-open a purchase with its receipt
 ```bash
 npx tsc --noEmit     # typecheck
 npm run lint         # lint
-npm test             # unit tests: money, read-back, citations, on-chain checks
+npm test             # unit tests: money, teaser, on-chain checks
 npm run build        # production build
 ```
 
