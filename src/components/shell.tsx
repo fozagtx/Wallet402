@@ -58,7 +58,7 @@ export function Container({ children, narrow }: { children: ReactNode; narrow?: 
 
 export function Panel({ title, children, right }: { title?: ReactNode; children: ReactNode; right?: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5 md:p-6">
+    <section className="surface p-5 md:p-6">
       {title ? (
         <div className="mb-4 flex items-center justify-between gap-4">
           <h2 className="text-[13px] font-medium text-muted">{title}</h2>
@@ -113,7 +113,7 @@ export function SignedOut({ what }: { onSignIn?: () => void; what: string }) {
   const path = usePathname();
   return (
     <Container narrow>
-      <div className="mx-auto mt-16 max-w-md rounded-2xl border border-line bg-surface p-8 text-center">
+      <div className="surface mx-auto mt-16 max-w-md p-8 text-center">
         <h1 className="text-2xl font-semibold tracking-tight">Sign in to {what}</h1>
         <p className="mt-2 text-sm text-muted">Email, Google, or a Solana wallet, through Pollar.</p>
         <div className="mt-6">
@@ -129,7 +129,7 @@ export function SignedOut({ what }: { onSignIn?: () => void; what: string }) {
 export function StatusPill({ status }: { status: string }) {
   const tone =
     status === "paid"
-      ? "bg-ok/10 text-ok"
+      ? "bg-[#edff00] text-black"
       : status === "overdue"
         ? "bg-alert/10 text-alert"
         : status === "sent" || status === "listed"

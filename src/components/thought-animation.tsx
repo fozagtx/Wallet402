@@ -80,7 +80,7 @@ export function ThoughtAnimation() {
       </div>
 
       {/* invoice card */}
-      <div className="relative mx-auto mt-6 w-[86%] rounded-2xl border border-line bg-surface p-4 text-left shadow-[0_30px_60px_-40px_rgba(29,23,48,.6)]">
+      <div className="surface mx-auto mt-6 w-[86%] p-4 text-left">
         <div className="flex items-baseline justify-between">
           <span className="text-[12px] font-medium text-muted">Invoice INV-0042</span>
           <span className="inline-flex items-center gap-1.5 text-[12px] text-muted">Pay in <UsdcLogo size={14} /> USDC <SolanaLogo size={14} /></span>

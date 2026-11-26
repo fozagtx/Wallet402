@@ -39,7 +39,7 @@ export default function ProductsView() {
         <ErrorLine>{error}</ErrorLine>
         {rows === null && !error ? <PageLoader /> : null}
         {rows && rows.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-line bg-surface p-10 text-center">
+          <div className="surface p-10 text-center">
             <p className="text-[15px]">No products yet.</p>
             <Link href="/products/new" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-surface">
               Turn a skill into a product by voice
@@ -51,7 +51,7 @@ export default function ProductsView() {
             const sales = r.payments.filter((p) => p.state === "confirmed");
             return (
               <li key={r.id}>
-                <Link href={`/products/${r.id}`} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3.5 hover:border-ink/30">
+                <Link href={`/products/${r.id}`} className="flex items-center justify-between gap-3 surface px-4 py-3.5">
                   <div className="min-w-0">
                     <div className="truncate text-[15px] font-medium">{r.title || "Untitled"}</div>
                     <div className="num mt-0.5 text-[11px] text-muted">

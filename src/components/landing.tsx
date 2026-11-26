@@ -213,7 +213,7 @@ function HowItWorks() {
       <SectionHead id="how" kicker="How it works" title="From a sentence to a paid invoice in under two minutes." />
       <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {STEPS.map((s, i) => (
-          <li key={s.title} className="flex flex-col rounded-[22px] border border-line bg-surface p-5">
+          <li key={s.title} className="surface flex flex-col p-5">
             <span className="grid h-7 w-7 place-items-center rounded-full bg-sunk text-[13px] font-semibold">{i + 1}</span>
             <h3 className="mt-4 text-[18px] font-semibold tracking-[-0.02em]">{s.title}</h3>
             <p className="mt-1 text-[14px] leading-snug text-muted">{s.body}</p>

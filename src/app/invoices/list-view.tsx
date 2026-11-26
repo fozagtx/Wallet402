@@ -103,7 +103,7 @@ export default function ListView() {
         <ErrorLine>{error}</ErrorLine>
         {rows === null && !error ? <PageLoader /> : null}
         {rows && rows.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-line bg-surface p-10 text-center">
+          <div className="surface p-10 text-center">
             <p className="text-[15px]">No invoices yet.</p>
             <Link href="/invoices/new" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-surface">
               Create your first invoice by voice
@@ -114,7 +114,7 @@ export default function ListView() {
         <ul className="flex flex-col gap-2">
           {shown.map((r) => (
             <li key={r.id}>
-              <Link href={`/invoices/${r.id}`} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3.5 hover:border-ink/30">
+              <Link href={`/invoices/${r.id}`} className="flex items-center justify-between gap-3 surface px-4 py-3.5">
                 <div className="min-w-0">
                   <div className="truncate text-[15px] font-medium">{r.clients?.legal_name || r.client_hint || "No client yet"}</div>
                   <div className="num mt-0.5 truncate text-[11px] text-muted">

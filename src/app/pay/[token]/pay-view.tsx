@@ -68,7 +68,7 @@ export default function PayView() {
       <div className="mt-5 flex flex-col gap-4">
         <Panel title="What was delivered">
           {inv.work_url ? (
-            <a href={inv.work_url} target="_blank" rel="noreferrer" className="block rounded-xl border border-line px-4 py-3 hover:border-ink/30">
+            <a href={inv.work_url} target="_blank" rel="noreferrer" className="surface block !rounded-[11px] px-4 py-3">
               <span className="block text-[15px] font-medium">{inv.work_title || "Delivered work"}</span>
               <span className="num mt-0.5 block truncate text-[11px] text-muted">{hostOf(inv.work_url)} ↗</span>
             </a>

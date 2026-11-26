@@ -105,7 +105,7 @@ export function ProductAnimation() {
       </div>
 
       {/* the product */}
-      <div className="relative mx-auto mt-4 w-[92%] rounded-2xl border border-line bg-surface p-4 text-left shadow-[0_30px_60px_-40px_rgba(29,23,48,.6)]">
+      <div className="surface mx-auto mt-4 w-[92%] p-4 text-left">
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="text-[12px] font-medium text-muted">Checklist</div>
@@ -164,7 +164,7 @@ export function ProductAnimation() {
 
 function Sale({ who, via, icon, style }: { who: string; via: string; icon: "person" | "agent"; style?: React.CSSProperties }) {
   return (
-    <div className="flex h-[46px] items-center justify-between gap-3 rounded-xl border border-line bg-surface/90 px-3 shadow-[0_12px_30px_-24px_rgba(29,23,48,.6)]" style={style}>
+    <div className="surface flex h-[46px] items-center justify-between gap-3 !rounded-[11px] px-3" style={style}>
       <span className="flex items-center gap-2.5">
         <span className={`grid h-7 w-7 place-items-center rounded-full ${icon === "agent" ? "bg-ink text-surface" : "bg-[var(--glow-1)] text-ink"}`}>
           {icon === "agent" ? (
