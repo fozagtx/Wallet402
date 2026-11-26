@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { UsdcOnSolana } from "@/components/brand-logos";
 import { PageLoader } from "@/components/page-loader";
+import { PostCard } from "@/components/post-card";
 import { Container, ErrorLine, hostOf } from "@/components/shell";
 import { publicApi } from "@/lib/client";
 import { fmtUsd } from "@/lib/money";
@@ -40,20 +41,22 @@ export default function LibraryView() {
             </Link>
           </div>
         ) : null}
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {(items ?? []).map((p) => (
             <li key={p.slug}>
-              <Link href={`/p/${p.slug}`} className="surface flex h-full flex-col p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <span className="text-[12px] text-muted">{p.original ? hostOf(p.original).split("/")[0] : p.author}</span>
-                  <span className="num shrink-0 text-[14px] font-semibold">{fmtUsd(p.price_cents)}/read</span>
-                </div>
-                <h2 className="mt-2 text-[18px] font-semibold leading-snug tracking-[-0.02em]">{p.title}</h2>
-                {p.teaser ? <p className="mt-1.5 line-clamp-3 text-[14px] text-ink/70">{p.teaser}</p> : null}
-                <div className="mt-auto pt-4 text-[12px] text-muted">
-                  {p.words.toLocaleString()} words · by {p.author}
-                </div>
-              </Link>
+              <PostCard
+                href={`/p/${p.slug}`}
+                source={p.original ? hostOf(p.original).split("/")[0] : p.author}
+                badge={`${fmtUsd(p.price_cents)} per read`}
+                title={p.title}
+                text={p.teaser}
+                footer={
+                  <>
+                    <span>by {p.author}</span>
+                    <span>{p.words.toLocaleString()} words</span>
+                  </>
+                }
+              />
             </li>
           ))}
         </ul>
@@ -63,18 +66,24 @@ export default function LibraryView() {
       <section className="mt-16">
         <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Examples from Substack</h2>
         <p className="mt-1 max-w-xl text-[14px] text-muted">The kind of writing Pennyread is for. These writers aren’t on Pennyread and nothing here is for sale; each one opens on Substack.</p>
-        <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {EXAMPLES.map((x) => (
             <li key={x.url}>
-              <a href={x.url} target="_blank" rel="noreferrer" className="surface flex h-full flex-col p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <span className="text-[12px] text-muted">{x.publication}</span>
-                  <span className="shrink-0 rounded-full bg-sunk px-2 py-0.5 text-[11px] text-muted">Example</span>
-                </div>
-                <h3 className="mt-2 text-[17px] font-semibold leading-snug tracking-[-0.02em]">{x.title}</h3>
-                <p className="mt-1.5 line-clamp-3 text-[14px] text-ink/70">{x.description}</p>
-                <div className="mt-auto pt-4 text-[12px] text-muted">by {x.author} · read on Substack ↗</div>
-              </a>
+              <PostCard
+                href={x.url}
+                external
+                image={x.image}
+                source={x.publication}
+                badge="Example"
+                title={x.title}
+                text={x.description}
+                footer={
+                  <>
+                    <span>by {x.author}</span>
+                    <span>Read on Substack ↗</span>
+                  </>
+                }
+              />
             </li>
           ))}
         </ul>
