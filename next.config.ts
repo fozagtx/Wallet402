@@ -11,8 +11,6 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Let the Cloudflare quick tunnel load dev assets and HMR.
   allowedDevOrigins: ["*.trycloudflare.com"],
-  // CommonJS SDKs with native/optional deps: load them from node_modules on the server.
-  serverExternalPackages: ["@solana/web3.js", "@solana/spl-token"],
   turbopack: {
     rules: {
       "*.css": {
