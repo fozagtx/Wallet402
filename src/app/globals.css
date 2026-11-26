@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+/* The site is light-only: dark: styles apply only under an explicit .dark class, never from the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * TalkTuapay palette.
+ * Audience: freelancers billing from a phone, and judges seeing a demo once.
+ * Warm paper and ink everywhere. Colour lives only in the hero's live gradient.
+ * Green means paid, red means something needs fixing. Use nothing outside this list.
+ */
+:root {
+  --paper: #f4f1ec;
+  --surface: #fffdf9;
+  --sunk: #ece7df;
+  --ink: #1d1730;
+  --muted: #6b6478;
+  --line: #1d173021;
+  --ok: #1f7a50;
+  --alert: #c2362b;
+
+  /* The hero gradient: peach, coral, lavender, fading into paper. */
+  --glow-1: #ffcf8a;
+  --glow-2: #f6a19a;
+  --glow-3: #c9b7f2;
+
+  --background: var(--paper); /* gradients.sh fades the hero into this */
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sunk: var(--sunk);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-ok: var(--ok);
+  --color-alert: var(--alert);
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-geist), system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+}
+
+/* Numbers: same face as the text, with aligned digits. Mono only for addresses, hashes and code. */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.mono {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+/* Pollar's sign-in modal and wallet button, in the app palette. */
+.pollar-modal-card,
+.pollar-wallet-wrapper,
+.pollar-wallet-login-btn {
+  --pollar-accent: #1d1730;
+  --pollar-btn-primary-fg: #fffdf9;
+  --pollar-buttons-border-radius: 999px;
+}
+
+/*
+ * Motion (lessons.sh #02, step 04). The landing hero gets its one signature
+ * animation. The app screens get none: no fades, no staggers, no springs.
+ */
+@keyframes say {
+  0%, 3% { opacity: 0; transform: translateY(6px); }
+  6%, 14% { opacity: 1; transform: none; }
+  17%, 100% { opacity: 0; transform: translateY(-6px); }
+}
+.say-line { animation: say 21s infinite both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .say-line { animation: none; opacity: 0; }
+  .say-line:first-child { opacity: 1; }
+}
+
+/* Voice orb (hero loops, recorder follows the mic) */
+@keyframes orb-ring { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
+@keyframes orb-core { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+@keyframes wave { 0%, 100% { height: 6px; } 50% { height: 22px; } }
+.orb-ring { animation: orb-ring 2.4s ease-in-out infinite; }
+.orb-core { animation: orb-core 2.4s ease-in-out infinite; }
+.wave-bar { height: 6px; animation: wave 0.9s ease-in-out infinite; }
+
+/* Thought animation: the sentence forms in a cloud, words fly into invoice fields */
+@keyframes think-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes puff { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.04); } }
+@keyframes land { 0% { opacity: 0; transform: translateY(-10px); filter: blur(3px); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes stamp { 0% { opacity: 0; transform: scale(1.6) rotate(-14deg); } 60% { opacity: 1; transform: scale(.95) rotate(-8deg); } 100% { opacity: 1; transform: scale(1) rotate(-8deg); } }
+.think-cycle { animation-duration: 9s; animation-iteration-count: infinite; }
+.puff { animation: puff 3.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-ring, .orb-core, .wave-bar, .puff { animation: none; }
+}
