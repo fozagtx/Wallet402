@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { HeroBackground } from "@/components/hero-background";
 import { ThoughtAnimation } from "@/components/thought-animation";
 import { ProductAnimation } from "@/components/product-animation";
@@ -14,7 +14,17 @@ import { APP_NAME } from "@/lib/config";
 // The ribbon in brand colours: coral face, peach / lavender / paper folds.
 const RIBBON = { face: "#f6a19a", foldA: "#ffcf8a", foldB: "#c9b7f2", foldC: "#fffdf9" };
 
-// One clean bar: logo, a "More" menu, Sign in. Everything else lives in the menu.
+// One clean bar: logo, a "More" menu, two links, Sign in. Phones drop the two links.
+const NAV_ITEMS = [
+  { label: "How it works", href: "#how" },
+  { label: "Features", href: "#features" },
+];
+const PHONE = "(max-width: 639px)";
+const subscribePhone = (cb: () => void) => {
+  const m = window.matchMedia(PHONE);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
 const NAV_COLUMNS = [
   {
     title: "Explore",
@@ -43,11 +53,13 @@ const NAV_COLUMNS = [
 
 
 export function Landing({ onSignIn }: { onSignIn: () => void }) {
+  const phone = useSyncExternalStore(subscribePhone, () => window.matchMedia(PHONE).matches, () => false);
   return (
     <>
       <AwwwardsNav
+        key={phone ? "phone" : "wide"}
         placement="top"
-        items={[]}
+        items={phone ? [] : NAV_ITEMS}
         columns={NAV_COLUMNS}
         className="border-line bg-surface/80 shadow-[0_20px_50px_-30px_rgba(29,23,48,.45)]"
         start={<span className="text-[17px] font-semibold tracking-[-0.03em] text-ink">{APP_NAME}</span>}

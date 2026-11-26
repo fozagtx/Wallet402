@@ -54,11 +54,18 @@ export default function SigninView() {
         background="#f4f1ec"
         className="min-h-[420px] border-t border-ink/15 md:min-h-0 md:border-l md:border-t-0"
       >
-        <div className="pointer-events-none absolute inset-0 mix-blend-multiply">
+        {/* ASCII sits in a soft ring: faint at the edges, clear behind the words */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-70 mix-blend-multiply"
+          style={{
+            maskImage: "radial-gradient(ellipse 70% 60% at 50% 50%, transparent 0%, transparent 28%, black 55%, transparent 92%)",
+            WebkitMaskImage: "radial-gradient(ellipse 70% 60% at 50% 50%, transparent 0%, transparent 28%, black 55%, transparent 92%)",
+          }}
+        >
           <AsciiField />
         </div>
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-paper via-paper/70 to-transparent" />
-        <div className="relative flex h-full min-h-[420px] flex-col justify-end p-8 sm:p-12">
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_45%_35%_at_50%_50%,rgba(239,238,234,0.85),transparent_75%)]" />
+        <div className="relative flex h-full min-h-[420px] flex-col items-center justify-center p-8 text-center sm:p-12">
           <h2 className="max-w-md text-balance text-[clamp(34px,4.4vw,58px)] font-semibold leading-[0.98] tracking-[-0.05em] text-ink">
             Sell to humans and agents. Get paid.
           </h2>
