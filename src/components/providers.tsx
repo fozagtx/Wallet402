@@ -31,7 +31,7 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <AdaptersContext.Provider value={adapters}>
-      <PollarProvider client={{ apiKey, walletAdapters: adapters }}>
+      <PollarProvider client={{ apiKey, walletAdapters: adapters, oauthRedirectUri: `${window.location.origin}/signin` }}>
         {children}
       </PollarProvider>
     </AdaptersContext.Provider>
