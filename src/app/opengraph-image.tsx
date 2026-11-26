@@ -70,6 +70,12 @@ function ditherPixels() {
   return out;
 }
 
+/** The favicon SVG, inlined so the social card uses the exact same mark. */
+async function markDataUri() {
+  const svg = await readFile(join(process.cwd(), "src/app/icon.svg"), "utf8");
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+}
+
 async function googleFont(family: string, weight: number) {
   return fetch(`https://fonts.googleapis.com/css2?family=${family}:wght@${weight}`, { headers: { "User-Agent": "curl/8" } })
     .then((r) => r.text())
@@ -127,13 +133,9 @@ export default async function Image() {
 
         {/* brand, top left */}
         <div style={{ position: "absolute", left: 56, top: 48, display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{ width: 34, height: 34, borderRadius: 9, background: INK, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <div style={{ width: 24, height: 24, borderRadius: 999, background: "radial-gradient(circle at 35% 30%, #fff6e6, #f6a19a 55%, #c9b7f2)", display: "flex", alignItems: "center", justifyContent: "center", gap: 2 }}>
-              {[6, 12, 9, 4].map((h, i) => (
-                <div key={i} style={{ width: 2, height: h, borderRadius: 2, background: INK }} />
-              ))}
-            </div>
-          </div>
+          {/* the Pennyread mark (src/app/icon.svg) */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={await markDataUri()} width={38} height={38} alt="" />
           <div style={{ fontSize: 26, fontWeight: 600, letterSpacing: -0.8 }}>Pennyread</div>
         </div>
 

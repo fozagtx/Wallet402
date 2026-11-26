@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AsciiField } from "@/components/ascii-field";
 import { SolanaLogo, UsdcLogo } from "@/components/brand-logos";
 import { GradientBackground } from "@/components/gradient-surface";
-import { APP_NAME } from "@/lib/config";
+import { Logo } from "@/components/logo";
 import { kindDefaults } from "@/lib/gradient-engine";
 import { useAccount } from "@/lib/pollar/useAccount";
 
@@ -26,8 +26,8 @@ export default function SigninView() {
     <div className="-mt-px grid min-h-svh md:grid-cols-2">
       {/* left: sign in */}
       <div className="flex flex-col px-6 py-6 sm:px-10">
-        <Link href="/" className="text-[19px] font-semibold tracking-[-0.03em]">
-          {APP_NAME}
+        <Link href="/">
+          <Logo />
         </Link>
         <div className="my-auto w-full max-w-sm py-16">
           <h1 className="text-[clamp(34px,4vw,46px)] font-semibold leading-[1] tracking-[-0.045em]">Sign in</h1>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { usePollar, WalletButton } from "@pollar/react";
-import { APP_NAME } from "@/lib/config";
+import { Logo } from "@/components/logo";
 
 const NAV = [
   { href: "/posts", label: "Earnings", match: (p: string) => p === "/posts" || (p.startsWith("/posts/") && p !== "/posts/import"), icon: "grid" },
@@ -60,8 +60,8 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="flex w-full flex-1">
         {/* sidebar (desktop) */}
         <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col border-r border-line bg-surface/70 px-4 py-5 backdrop-blur md:flex">
-          <Link href="/posts" className="px-2 text-[19px] font-semibold tracking-[-0.03em]">
-            {APP_NAME}
+          <Link href="/posts" className="px-2">
+            <Logo />
           </Link>
           <nav className="mt-8 flex flex-col gap-1">
             {NAV.map((s) => {
@@ -93,8 +93,8 @@ export function Shell({ children }: { children: ReactNode }) {
           {/* top bar (phones) */}
           <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur md:hidden">
             <div className="flex items-center justify-between gap-3 px-4 py-3">
-              <Link href="/posts" className="text-[18px] font-semibold tracking-[-0.03em]">
-                {APP_NAME}
+              <Link href="/posts">
+                <Logo size={24} textClass="text-[18px]" />
               </Link>
               <div className="min-w-0 shrink-0">
                 <WalletButton />
@@ -122,8 +122,8 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="flex w-full flex-1 flex-col">
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-4 md:px-8">
-        <Link href="/" className="text-[19px] font-semibold tracking-[-0.03em]">
-          {APP_NAME}
+        <Link href="/">
+          <Logo />
         </Link>
         <div className="flex items-center gap-2">
           {path !== "/library" ? (

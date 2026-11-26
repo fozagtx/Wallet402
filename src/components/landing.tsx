@@ -10,7 +10,7 @@ import { SiSolana, SiSupabase } from "react-icons/si";
 import { TwistingRibbon } from "@/components/ui/twisting-ribbon";
 import { MagneticSpotlightMarquee } from "@/components/ui/magnetic-spotlight-marquee";
 import { PRODUCT_TILES } from "@/lib/product-tiles";
-import { APP_NAME } from "@/lib/config";
+import { Logo } from "@/components/logo";
 
 // The ribbon in brand colours: coral face, peach / lavender / paper folds.
 const RIBBON = { face: "#f6a19a", foldA: "#ffcf8a", foldB: "#c9b7f2", foldC: "#fffdf9" };
@@ -62,7 +62,7 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
         items={phone ? [] : NAV_ITEMS}
         columns={NAV_COLUMNS}
         className="border-line bg-surface/80 shadow-[0_20px_50px_-30px_rgba(29,23,48,.45)]"
-        start={<span className="text-[17px] font-semibold tracking-[-0.03em] text-ink">{APP_NAME}</span>}
+        start={<Logo size={24} textClass="text-[17px]" />}
         end={
           <button onClick={onSignIn} className="h-full rounded-[10px] bg-ink px-4 text-sm font-medium text-surface hover:bg-ink/85">
             Sign in
@@ -128,7 +128,7 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
           </div>
         </HeroBackground>
         <footer className="mx-auto mt-16 flex w-full max-w-6xl flex-col gap-3 border-t border-line py-8 text-[13px] text-muted sm:flex-row sm:items-center sm:justify-between">
-          <span className="font-semibold tracking-[-0.03em] text-ink">{APP_NAME}</span>
+          <Logo size={22} textClass="text-[15px]" />
           <span>Firecrawl · Pollar · Supabase · Solana · x402</span>
         </footer>
       </div>

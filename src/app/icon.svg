@@ -1,17 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <radialGradient id="g" cx="35%" cy="30%" r="80%">
-      <stop offset="0" stop-color="#fff6e6"/>
-      <stop offset=".45" stop-color="#f6a19a"/>
+    <linearGradient id="coin" x1="14" y1="10" x2="50" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffd9a0"/>
+      <stop offset=".55" stop-color="#f6a19a"/>
       <stop offset="1" stop-color="#c9b7f2"/>
-    </radialGradient>
+    </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="#1d1730"/>
-  <circle cx="32" cy="32" r="22" fill="url(#g)"/>
-  <g fill="#1d1730">
-    <rect x="19" y="27" width="4" height="10" rx="2"/>
-    <rect x="26" y="21" width="4" height="22" rx="2"/>
-    <rect x="33" y="24" width="4" height="16" rx="2"/>
-    <rect x="40" y="28" width="4" height="8" rx="2"/>
+  <rect width="64" height="64" rx="15" fill="#1d1730"/>
+  <!-- the penny -->
+  <circle cx="32" cy="32" r="22.5" fill="url(#coin)"/>
+  <circle cx="32" cy="32" r="19.5" fill="none" stroke="#1d1730" stroke-opacity=".14" stroke-width="1.2"/>
+  <!-- the page you read, with a folded corner -->
+  <path d="M23 19h12.5l6 6v19a2 2 0 0 1-2 2h-16.5a2 2 0 0 1-2-2v-23a2 2 0 0 1 2-2z" fill="#1d1730"/>
+  <path d="M35.5 19v4a2 2 0 0 0 2 2h4" fill="none" stroke="#f6a19a" stroke-width="2" stroke-linejoin="round"/>
+  <g stroke="#fbe3cf" stroke-width="3" stroke-linecap="round">
+    <path d="M26.5 31.5h10.5"/>
+    <path d="M26.5 38.5h6.5"/>
   </g>
 </svg>
