@@ -2,14 +2,12 @@
 
 import { useSyncExternalStore, type ReactNode } from "react";
 import { HeroBackground } from "@/components/hero-background";
-import { ReadAnimation } from "@/components/read-animation";
+import { ThoughtAnimation } from "@/components/thought-animation";
 import { UsdcOnSolana } from "@/components/brand-logos";
 import { AwwwardsNav } from "@/components/ui/awwwards-nav";
 import { FeatureCopy, Panel, ResearchBentoGrid } from "@/components/ui/research-bento-grid";
-import { SiSolana, SiSupabase } from "react-icons/si";
+import { SiElevenlabs, SiSolana, SiSupabase } from "react-icons/si";
 import { TwistingRibbon } from "@/components/ui/twisting-ribbon";
-import { MagneticSpotlightMarquee } from "@/components/ui/magnetic-spotlight-marquee";
-import { PRODUCT_TILES } from "@/lib/product-tiles";
 import { APP_NAME } from "@/lib/config";
 
 // The ribbon in brand colours: coral face, peach / lavender / paper folds.
@@ -18,7 +16,7 @@ const RIBBON = { face: "#f6a19a", foldA: "#ffcf8a", foldB: "#c9b7f2", foldC: "#f
 // One clean bar: logo, a "More" menu, two links, Sign in. Phones drop the two links.
 const NAV_ITEMS = [
   { label: "How it works", href: "#how" },
-  { label: "Library", href: "/library" },
+  { label: "Features", href: "#features" },
 ];
 const PHONE = "(max-width: 639px)";
 const subscribePhone = (cb: () => void) => {
@@ -31,22 +29,22 @@ const NAV_COLUMNS = [
     title: "Explore",
     links: [
       { label: "How it works", href: "#how" },
+      { label: "Why it’s cheaper", href: "#cost" },
       { label: "Features", href: "#features" },
-      { label: "Library", href: "/library" },
     ],
   },
   {
-    title: "Writers",
+    title: "App",
     links: [
-      { label: "Import your posts", href: "/posts/import" },
-      { label: "Your earnings", href: "/posts" },
+      { label: "New invoice", href: "/invoices/new" },
+      { label: "Invoices", href: "/invoices" },
     ],
   },
   {
-    title: "For agents",
+    title: "Paid in",
     links: [
-      { label: "llms.txt", href: "/llms.txt" },
-      { label: "Catalog (x402)", href: "/api/catalog" },
+      { label: "USDC on Solana", href: "#cost" },
+      { label: "Clients pay with a link", href: "#how" },
     ],
   },
 ];
@@ -77,39 +75,23 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
         <div className="grid w-full max-w-6xl items-center gap-12 md:grid-cols-[1.05fr_1fr]">
           <div className="flex flex-col items-center text-center md:items-start md:text-left">
             <h1 className="text-balance text-[clamp(42px,6.6vw,84px)] font-semibold leading-[0.95] tracking-[-0.05em] text-ink">
-              Get paid when AI reads your work.
+              Get paid by foreign clients in seconds, not days.
             </h1>
-            <p className="mt-5 max-w-md text-pretty text-[19px] leading-snug text-ink/70">Gate your best posts. People read the start free. AI agents pay per read.</p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 md:justify-start">
-              <CTA onClick={onSignIn}>Gate your posts</CTA>
-              <a href="/library" className="inline-flex min-h-12 items-center rounded-full border border-line bg-surface/70 px-6 text-[15px] font-medium text-ink backdrop-blur hover:bg-surface">
-                Browse the library
-              </a>
+            <p className="mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[19px] text-ink/70 md:justify-start">
+              <span>Say the invoice. Keep the 5–10% banks take. Paid in</span>
+              <UsdcOnSolana size={20} className="font-medium text-ink" />
+            </p>
+            <div className="mt-8">
+              <CTA onClick={onSignIn}>Start talking</CTA>
             </div>
-            <UsdcOnSolana size={18} className="mt-6 text-[14px] text-ink/70" />
           </div>
-          <ReadAnimation />
+          <ThoughtAnimation />
         </div>
       </section>
 
-      {/* The strip of product covers follows the cursor; the words part around it. */}
-      <MagneticSpotlightMarquee
-        className="min-h-[760px]"
-        images={PRODUCT_TILES}
-        restOffset={phone ? 230 : 260}
-        navEmail=""
-        navLinks=""
-        title={["Write it.", "Get paid."]}
-        subtitle={["AI reads you", "every day"]}
-        paragraphs={[
-          ["AI answers give your readers the gist.", "They stop clicking.", "You stop earning."],
-          ["Gate the full post.", "Agents pay per read over x402.", "USDC on Solana, straight to you."],
-        ]}
-        footerText="Example posts. Real ones are in the library."
-      />
-
       <div className="px-4 md:px-8">
         <HowItWorks />
+        <CostSection />
         <Features />
         <HeroBackground
           kind="mesh"
@@ -121,15 +103,15 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
           className="mx-auto mt-32 min-h-0 w-full max-w-6xl rounded-[28px] px-6 py-24"
         >
           <h2 className="max-w-2xl text-balance text-[clamp(30px,4.4vw,52px)] font-semibold leading-[1.02] tracking-[-0.04em] text-ink">
-            Your posts are already being read by AI. Get paid for it.
+            Your client pays today. You have it today.
           </h2>
           <div className="mt-8">
-            <CTA onClick={onSignIn}>Import your posts</CTA>
+            <CTA onClick={onSignIn}>Create your first invoice</CTA>
           </div>
         </HeroBackground>
         <footer className="mx-auto mt-16 flex w-full max-w-6xl flex-col gap-3 border-t border-line py-8 text-[13px] text-muted sm:flex-row sm:items-center sm:justify-between">
           <span className="font-semibold tracking-[-0.03em] text-ink">{APP_NAME}</span>
-          <span>Firecrawl · Pollar · Supabase · Solana · x402</span>
+          <span>ElevenLabs · Firecrawl · Pollar · Supabase · Solana</span>
         </footer>
       </div>
     </>
@@ -157,36 +139,52 @@ function SectionHead({ id, kicker, title }: { id: string; kicker: string; title:
 
 const STEPS: { title: string; body: string; ui: ReactNode }[] = [
   {
-    title: "Paste your site",
-    body: "Blog, newsletter or docs. Firecrawl finds your posts.",
-    ui: <Chip>yourblog.com</Chip>,
+    title: "Say it",
+    body: "Who it's for, the work, the amount.",
+    ui: (
+      <div className="flex items-center gap-3">
+        <span className="flex h-9 items-center gap-[3px]">
+          {[10, 22, 14, 28, 18, 24, 12, 20, 8].map((h, i) => (
+            <span key={i} className="w-[3px] rounded-full bg-ink/70" style={{ height: h }} />
+          ))}
+        </span>
+        <span className="text-[13px] text-ink/80">“Invoice Acme, $800, due in 7 days”</span>
+      </div>
+    ),
   },
   {
-    title: "Pick posts and a price",
-    body: "Gate the deep ones. A few cents per read.",
+    title: "Paste two links",
+    body: "The client's page and the work you delivered.",
     ui: (
       <div className="flex flex-col gap-1.5">
-        <Chip>✓ How I cut build time in half</Chip>
-        <Chip>✓ The pricing page teardown</Chip>
+        <Chip>acme.com/jobs/landing-page</Chip>
+        <Chip>acme-launch.vercel.app</Chip>
       </div>
     ),
   },
   {
-    title: "AI agents pay per read",
-    body: "HTTP 402, then USDC over x402. People pay with a link.",
+    title: "Hear it back",
+    body: "Client, total, due date, read aloud. Say confirm.",
     ui: (
-      <div className="mono rounded-xl bg-ink px-3 py-2 text-[11.5px] text-surface/90">
-        ← 402 · 0.05 USDC → ✓ 200
+      <div className="flex items-center gap-3">
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-ink text-surface">
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden>
+            <path d="M3 1.5v9l7.5-4.5z" fill="currentColor" />
+          </svg>
+        </span>
+        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-sunk">
+          <span className="block h-full w-3/5 rounded-full bg-ink/70" />
+        </span>
       </div>
     ),
   },
   {
-    title: "Watch it add up",
-    body: "Every read lands in your wallet, live.",
+    title: "Get paid",
+    body: "One link. Paid in USDC. Your list updates live.",
     ui: (
       <div className="flex items-center justify-between rounded-xl border border-line bg-paper/60 px-3 py-2">
-        <span className="text-[13px] font-medium">An AI agent read it</span>
-        <span className="rounded-full bg-[#edff00] px-2 py-0.5 text-[11px] font-semibold text-black">+$0.05</span>
+        <span className="text-[13px] font-medium">Acme Inc.</span>
+        <span className="rounded-full bg-ok/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-ok">Paid</span>
       </div>
     ),
   },
@@ -199,7 +197,7 @@ function Chip({ children }: { children: ReactNode }) {
 function HowItWorks() {
   return (
     <section className="mx-auto mt-24 w-full max-w-6xl">
-      <SectionHead id="how" kicker="How it works" title="From your blog to paid reads in five minutes." />
+      <SectionHead id="how" kicker="How it works" title="From a sentence to a paid invoice in under two minutes." />
       <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {STEPS.map((s, i) => (
           <li key={s.title} className="surface flex flex-col p-5">
@@ -217,6 +215,7 @@ function HowItWorks() {
 // ─── Features bento ──────────────────────────────────────────────────────────
 
 const STACK = [
+  { name: "ElevenLabs", icon: SiElevenlabs },
   { name: "Firecrawl", icon: FirecrawlIcon },
   { name: "Pollar", icon: PollarIcon },
   { name: "Supabase", icon: SiSupabase },
@@ -242,74 +241,78 @@ function PollarIcon({ className }: { className?: string }) {
 function Features() {
   return (
     <section className="mx-auto mt-32 w-full max-w-6xl">
-      <SectionHead id="features" kicker="Features" title="Your writing, readable by AI, on your terms." />
+      <SectionHead id="features" kicker="Features" title="Everything checked before you hit send." />
       <div className="mt-10 overflow-hidden rounded-[22px]">
         <ResearchBentoGrid
           className="h-auto overflow-visible"
           brands={STACK}
           defaultSelectedBrand={0}
-          previousPrice={0}
-          monthlyPrice={0.05}
+          previousPrice={800}
+          monthlyPrice={750}
           userLabel="You"
           collaboratorLabel="Agent"
           copy={{
-            showcaseTitle: "Four tools, no code.",
-            showcaseDescription: "Firecrawl imports your posts. Pollar signs you in and holds your earnings. Supabase keeps the dashboard live. Solana settles every read.",
+            showcaseTitle: "Five tools, one sentence.",
+            showcaseDescription: "ElevenLabs hears you. Firecrawl reads the pages. Pollar signs you in and moves the USDC. Supabase keeps it live. Solana settles it.",
             pricingTitle: (
               <>
-                Free for search.
+                Catches the wrong amount.
                 <br />
-                Paid for AI.
+                Before it&rsquo;s sent.
               </>
             ),
-            pricingDescription: "Readers and search engines see the start for free. The full post costs a few cents per read.",
+            pricingDescription: "You said $800, the job post says $750. You pick one before the link exists.",
             pauseTitle: (
               <>
-                Your call,
+                Hear it back.
                 <br />
-                post by post.
+                Say confirm.
               </>
             ),
-            activeDescription: "Turn the paywall on for the posts worth paying for. Turn it off any time.",
-            pausedDescription: "Paywall on. Agents pay per read from now.",
-            buttonLabel: "Gate it",
-            buttonPressedLabel: "Gated",
+            activeDescription: "Client, total, currency and due date, read aloud. Nothing goes out until you confirm.",
+            pausedDescription: "Confirmed. The payment link is ready to send.",
+            buttonLabel: "Confirm",
+            buttonPressedLabel: "Sent",
           }}
         />
         <div className="grid gap-2.5 bg-[#eeeeeb] p-2 pt-0 sm:gap-3 sm:p-3 sm:pt-0 md:grid-cols-3">
-          <BentoPanel title="Your real posts" body="Firecrawl imports what you already wrote. Nothing is rewritten or generated.">
+          <BentoPanel title="Every field shows its source" body="Name, email, rate and proof each link to the page they came from.">
             <div className="flex flex-col gap-1.5">
               {[
-                ["How I cut build time in half", "yourblog.com"],
-                ["The pricing page teardown", "yourblog.com"],
-              ].map(([h, src]) => (
-                <div key={h} className="rounded-[9px] border border-black/[0.1] bg-white/70 px-3 py-2">
-                  <div className="text-[14px] font-medium tracking-[-0.02em]">{h}</div>
-                  <div className="text-[11px] text-zinc-500">imported from {src}</div>
+                ["Client", "Acme Inc.", "acme.com/about"],
+                ["Rate", "$100 / hour", "acme.com/jobs/42"],
+              ].map(([k, v, src]) => (
+                <div key={k} className="rounded-[9px] border border-black/[0.1] bg-white/70 px-3 py-2">
+                  <div className="flex justify-between text-[11px] text-zinc-500">
+                    <span>{k}</span>
+                    <span className="underline decoration-black/20 underline-offset-2">from {src}</span>
+                  </div>
+                  <div className="text-[14px] font-medium tracking-[-0.02em]">{v}</div>
                 </div>
               ))}
             </div>
           </BentoPanel>
-          <BentoPanel title="Agents find you" body="Every gated post is listed in /llms.txt and a catalog agents read, with its price per read.">
+          <BentoPanel title="AI agents pay too" body="The same invoice answers agents with HTTP 402 and takes USDC over x402.">
             <pre className="mono overflow-hidden rounded-[10px] bg-zinc-950 p-3 text-[11px] leading-relaxed text-white/85">
-              {`GET /api/p/build-time/buy
+              {`GET /api/pay/…/x402
 ← 402 Payment Required
-  0.05 USDC · solana
+  800.00 USDC · solana
 → PAYMENT-SIGNATURE
-← 200  markdown: "# How I cut…"`}
+← 200  status: paid`}
             </pre>
           </BentoPanel>
-          <BentoPanel title="Reads, live" body="Every paid read shows up the moment the USDC lands on Solana.">
+          <BentoPanel title="Paid, live" body="The moment the USDC lands on Solana, the invoice flips to paid.">
             <div className="flex flex-col gap-1.5">
               {[
-                ["An AI agent", "paid over x402"],
-                ["A reader", "paid with a link"],
-              ].map(([who, via]) => (
-                <div key={who} className="flex items-center justify-between rounded-[9px] border border-black/[0.1] bg-white/70 px-3 py-2 text-[13px]">
-                  <span>
-                    <span className="font-medium">{who}</span> <span className="text-zinc-500">{via}</span>
+                ["Acme Inc.", "$800", "Paid"],
+                ["Northwind", "$1,200", "Sent"],
+              ].map(([c, a, st]) => (
+                <div key={c} className="flex items-center justify-between rounded-[9px] border border-black/[0.1] bg-white/70 px-3 py-2 text-[13px]">
+                  <span className="font-medium">{c}</span>
+                  <span className="flex items-center gap-2">
+                    <span className="num">{a}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${st === "Paid" ? "bg-[#edff00] text-black" : "bg-black/[0.06] text-zinc-500"}`}>{st}</span>
                   </span>
-                  <span className="rounded-full bg-[#edff00] px-2 py-0.5 text-[10px] font-semibold text-black">+$0.05</span>
                 </div>
               ))}
             </div>
@@ -326,5 +329,44 @@ function BentoPanel({ title, body, children }: { title: string; body: string; ch
       <div className="absolute inset-x-5 top-5 sm:inset-x-7 sm:top-7">{children}</div>
       <FeatureCopy title={title}>{body}</FeatureCopy>
     </Panel>
+  );
+}
+
+// ─── What it costs today vs Pennypay ─────────────────────────────────────────
+
+const COST_ROWS: { label: string; bank: string; ours: string }[] = [
+  { label: "Fees and FX on a $1,000 invoice", bank: "$50–$100", ours: "under $0.01" },
+  { label: "Time until you can use it", bank: "3–5 days", ours: "seconds" },
+  { label: "What the client needs", bank: "Your bank details, a wire form", ours: "One link" },
+  { label: "Proof the work was delivered", bank: "An email thread", ours: "On the invoice, from the page you shipped" },
+];
+
+function CostSection() {
+  return (
+    <section id="cost" className="mx-auto mt-32 w-full max-w-6xl scroll-mt-24">
+      <p className="text-[13px] font-medium text-muted">Why it’s cheaper</p>
+      <h2 className="mt-2 max-w-2xl text-balance text-[clamp(30px,4vw,48px)] font-semibold leading-[1.02] tracking-[-0.04em]">
+        Banks take up to a tenth of what foreign clients pay you.
+      </h2>
+      <p className="mt-4 max-w-xl text-[16px] leading-snug text-ink/70">
+        Freelancers paid from abroad lose 5–10% to FX spreads and fees, and wait days for the money. A $200 transfer costs 6.49% on
+        average. USDC on Solana settles in under a second for about a tenth of a cent.
+      </p>
+      <div className="surface mt-8 overflow-hidden">
+        <div className="grid grid-cols-[1.3fr_1fr_1fr] border-b border-line bg-sunk/60 px-5 py-3 text-[13px] font-medium text-muted">
+          <span />
+          <span>Bank wire / PayPal</span>
+          <span className="text-ink">Pennypay</span>
+        </div>
+        {COST_ROWS.map((r) => (
+          <div key={r.label} className="grid grid-cols-[1.3fr_1fr_1fr] gap-3 border-b border-dashed border-line px-5 py-4 text-[14px] last:border-0">
+            <span className="text-muted">{r.label}</span>
+            <span>{r.bank}</span>
+            <span className="font-semibold">{r.ours}</span>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-[12px] text-muted">Bank figures are typical ranges from public remittance data. Devnet demo: test USDC only.</p>
+    </section>
   );
 }

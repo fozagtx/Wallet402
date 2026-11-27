@@ -15,3 +15,5 @@ export const X402_NETWORK_V1 = "solana-devnet";
 // Public facilitator: it pays the fee, so the app holds no keypair.
 export const X402_FACILITATOR = process.env.X402_FACILITATOR_URL || "https://www.x402.org/facilitator";
 
+
+export const AGENT_MODEL = process.env.AGENT_MODEL || "claude-sonnet-5.5";

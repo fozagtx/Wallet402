@@ -9,7 +9,7 @@ export default function HomeView() {
   const { isAuthenticated } = useAccount();
   const router = useRouter();
   useEffect(() => {
-    if (isAuthenticated) router.replace("/posts");
+    if (isAuthenticated) router.replace("/invoices");
   }, [isAuthenticated, router]);
   return <Landing onSignIn={() => router.push("/signin")} />;
 }
