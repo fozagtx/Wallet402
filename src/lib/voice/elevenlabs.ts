@@ -24,7 +24,11 @@ export async function transcribe(audio: Blob): Promise<{ text: string; language:
   form.append("model_id", "scribe_v2");
   form.append("file", audio, "speech.webm");
   const res = await fetch(`${API}/speech-to-text`, { method: "POST", headers: { "xi-api-key": key() }, body: form });
-  if (!res.ok) throw new Error(`ElevenLabs speech-to-text failed: ${res.status} ${await res.text()}`);
+  if (!res.ok) {
+    const raw = await res.text();
+    if (raw.includes("audio_too_short")) return { text: "", language: "en" }; // shown as "didn't hear any words"
+    throw new Error(`ElevenLabs speech-to-text failed: ${res.status} ${raw}`);
+  }
   const body = (await res.json()) as {
     text?: string;
     language_code?: string;

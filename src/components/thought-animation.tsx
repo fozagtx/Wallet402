@@ -56,7 +56,7 @@ export function ThoughtAnimation() {
       {/* the speaker: voice animation, with the thought coming out of it */}
       <div className="flex items-center gap-3 sm:gap-4">
         <div className="shrink-0">
-          <VoiceOrb demo size={84} />
+          <VoiceOrb demo size={120} />
         </div>
       <div className="puff relative min-w-0 flex-1 rounded-[32px] bg-surface/80 px-5 py-4 text-left shadow-[0_20px_50px_-30px_rgba(29,23,48,.5)] backdrop-blur">
         <p

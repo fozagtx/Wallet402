@@ -145,11 +145,17 @@ export function useRecorder(onText: (text: string, language: string) => void, fe
       const stopMeter = meter(stream, setLevel);
       const chunks: Blob[] = [];
       const r = new MediaRecorder(stream);
+      const began = Date.now();
       r.ondataavailable = (e) => chunks.push(e.data);
       r.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop());
         stopMeter();
         setLevel(0);
+        // A quick tap-tap records almost nothing; don't send it, just say what to do.
+        if (Date.now() - began < 1200) {
+          setError("That was too short. Tap the orb, say the whole invoice, then tap again to stop.");
+          return;
+        }
         setBusy(true);
         try {
           const form = new FormData();
