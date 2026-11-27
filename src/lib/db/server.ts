@@ -35,12 +35,14 @@ export async function ensureProfile(userId: string, wallets: string[]): Promise<
     }
     return found.data as Profile;
   }
+  // First sign-in fires several requests at once; if another one created the row
+  // first, ignore the conflict and read the row it made.
   const ins = await db()
     .from("profiles")
-    .insert({ id: userId, payout_wallet: wallets[0] ?? null })
-    .select("*")
-    .single();
-  return must(ins);
+    .upsert({ id: userId, payout_wallet: wallets[0] ?? null }, { onConflict: "id", ignoreDuplicates: true });
+  if (ins.error) throw new Error(ins.error.message);
+  const row = await db().from("profiles").select("*").eq("id", userId).single();
+  return must(row);
 }
 
 /** Sends a Supabase Realtime broadcast to the freelancer's private channel. */
