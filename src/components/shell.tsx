@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { usePollar, WalletButton } from "@pollar/react";
 import { APP_NAME } from "@/lib/config";
 import { SidebarSummary } from "@/components/sidebar-summary";
@@ -33,47 +33,97 @@ function Icon({ name }: { name: (typeof NAV)[number]["icon"] }) {
   return null;
 }
 
+// Sidebar open/collapsed, remembered in this browser.
+function subscribeSidebar(cb: () => void) {
+  window.addEventListener("sidebar", cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener("sidebar", cb);
+    window.removeEventListener("storage", cb);
+  };
+}
+
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const { isAuthenticated } = usePollar();
   // The landing and sign-in pages carry their own nav; a client's pay page stays clean.
   const bare = (path === "/" && !isAuthenticated) || path === "/signin";
   const withSidebar = isAuthenticated && !bare && !path.startsWith("/pay/");
+  const collapsed = useSyncExternalStore(subscribeSidebar, () => localStorage.getItem("sidebar") === "collapsed", () => false);
+  const toggle = () => {
+    localStorage.setItem("sidebar", collapsed ? "open" : "collapsed");
+    window.dispatchEvent(new Event("sidebar"));
+  };
 
   if (bare) return <main className="flex w-full flex-1 flex-col">{children}</main>;
 
   if (withSidebar)
     return (
       <div className="flex w-full flex-1">
-        {/* sidebar (desktop) */}
-        <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-surface px-4 py-5 md:flex">
-          <Link href="/invoices" className="px-2 text-[19px] font-semibold tracking-[-0.03em]">
-            {APP_NAME}
-          </Link>
-          <nav className="mt-8 flex flex-col gap-1">
+        {/* sidebar (desktop): collapses to an icon rail, remembered per browser */}
+        <aside
+          className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-surface py-6 transition-[width,padding] duration-200 ease-out md:flex ${collapsed ? "w-[76px] px-3" : "w-64 px-5"}`}
+        >
+          <div className={`flex items-center ${collapsed ? "flex-col gap-4" : "justify-between"}`}>
+            <Link href="/invoices" className="px-1 text-[19px] font-semibold tracking-[-0.03em]" title={APP_NAME}>
+              {collapsed ? APP_NAME[0] : APP_NAME}
+            </Link>
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              aria-expanded={!collapsed}
+              className="grid h-9 w-9 place-items-center rounded-[10px] text-ink/60 transition-colors hover:bg-sunk hover:text-ink"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
+                <path d="M9.5 4.5v15" />
+                <path d={collapsed ? "M13.5 10l2 2-2 2" : "M16 10l-2 2 2 2"} />
+              </svg>
+            </button>
+          </div>
+
+          <div className={`mt-8 px-1 text-[11px] font-medium uppercase tracking-wider text-muted ${collapsed ? "sr-only" : ""}`}>Menu</div>
+          <nav className={`flex flex-col gap-1.5 ${collapsed ? "mt-8 items-center" : "mt-3"}`}>
             {NAV.map((s) => {
               const on = s.match(path);
               return (
                 <Link
                   key={s.href}
                   href={s.href}
+                  title={collapsed ? s.label : undefined}
                   aria-current={on ? "page" : undefined}
-                  className={`flex min-h-11 items-center gap-3 rounded-[11px] px-3 text-[14px] font-medium transition-colors ${on ? "bg-ink text-surface" : "text-ink/70 hover:bg-sunk hover:text-ink"}`}
+                  className={`flex min-h-11 items-center rounded-[11px] text-[14px] font-medium transition-colors ${collapsed ? "w-11 justify-center" : "gap-3 px-3"} ${on ? "bg-ink text-surface" : "text-ink/70 hover:bg-sunk hover:text-ink"}`}
                 >
                   <Icon name={s.icon} />
-                  {s.label}
+                  <span className={collapsed ? "sr-only" : ""}>{s.label}</span>
                 </Link>
               );
             })}
           </nav>
-          <SidebarSummary />
+
+          {collapsed ? null : (
+            <div className="mt-8">
+              <SidebarSummary />
+            </div>
+          )}
+
           {/* Account menu opens upward, inside the sidebar (see .sidebar-wallet in globals.css). */}
-          <div className="sidebar-wallet relative z-40 mt-auto border-t border-line pt-4">
-            <WalletButton />
+          <div className={`sidebar-wallet relative z-40 mt-auto border-t border-line pt-5 ${collapsed ? "flex justify-center" : ""}`}>
+            {collapsed ? (
+              <button type="button" onClick={toggle} title="Wallet" aria-label="Expand sidebar to open your wallet" className="grid h-11 w-11 place-items-center rounded-full bg-ink text-surface hover:bg-ink/85">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <rect x="3.5" y="6" width="17" height="13" rx="3" />
+                  <path d="M3.5 10h17M16 14.5h1.5" />
+                </svg>
+              </button>
+            ) : (
+              <WalletButton />
+            )}
           </div>
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col md:pl-64">
+        <div className={`flex min-w-0 flex-1 flex-col transition-[padding] duration-200 ease-out ${collapsed ? "md:pl-[76px]" : "md:pl-64"}`}>
           {/* top bar (phones) */}
           <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur md:hidden">
             <div className="flex items-center justify-between gap-3 px-4 py-3">

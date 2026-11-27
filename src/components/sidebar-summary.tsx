@@ -30,7 +30,7 @@ export function SidebarSummary() {
   const overdue = sum((r) => r.d === "overdue");
 
   return (
-    <div className="mt-8 rounded-[13px] border border-line bg-paper/60 p-3">
+    <div className="rounded-[13px] border border-line bg-paper/60 p-3.5">
       <div className="px-1 text-[11px] font-medium uppercase tracking-wider text-muted">Your money</div>
       {rows === null ? (
         <div className="mt-3 space-y-2 px-1">
@@ -39,7 +39,7 @@ export function SidebarSummary() {
           ))}
         </div>
       ) : (
-        <ul className="mt-2">
+        <ul className="mt-2.5 flex flex-col gap-1">
           <Line label="Paid" value={fmtUsd(paid.cents)} note={`${paid.n} invoice${paid.n === 1 ? "" : "s"}`} tone="ok" />
           <Line label="Waiting on clients" value={fmtUsd(waiting.cents)} note={`${waiting.n} sent`} />
           <Line label="Overdue" value={fmtUsd(overdue.cents)} note={`${overdue.n} late`} tone={overdue.n ? "alert" : undefined} />
