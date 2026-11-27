@@ -158,6 +158,7 @@ export function useRecorder(onText: (text: string, language: string) => void, fe
           const body = await res.json();
           if (!res.ok) throw new Error(body.error);
           if (body.text) onText(body.text, body.language);
+          else setError("I didn't hear any words. Check that your mic is on, then tap and speak, or type it below.");
         } catch (e) {
           setError((e as Error).message);
         } finally {

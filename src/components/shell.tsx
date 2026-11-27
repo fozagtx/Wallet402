@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { usePollar, WalletButton } from "@pollar/react";
 import { APP_NAME } from "@/lib/config";
+import { SidebarSummary } from "@/components/sidebar-summary";
 
 const NAV = [
   { href: "/invoices", label: "Invoices", match: (p: string) => p === "/invoices" || (p.startsWith("/invoices/") && p !== "/invoices/new"), icon: "grid" },
@@ -45,7 +46,7 @@ export function Shell({ children }: { children: ReactNode }) {
     return (
       <div className="flex w-full flex-1">
         {/* sidebar (desktop) */}
-        <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col border-r border-line bg-surface/70 px-4 py-5 backdrop-blur md:flex">
+        <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-surface px-4 py-5 md:flex">
           <Link href="/invoices" className="px-2 text-[19px] font-semibold tracking-[-0.03em]">
             {APP_NAME}
           </Link>
@@ -65,12 +66,13 @@ export function Shell({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
+          <SidebarSummary />
           <div className="mt-auto border-t border-line pt-4">
             <WalletButton />
           </div>
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col md:pl-64">
           {/* top bar (phones) */}
           <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur md:hidden">
             <div className="flex items-center justify-between gap-3 px-4 py-3">

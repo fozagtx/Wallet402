@@ -31,7 +31,9 @@ export async function transcribe(audio: Blob): Promise<{ text: string; language:
     transcripts?: { text: string; language_code: string }[];
   };
   const t = body.transcripts?.[0] ?? body;
-  return { text: (t.text ?? "").trim(), language: (t.language_code ?? "en").toLowerCase() };
+  // Drop sound tags like "[background noise]" or "(music)": a silent recording is no invoice.
+  const text = (t.text ?? "").replace(/\[[^\]]*\]|\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+  return { text, language: (t.language_code ?? "en").toLowerCase() };
 }
 
 /** Multilingual text to speech. Returns an MP3 stream. */
