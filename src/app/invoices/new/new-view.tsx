@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { RecordButton } from "@/components/record-button";
-import { Button, Container, ErrorLine, Panel, SignedOut } from "@/components/shell";
+import { Button, ErrorLine, Panel, SignedOut } from "@/components/shell";
 import { ApiError, useApi } from "@/lib/client";
 import { useAccount } from "@/lib/pollar/useAccount";
 
@@ -88,61 +88,73 @@ export default function NewView() {
   const started = Object.values(jobs).some((j) => j.state !== "idle");
 
   return (
-    <Container narrow>
+    // One screen on desktop: speak on the left, links and the button on the right.
+    <div className="mx-auto flex w-full max-w-5xl flex-col px-4 pb-6 md:h-[calc(100dvh-24px)] md:px-8">
       <h1 className="text-[28px] font-semibold tracking-tight">New invoice</h1>
-      <p className="mt-1 text-sm text-muted">Say who it’s for, the work, and the amount or hours. For example: “Invoice Acme for the landing page, eight hundred dollars, due in seven days.”</p>
+      <p className="mt-1 text-sm text-muted">Say who it’s for, the work, and the amount. “Invoice Acme for the landing page, eight hundred dollars, due in seven days.”</p>
 
-      <div className="sticky top-0 z-20 -mx-4 mt-4 bg-paper/90 px-4 py-3 backdrop-blur md:static md:bg-transparent md:backdrop-blur-none">
-        <RecordButton onText={onText} fetcher={authedFetch} label="Tap and say the invoice" />
-      </div>
-
-      <div className="mt-2 flex flex-col gap-4">
-        <Panel title="What you said" right={transcript ? <button className="min-h-11 text-xs text-muted underline" onClick={() => setTranscript("")}>Clear</button> : null}>
+      <div className="mt-4 grid gap-4 md:min-h-0 md:flex-1 md:grid-cols-2">
+        <section className="surface flex flex-col p-5 md:min-h-0">
+          <div className="flex justify-center py-2">
+            <RecordButton onText={onText} fetcher={authedFetch} label="Tap and say the invoice" size={200} />
+          </div>
+          <div className="mt-3 flex items-center justify-between">
+            <span className="text-[13px] font-medium text-muted">What you said</span>
+            {transcript ? (
+              <button className="text-xs text-muted underline" onClick={() => setTranscript("")}>
+                Clear
+              </button>
+            ) : null}
+          </div>
           <textarea
             value={transcript}
             onChange={(e) => setTranscript(e.target.value)}
             rows={3}
             placeholder="Your words appear here. You can fix them, or type instead."
-            className="w-full resize-y rounded-xl border border-line bg-paper/40 p-3 text-[15px] outline-none focus:border-ink"
+            className="mt-1 w-full resize-none rounded-xl border border-line bg-paper/40 p-3 text-[15px] outline-none focus:border-ink md:min-h-0 md:flex-1"
           />
-        </Panel>
+        </section>
 
-        <Panel title="Links">
-          <LinkOrPaste
-            label="Client website or job post"
-            hint="Where the client's name, email and the agreed rate are"
-            url={clientUrl}
-            setUrl={setClientUrl}
-            paste={pasteClient}
-            setPaste={setPasteClient}
-          />
-          <div className="h-4" />
-          <LinkOrPaste label="Delivered work" hint="A live site, repo, design preview or published page" url={workUrl} setUrl={setWorkUrl} paste={pasteWork} setPaste={setPasteWork} />
-        </Panel>
+        <section className="flex flex-col gap-4 md:min-h-0">
+          <div className="flex flex-col gap-4 md:min-h-0 md:flex-1 md:overflow-y-auto">
+            <Panel title="Links">
+              <LinkOrPaste
+                label="Client website or job post"
+                hint="Where the client's name, email and the agreed rate are"
+                url={clientUrl}
+                setUrl={setClientUrl}
+                paste={pasteClient}
+                setPaste={setPasteClient}
+              />
+              <div className="h-3" />
+              <LinkOrPaste label="Delivered work" hint="A live site, repo, design preview or published page" url={workUrl} setUrl={setWorkUrl} paste={pasteWork} setPaste={setPasteWork} />
+            </Panel>
 
-        {started ? (
-          <Panel title="Reading the pages with Firecrawl">
-            <ul className="flex flex-col gap-2">
-              {(Object.keys(JOB_LABEL) as Job[]).map((j) => (
-                <JobRow key={j} label={JOB_LABEL[j]} s={jobs[j]} onPaste={(text) => retry(j, text)} />
-              ))}
-            </ul>
-            {invoiceId && Object.values(jobs).every((j) => j.state !== "running") ? (
-              <div className="mt-4">
-                <Button kind="ghost" onClick={() => router.push(`/invoices/${invoiceId}`)}>
-                  Review with what was found
-                </Button>
-              </div>
+            {started ? (
+              <Panel title="Reading the pages with Firecrawl">
+                <ul className="flex flex-col gap-2">
+                  {(Object.keys(JOB_LABEL) as Job[]).map((j) => (
+                    <JobRow key={j} label={JOB_LABEL[j]} s={jobs[j]} onPaste={(text) => retry(j, text)} />
+                  ))}
+                </ul>
+                {invoiceId && Object.values(jobs).every((j) => j.state !== "running") ? (
+                  <div className="mt-4">
+                    <Button kind="ghost" onClick={() => router.push(`/invoices/${invoiceId}`)}>
+                      Review with what was found
+                    </Button>
+                  </div>
+                ) : null}
+              </Panel>
             ) : null}
-          </Panel>
-        ) : null}
+          </div>
 
-        <ErrorLine>{error}</ErrorLine>
-        <Button onClick={fetchDetails} disabled={busy || !transcript.trim()} className="w-full sm:w-auto">
-          {busy ? "Fetching details…" : invoiceId ? "Fetch again" : "Fetch details"}
-        </Button>
+          <ErrorLine>{error}</ErrorLine>
+          <Button onClick={fetchDetails} disabled={busy || !transcript.trim()} className="w-full">
+            {busy ? "Fetching details…" : invoiceId ? "Fetch again" : "Fetch details"}
+          </Button>
+        </section>
       </div>
-    </Container>
+    </div>
   );
 }
 

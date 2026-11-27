@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Button, Container, ErrorLine, Panel, SignedOut, StatusPill } from "@/components/shell";
+import { Button, ErrorLine, Panel, SignedOut, StatusPill } from "@/components/shell";
 import { useApi, useMe, useOwnerChannel } from "@/lib/client";
 import { displayStatus, fmtUsd, type DisplayStatus, type InvoiceStatus } from "@/lib/money";
 import { PageLoader } from "@/components/page-loader";
 import { useAccount } from "@/lib/pollar/useAccount";
+import { VoiceOrb } from "@/components/voice-orb";
 
 type Row = {
   id: string;
@@ -63,7 +64,8 @@ export default function ListView() {
   if (!isAuthenticated) return <SignedOut what="see your invoices" />;
 
   return (
-    <Container>
+    // One screen on desktop: the header stays put and only the list scrolls.
+    <div className="mx-auto flex w-full max-w-5xl flex-col px-4 pb-6 md:h-[calc(100dvh-24px)] md:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[28px] font-semibold tracking-tight">Invoices</h1>
@@ -85,25 +87,27 @@ export default function ListView() {
 
       {me ? <Payout me={me} onSaved={(p) => setMe({ ...me, profile: p })} /> : null}
 
-      <div className="mt-6 flex gap-1 overflow-x-auto pb-1" role="tablist">
+      <div className="mt-5 grid gap-4 md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,1fr)_260px]">
+      <section className="surface flex flex-col p-3 md:min-h-0">
+      <div className="flex gap-1 overflow-x-auto pb-2" role="tablist">
         {FILTERS.map((f) => (
           <button
             key={f}
             role="tab"
             aria-selected={filter === f}
             onClick={() => setFilter(f)}
-            className={`min-h-11 shrink-0 rounded-full px-4 text-sm capitalize ${filter === f ? "bg-ink text-surface" : "border border-line bg-surface text-muted hover:text-ink"}`}
+            className={`min-h-10 shrink-0 rounded-full px-4 text-sm capitalize ${filter === f ? "bg-ink text-surface" : "border border-line bg-surface text-muted hover:text-ink"}`}
           >
             {f}
           </button>
         ))}
       </div>
 
-      <div className="mt-4">
+      <div className="-mx-1 px-1 md:min-h-0 md:flex-1 md:overflow-y-auto">
         <ErrorLine>{error}</ErrorLine>
         {rows === null && !error ? <PageLoader /> : null}
         {rows && rows.length === 0 ? (
-          <div className="surface p-10 text-center">
+          <div className="p-10 text-center">
             <p className="text-[15px]">No invoices yet.</p>
             <Link href="/invoices/new" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-surface">
               Create your first invoice by voice
@@ -111,10 +115,10 @@ export default function ListView() {
           </div>
         ) : null}
         {rows && rows.length > 0 && shown.length === 0 ? <p className="text-sm text-muted">No {filter} invoices.</p> : null}
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col divide-y divide-line">
           {shown.map((r) => (
             <li key={r.id}>
-              <Link href={`/invoices/${r.id}`} className="flex items-center justify-between gap-3 surface px-4 py-3.5">
+              <Link href={`/invoices/${r.id}`} className="flex items-center justify-between gap-3 rounded-xl px-3 py-3 hover:bg-sunk">
                 <div className="min-w-0">
                   <div className="truncate text-[15px] font-medium">{r.clients?.legal_name || r.client_hint || "No client yet"}</div>
                   <div className="num mt-0.5 truncate text-[11px] text-muted">
@@ -131,7 +135,20 @@ export default function ListView() {
           ))}
         </ul>
       </div>
-    </Container>
+      </section>
+
+      <aside className="surface hidden flex-col items-center justify-center gap-4 p-5 text-center md:flex">
+        <VoiceOrb size={180} />
+        <div>
+          <p className="text-[15px] font-medium">Say your next invoice</p>
+          <p className="mt-1 text-xs text-muted">Who it’s for, the work, the amount. Done in seconds.</p>
+        </div>
+        <Link href="/invoices/new" className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-surface hover:bg-ink/85">
+          Start talking
+        </Link>
+      </aside>
+      </div>
+    </div>
   );
 }
 
