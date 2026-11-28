@@ -50,7 +50,7 @@ export function LimitsForm({ value, onChange }: { value: LimitsDraft; onChange: 
       <div className="grid gap-3 sm:grid-cols-3">
         <Field label="Most per card" prefix="$" inputMode="decimal" value={value.per_order_usd} onChange={set("per_order_usd")} />
         <Field label="Most ever, in total" prefix="$" inputMode="decimal" value={value.lifetime_usd} onChange={set("lifetime_usd")} />
-        <Field label="Ask me before cards over" prefix="$" inputMode="decimal" placeholder="never ask" value={value.approval_over_usd} onChange={set("approval_over_usd")} hint="Empty: never ask. 0: ask every time." />
+        <Field label="Ask me before cards over" prefix="$" inputMode="decimal" placeholder="never ask" value={value.approval_over_usd} onChange={set("approval_over_usd")} hint="Empty: never ask" />
       </div>
     </div>
   );

@@ -81,7 +81,7 @@ export default function AuditView() {
 
   return (
     <Container>
-      <PageHead title="Audit log" sub="Every change, who made it, when, and from which IP and user agent. Nothing here can be edited or deleted." />
+      <PageHead title="History" />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <input
           value={q}

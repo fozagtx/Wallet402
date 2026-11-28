@@ -31,7 +31,7 @@ export function CardWall({ orders, agentName, max = 6 }: { orders: Order[]; agen
           return (
             <li
               key={o.id}
-              className="relative min-w-0 overflow-hidden rounded-[10px] border border-black/[0.16] bg-[linear-gradient(145deg,#f5f5f2_0%,#eaeae6_46%,#dededa_100%)] p-4 shadow-[inset_0_1px_rgba(255,255,255,.9),0_18px_42px_rgba(24,24,27,.14),0_3px_8px_rgba(24,24,27,.08)]"
+              className="relative min-w-0 overflow-hidden rounded-[4px] border border-black/[0.16] bg-[linear-gradient(145deg,#f5f5f2_0%,#eaeae6_46%,#dededa_100%)] p-4 shadow-[inset_0_1px_rgba(255,255,255,.9),0_18px_42px_rgba(24,24,27,.14),0_3px_8px_rgba(24,24,27,.08)]"
             >
               <div className="flex items-start justify-between text-zinc-500">
                 <span className="mono text-[12px]">Visa •••• {o.last4}</span>

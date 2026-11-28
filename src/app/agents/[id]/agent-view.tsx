@@ -157,7 +157,7 @@ export default function AgentView() {
               <div className="flex gap-4">
                 <WalletQr text={pay} size={104} label={`QR code to send USDC to ${a.name}'s wallet`} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[12px] leading-snug text-muted">What the agent spends from. Scan to add USDC. Free test USDC: faucet.circle.com.</p>
+                  <a href="https://faucet.circle.com" target="_blank" rel="noreferrer" className="text-[12px] text-muted underline underline-offset-2 hover:text-ink">Get free test USDC</a>
                   <div className="mt-2.5 flex flex-wrap gap-2">
                     <CopyButton text={a.wallet_address} label="Copy address" />
                     <a href={EXPLORER_ADDRESS(a.wallet_address)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center rounded-full border border-line px-3 text-[12px] font-medium hover:bg-sunk">
@@ -167,7 +167,7 @@ export default function AgentView() {
                 </div>
               </div>
             ) : (
-              <p className="text-[13px] text-muted">The agent gets its own wallet when it connects.</p>
+              <p className="text-[13px] text-muted">No wallet yet.</p>
             )}
           </Panel>
 
@@ -182,7 +182,7 @@ export default function AgentView() {
                 <CardWall orders={data.orders} agentName={() => a.name} />
               </div>
             ) : (
-              <CardPreview compact applyHref="/cards" amount={fmtUsd(a.per_order_cents)} note={`When ${a.name} pays, it gets a Visa card for exactly that amount, up to ${fmtUsd(a.per_order_cents)} each.`} />
+              <CardPreview compact applyHref="/cards" amount={fmtUsd(a.per_order_cents)} />
             )}
             {data.orders.length ? (
               <OrdersTable orders={data.orders} />

@@ -12,14 +12,12 @@ export function CardPreview({
   label = "Visa •••• 4242",
   onApply,
   applyHref,
-  note = "Each agent gets its own Visa card, made for exactly what it pays.",
   compact = false,
 }: {
   amount?: string;
   label?: string;
   onApply?: () => void;
   applyHref?: string;
-  note?: string;
   compact?: boolean;
 }) {
   return (
@@ -27,7 +25,7 @@ export function CardPreview({
       <div className="relative" style={{ width: compact ? 230 : 280, height: compact ? 190 : 230 }} aria-hidden>
         {/* the card, half out of the purse */}
         <div
-          className="absolute left-1/2 top-0 w-[78%] -translate-x-1/2 -rotate-[4deg] rounded-[10px] border border-black/[0.16] bg-[linear-gradient(145deg,#f5f5f2_0%,#eaeae6_46%,#dededa_100%)] p-3.5 text-left shadow-[inset_0_1px_rgba(255,255,255,.9),0_18px_42px_rgba(24,24,27,.14)]"
+          className="absolute left-1/2 top-0 w-[78%] -translate-x-1/2 -rotate-[4deg] rounded-[4px] border border-black/[0.16] bg-[linear-gradient(145deg,#f5f5f2_0%,#eaeae6_46%,#dededa_100%)] p-3.5 text-left shadow-[inset_0_1px_rgba(255,255,255,.9),0_18px_42px_rgba(24,24,27,.14)]"
           style={{ height: compact ? 130 : 156 }}
         >
           <div className="flex items-start justify-between text-zinc-500">
@@ -54,9 +52,7 @@ export function CardPreview({
         </div>
       </div>
 
-      <p className={`bento-title ${compact ? "mt-4 text-[17px]" : "mt-6 text-[20px]"}`}>Your agents’ cards will live here</p>
-      <p className="mt-1.5 max-w-sm text-[13px] text-muted">{note}</p>
-      <div className="mt-4">
+      <div className={compact ? "mt-4" : "mt-6"}>
         <MetalButton size="sm" href={applyHref} onClick={onApply} icon={<CreditCard size={16} weight="bold" />}>
           Apply for the card
         </MetalButton>

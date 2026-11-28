@@ -19,7 +19,7 @@ export function ClaimPanel({ claim, agentName, onDone }: { claim: Claim; agentNa
         <div>
           <p className="bento-title text-[17px]">Setup code for {agentName}</p>
           <p className="chip-accent mono mt-3 px-4 py-1.5 text-[clamp(22px,2.6vw,28px)] font-semibold tracking-[0.06em]">{claim.code}</p>
-          <p className="mt-1 text-[12px] text-muted">Works once, until {when(claim.expires_at)}. You won’t see it again.</p>
+          <p className="mt-1 text-[12px] text-muted">Works once, until {when(claim.expires_at)}.</p>
         </div>
         {onDone ? (
           <button type="button" onClick={onDone} className="inline-flex min-h-9 items-center rounded-full px-3 text-[12px] text-muted hover:text-ink">
@@ -32,7 +32,6 @@ export function ClaimPanel({ claim, agentName, onDone }: { claim: Claim; agentNa
       <div className="mt-3">
         <CopyButton text={message} label="Copy message" />
       </div>
-      <p className="mt-3 text-[12px] text-muted">It shows up here as connected within a minute.</p>
     </div>
   );
 }

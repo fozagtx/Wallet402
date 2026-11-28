@@ -74,12 +74,13 @@ export function Shell({ children }: { children: ReactNode }) {
 
   if (withSidebar)
     return (
-      <div className="flex w-full flex-1">
+      <div className="app-shell flex w-full flex-1">
         <Live />
         {/* sidebar (desktop): collapses to an icon rail, remembered per browser */}
-        <aside
-          className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-surface py-6 transition-[width,padding] duration-200 ease-out md:flex ${collapsed ? "w-[76px] px-3" : "w-64 px-5"}`}
-        >
+        {/* The sidebar is a bento card floating in the margin: fixed outer frame, .surface card inside
+            (.surface sets position: relative, so it can't be the fixed element itself). */}
+        <aside className={`fixed inset-y-0 left-0 z-30 hidden p-3 transition-[width] duration-200 ease-out md:flex ${collapsed ? "w-[92px]" : "w-[268px]"}`}>
+          <div className={`surface flex h-full w-full flex-col py-6 ${collapsed ? "px-3" : "px-5"}`}>
           <div className={`flex items-center ${collapsed ? "flex-col gap-4" : "justify-between"}`}>
             <Link href="/agents" className="px-1 text-[19px] font-semibold tracking-[-0.03em]" title={APP_NAME}>
               {collapsed ? APP_NAME[0] : APP_NAME}
@@ -137,9 +138,10 @@ export function Shell({ children }: { children: ReactNode }) {
               <WalletButton />
             )}
           </div>
+          </div>
         </aside>
 
-        <div className={`flex min-w-0 flex-1 flex-col transition-[padding] duration-200 ease-out ${collapsed ? "md:pl-[76px]" : "md:pl-64"}`}>
+        <div className={`flex min-w-0 flex-1 flex-col transition-[padding] duration-200 ease-out ${collapsed ? "md:pl-[92px]" : "md:pl-[268px]"}`}>
           {/* top bar (phones) */}
           <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur md:hidden">
             <div className="flex items-center justify-between gap-3 px-4 py-3">

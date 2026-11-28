@@ -53,7 +53,6 @@ export default function FleetView() {
     <Container>
       <PageHead
         title="Agents"
-        sub="Each agent gets its own wallet and a spending limit. Pause one and it can’t buy anything."
         right={
           <>
             <NewGroup onCreated={reload} />
@@ -120,7 +119,6 @@ export default function FleetView() {
         </div>
       ) : agents.length === 0 ? (
         <Empty title="No agents yet">
-          Add an agent, set how much it can spend, and give it its setup code. A minute later it can pay for things with its own Visa card.
           <AgentStack className="mt-5 justify-center" label="Any agent works: Claude Code, Codex, Grok, Cursor, Copilot" />
           <div className="mt-5">
             <MetalButton size="sm" onClick={() => setCreating(true)} icon={<Plus size={16} weight="bold" />}>
