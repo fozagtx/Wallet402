@@ -11,7 +11,7 @@ const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 const DESCRIPTION = "Spending cards for AI agents. Pay USDC on Solana, get a real Visa card number in ~60 seconds.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://wallet402.vercel.app"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://getwallet402.vercel.app"),
   title: { default: "Wallet402", template: "%s · Wallet402" },
   description: DESCRIPTION,
   openGraph: { type: "website", siteName: "Wallet402", title: "Wallet402: spending cards for AI agents", description: DESCRIPTION },

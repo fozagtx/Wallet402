@@ -5,7 +5,7 @@
 //   npm run agent -- buy     --wallet travel-booker --amount 5 --purpose "Domain renewal" [--show]
 //   npm run agent -- cards   --wallet travel-booker
 //
-// WALLET402_URL picks the server (default https://wallet402.vercel.app), OWS_VAULT_PATH the
+// WALLET402_URL picks the server (default https://getwallet402.vercel.app), OWS_VAULT_PATH the
 // OWS vault (default ~/.ows), WALLET402_CONFIG the config file (default ~/.wallet402/<wallet>.json).
 import { Wallet402, Wallet402Error, type Order } from "../sdk/wallet402.ts";
 

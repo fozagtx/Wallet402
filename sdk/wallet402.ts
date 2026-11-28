@@ -21,7 +21,7 @@ import { ComputeBudgetProgram, Connection, PublicKey, TransactionInstruction, Tr
 import { createTransferCheckedInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { generateSealKeys, open, type CardSecret, type Sealed } from "../src/lib/seal.ts";
 
-const DEFAULT_URL = "https://wallet402.vercel.app";
+const DEFAULT_URL = "https://getwallet402.vercel.app";
 const DEFAULT_RPC = "https://api.devnet.solana.com";
 const MEMO_PROGRAM = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
 const USDC_DECIMALS = 6;

@@ -9,7 +9,7 @@ const origin = () => window.location.origin;
 
 /** The one-time code an agent trades for its API key, with the commands that do it. */
 export function ClaimPanel({ claim, agentName, onDone }: { claim: Claim; agentName: string; onDone?: () => void }) {
-  const site = useSyncExternalStore(() => () => {}, origin, () => "https://wallet402.vercel.app");
+  const site = useSyncExternalStore(() => () => {}, origin, () => "https://getwallet402.vercel.app");
   const slug = agentName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "agent";
   const cli = `WALLET402_URL=${site} npm run agent -- onboard --claim ${claim.code} --wallet ${slug}`;
   const sdk = `import { Wallet402 } from "./sdk/wallet402.ts";

@@ -4,7 +4,7 @@ Spending cards for AI agents. Pay USDC on Solana, get a real Visa card number in
 
 Each agent gets its own Open Wallet Standard wallet and a budget. It pays over x402 in one Solana transaction, with no custody, and gets a Visa card from your Pollar card account, inside limits you set. 5 USDC = a $5 card.
 
-Live: https://wallet402.vercel.app (Solana devnet, test USDC only)
+Live: https://getwallet402.vercel.app (Solana devnet, test USDC only)
 
 ## Why
 
@@ -100,7 +100,7 @@ await agent.budget();                                   // limits, spend, what's
 agent.verifyWebhook(req.headers["wallet402-signature"], rawBody);
 ```
 
-Agents that read instructions can start from [`/skill.md`](https://wallet402.vercel.app/skill.md). The OWS vault is `~/.ows` (or `OWS_VAULT_PATH`) and the agent's config, with its API key and card key, is `~/.wallet402/<wallet>.json` (or `WALLET402_CONFIG`); on ephemeral runtimes, put both on persistent storage.
+Agents that read instructions can start from [`/skill.md`](https://getwallet402.vercel.app/skill.md). The OWS vault is `~/.ows` (or `OWS_VAULT_PATH`) and the agent's config, with its API key and card key, is `~/.wallet402/<wallet>.json` (or `WALLET402_CONFIG`); on ephemeral runtimes, put both on persistent storage.
 
 ## API
 
