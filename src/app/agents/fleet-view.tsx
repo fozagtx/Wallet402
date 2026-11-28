@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ClaimPanel } from "@/components/claim-panel";
+import { AgentStack } from "@/components/agent-stack";
 import { DEFAULT_LIMITS, LimitsForm, limitsBody, periodLabel, type LimitsDraft } from "@/components/limits-form";
 import { Button, Container, Empty, ErrorLine, Field, Meter, PageHead, Panel, SignedOut, StatusPill } from "@/components/shell";
 import { useApi, useLoad, useOwnerEvents } from "@/lib/client";
@@ -112,7 +113,8 @@ export default function FleetView() {
       ) : agents.length === 0 ? (
         <Empty title="No agents yet">
           Add an agent, set how much it can spend, and give it its setup code. A minute later it can pay for things with its own Visa card.
-          <div className="mt-4">
+          <AgentStack className="mt-5 justify-center" label="Any agent works: Claude Code, Codex, Grok, Cursor, Copilot" />
+          <div className="mt-5">
             <Button onClick={() => setCreating(true)}>New agent</Button>
           </div>
         </Empty>

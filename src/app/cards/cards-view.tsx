@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { usePollar } from "@pollar/react";
 import { useDeskState } from "@/components/card-desk";
 import { ApprovalQueue } from "@/components/approval-queue";
+import { CardPreview } from "@/components/card-preview";
 import { CardWall } from "@/components/card-wall";
 import { OrdersTable } from "@/components/orders-table";
 import { Button, Container, CopyButton, ErrorLine, Field, PageHead, Panel, SignedOut } from "@/components/shell";
@@ -210,13 +211,17 @@ export default function CardsView() {
         </Panel>
       </div>
 
-      {all.some((o) => o.last4) ? (
-        <div className="mt-4">
+      <div className="mt-4">
+        {all.some((o) => o.last4) ? (
           <Panel title="Issued cards">
             <CardWall orders={all} />
           </Panel>
-        </div>
-      ) : null}
+        ) : (
+          <section className="surface">
+            <CardPreview onApply={() => account.openCardModal()} note="Each agent gets its own Visa card, made for exactly what it pays. Apply once as the cardholder; your agents never see your details." />
+          </section>
+        )}
+      </div>
 
       <div className="mt-4">
         <Panel title="All cards" right={<span className="text-[12px] text-muted">{live ? "live" : "refreshing every 10 s"}</span>}>

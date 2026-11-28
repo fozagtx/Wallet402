@@ -1,5 +1,7 @@
 "use client";
 
+import { AgentStack } from "@/components/agent-stack";
+
 import { useSyncExternalStore, type ReactNode } from "react";
 import { SiSolana, SiSupabase } from "react-icons/si";
 import { AgentFlow } from "@/components/agent-flow";
@@ -81,6 +83,7 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
                 See how it works
               </a>
             </div>
+            <AgentStack className="mt-8 justify-center md:justify-start" />
           </div>
           <AgentFlow />
         </div>

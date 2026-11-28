@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
+import { CardPreview } from "@/components/card-preview";
 import { CardWall } from "@/components/card-wall";
 import { ClaimPanel } from "@/components/claim-panel";
 import { LimitsForm, everyLabel, limitsBody, limitsFrom, periodLabel, type LimitsDraft } from "@/components/limits-form";
@@ -180,11 +181,13 @@ export default function AgentView() {
               <div className="mb-6">
                 <CardWall orders={data.orders} agentName={() => a.name} />
               </div>
-            ) : null}
+            ) : (
+              <CardPreview compact applyHref="/cards" amount={fmtUsd(a.per_order_cents)} note={`When ${a.name} pays, it gets a Visa card for exactly that amount, up to ${fmtUsd(a.per_order_cents)} each.`} />
+            )}
             {data.orders.length ? (
               <OrdersTable orders={data.orders} />
             ) : (
-              <p className="text-[14px] text-muted">No cards yet. When {a.name} buys one, it shows up here.</p>
+              null
             )}
           </div>
         </section>
