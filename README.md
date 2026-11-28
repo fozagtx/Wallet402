@@ -109,19 +109,16 @@ npm run dev
 2. In the Pollar dashboard (Test mode = devnet), under Developers → Websites, add your site to **Allowed origins** and `/signin` to **Allowed redirect URIs**. Use the `sec_testnet_…` key as `POLLAR_SECRET_KEY`.
 3. Sign in, then **Agents → New agent** and onboard it as in the demo, with `WALLET402_URL=http://localhost:3000`.
 
-## Agent SDK
+## Agent commands
 
-```ts
-import { Wallet402 } from "./sdk/wallet402.ts";
+The agent side is a command-line tool in this repo (`scripts/agent.ts`). It isn't a published package; run it from a clone of this repo on the agent's machine.
 
-const agent = await Wallet402.onboard({ claimCode: "W4-XXXX-XXXX", wallet: "travel-booker" }); // first run
-// later: Wallet402.load({ wallet: "travel-booker" })
-
-await agent.budget();                                    // limits, spend, what's left, balance
-await agent.topup(2);                                    // pull $2 within the on-chain limit
-const card = await agent.buyCard({ amount: "5.00", purpose: "Domain renewal" });
-// { number, cvc, exp_month, exp_year, last4, order_id }
-agent.verifyWebhook(req.headers["wallet402-signature"], rawBody);
+```bash
+npm run agent -- onboard --claim W4-XXXX-XXXX --wallet travel-booker   # connect with the setup code
+npm run agent -- budget  --wallet travel-booker                        # limits, spend, what's left, balance
+npm run agent -- topup   --wallet travel-booker --amount 2             # pull $2 within the on-chain limit
+npm run agent -- buy     --wallet travel-booker --amount 5 --purpose "Domain renewal"
+npm run agent -- cards   --wallet travel-booker                        # its orders
 ```
 
 Agents that read instructions can start from [`/skill.md`](https://getwallet402.vercel.app/skill.md). The agent's wallet lives in `~/.ows` (`OWS_VAULT_PATH`) and its API key and card key in `~/.wallet402/<wallet>.json` (`WALLET402_CONFIG`); on short-lived machines, keep both on persistent storage.
