@@ -53,7 +53,7 @@ export function AgentStack({ label = "Works with the agents you already run", si
           </motion.li>
         ))}
       </ul>
-      <span className="text-[13px] text-muted">{label}</span>
+      {label ? <span className="text-[13px] text-muted">{label}</span> : null}
     </div>
   );
 }

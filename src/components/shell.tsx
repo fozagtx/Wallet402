@@ -8,6 +8,7 @@ import { APP_NAME } from "@/lib/config";
 import { useMe, useOwnerChannel } from "@/lib/client";
 import { CardDesk } from "@/components/card-desk";
 import { SidebarSummary } from "@/components/sidebar-summary";
+import { AgentStack } from "@/components/agent-stack";
 import { humanPhase } from "@/lib/agents/policy";
 
 const NAV = [
@@ -125,8 +126,10 @@ export function Shell({ children }: { children: ReactNode }) {
             </div>
           )}
 
+          {collapsed ? null : <AgentStack size={36} label="" className="mt-auto px-1" />}
+
           {/* Account menu opens upward, inside the sidebar (see .sidebar-wallet in globals.css). */}
-          <div className={`sidebar-wallet relative z-40 mt-auto border-t border-line pt-5 ${collapsed ? "flex justify-center" : ""}`}>
+          <div className={`sidebar-wallet relative z-40 ${collapsed ? "mt-auto" : "mt-4"} border-t border-line pt-5 ${collapsed ? "flex justify-center" : ""}`}>
             {collapsed ? (
               <button type="button" onClick={toggle} title="Wallet" aria-label="Expand sidebar to open your wallet" className="grid h-11 w-11 place-items-center rounded-full bg-ink text-surface hover:bg-ink/85">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -199,7 +202,7 @@ export function PageHead({ title, sub, right }: { title: ReactNode; sub?: ReactN
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         <h1 className="bento-title text-[clamp(28px,3.2vw,38px)]">{title}</h1>
-        {sub ? <p className="mt-1 max-w-xl text-[14px] text-muted">{sub}</p> : null}
+        {sub ? <div className="mt-1 max-w-xl text-[14px] text-muted">{sub}</div> : null}
       </div>
       {right ? <div className="flex flex-wrap items-center gap-2">{right}</div> : null}
     </div>
