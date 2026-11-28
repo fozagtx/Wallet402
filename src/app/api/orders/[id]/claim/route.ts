@@ -10,7 +10,7 @@ import { owner } from "@/lib/session";
  */
 export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/claim">) {
   try {
-    const { userId, profile } = await owner(req);
+    const { userId } = await owner(req);
     const { id } = await ctx.params;
     const r = await db().rpc("claim_order_for_issuing", { p_order: id, p_owner: userId });
     if (r.error) throw new Error(r.error.message);
@@ -20,7 +20,6 @@ export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/cla
     return Response.json({
       order: { id: o.id, amount_cents: o.amount_cents, agent_id: o.agent_id, attempts: o.attempts },
       agent: out.agent,
-      issuer: profile.card_issuer,
       limit: { amount: cardLimitAmount(o.amount_cents), frequency: CARD_LIMIT_FREQUENCY },
     });
   } catch (e) {

@@ -59,7 +59,7 @@ async function main() {
       const started = Date.now();
       const card = await agent.buyCard({ amount, purpose: str("purpose"), onUpdate: step });
       const secs = ((Date.now() - started) / 1000).toFixed(1);
-      say(`✓ Visa •••• ${card.last4}, expires ${card.exp_month}/${card.exp_year}, in ${secs} s${card.test_card ? "  (TEST card: not usable for purchases)" : ""}`);
+      say(`✓ Visa •••• ${card.last4}, expires ${card.exp_month}/${card.exp_year}, in ${secs} s`);
       if (flags.show) say(`  number ${card.number}  cvc ${card.cvc}`);
       else say("  Add --show to print the number and CVC.");
       return;

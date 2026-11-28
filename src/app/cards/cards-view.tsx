@@ -103,7 +103,7 @@ export default function CardsView() {
           ) : !a.providers.length ? (
             <div className="text-[14px]">
               <p className="font-medium">Cards aren&rsquo;t enabled for this Pollar app.</p>
-              <p className="mt-1 text-muted">Turn on Cards in the Pollar dashboard (Test mode), then refresh. Until then, switch the issuer below to test cards to run the whole flow.</p>
+              <p className="mt-1 text-muted">Turn on Cards in the Pollar dashboard (Test mode), then refresh. Paid orders wait here until cards can be issued.</p>
             </div>
           ) : (
             <div className="text-[14px]">
@@ -202,27 +202,6 @@ export default function CardsView() {
                 <p className="mt-2 text-[12px] text-ok">Your card account takes deposits on Solana: point agents there and every payment funds the cards directly.</p>
               ) : null}
 
-              <p className="mt-5 text-[12px] font-medium text-muted">Issuer</p>
-              <div className="mt-1.5 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Card issuer">
-                {(
-                  [
-                    ["pollar", "Pollar Visa", "Real virtual cards from your card account"],
-                    ["demo", "Test cards", "Labelled 4242 test numbers, for demos"],
-                  ] as const
-                ).map(([v, title, note]) => (
-                  <button
-                    key={v}
-                    type="button"
-                    role="radio"
-                    aria-checked={profile.card_issuer === v}
-                    onClick={() => void save({ card_issuer: v })}
-                    className={`rounded-[14px] border px-3 py-2.5 text-left ${profile.card_issuer === v ? "border-ink bg-ink text-surface" : "border-line bg-surface hover:bg-sunk"}`}
-                  >
-                    <span className="block text-[13px] font-semibold">{title}</span>
-                    <span className={`block text-[11px] ${profile.card_issuer === v ? "text-surface/70" : "text-muted"}`}>{note}</span>
-                  </button>
-                ))}
-              </div>
               <ErrorLine>{err}</ErrorLine>
             </div>
           )}

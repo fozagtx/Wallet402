@@ -37,10 +37,7 @@ export function OrdersTable({ orders, showAgent, actions }: { orders: Order[]; s
               <td className="whitespace-nowrap py-2.5 pr-3">
                 <span className="num font-semibold">{fmtUsd(o.amount_cents)}</span>
                 {o.last4 ? (
-                  <span className="mono ml-2 text-muted">
-                    •••• {o.last4}
-                    {o.issuer === "demo" ? <span className="ml-1 rounded bg-sunk px-1 text-[10px] uppercase">test</span> : null}
-                  </span>
+                  <span className="mono ml-2 text-muted">•••• {o.last4}</span>
                 ) : null}
               </td>
               <td className="max-w-[220px] py-2.5 pr-3 text-ink/80">

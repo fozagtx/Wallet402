@@ -16,7 +16,7 @@ export function ClaimPanel({ claim, agentName, onDone }: { claim: Claim; agentNa
 
 const agent = await Pennypay.onboard({ claimCode: "${claim.code}", wallet: "${slug}", baseUrl: "${site}" });
 const card = await agent.buyCard({ amount: "5.00", purpose: "Domain renewal" });
-// card = { number, cvc, exp_month, exp_year, last4, test_card }`;
+// card = { number, cvc, exp_month, exp_year, last4 }`;
 
   return (
     <div className="rounded-[18px] border border-ink/15 bg-[var(--glow-1)]/25 p-5">

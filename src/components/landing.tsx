@@ -116,7 +116,7 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
         </HeroBackground>
         <footer className="mx-auto mt-16 flex w-full max-w-6xl flex-col gap-3 border-t border-line py-8 text-[13px] text-muted sm:flex-row sm:items-center sm:justify-between">
           <span className="font-semibold tracking-[-0.03em] text-ink">{APP_NAME}</span>
-          <span>Pollar · Solana · x402 · Open Wallet Standard · Supabase · devnet demo, test USDC only</span>
+          <span>Pollar · Solana · x402 · Open Wallet Standard · Supabase · Solana devnet, test USDC</span>
         </footer>
       </div>
     </>
@@ -178,7 +178,7 @@ const STEPS: { title: string; body: string; ui: ReactNode }[] = [
     body: "Issued from your Pollar card account, capped at its value, sealed so only that agent can read it.",
     ui: (
       <div className="flex items-center justify-between rounded-xl border border-line bg-paper/60 px-3 py-2">
-        <span className="mono text-[13px] font-medium">•••• 4242</span>
+        <span className="mono text-[13px] font-medium">•••• 8817</span>
         <span className="rounded-full bg-[#edff00] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-black">Ready</span>
       </div>
     ),
@@ -300,7 +300,7 @@ function Controls() {
           <BentoPanel title="Sealed to the agent" body="Your browser reveals the card through Pollar and seals it to the agent's key. Pennypay stores ciphertext only.">
             <pre className="mono overflow-hidden rounded-[10px] bg-zinc-950 p-3 text-[11px] leading-relaxed text-white/85">
               {`card: {
-  last4: "4242",
+  last4: "8817",
   sealed: {
     alg: "X25519-HKDF-SHA256-A256GCM",
     ct: "q9Zt…Hk2="
@@ -312,7 +312,7 @@ function Controls() {
             <div className="flex flex-col gap-1.5">
               {[
                 ["agent.suspended", "You", "81.2.69.1"],
-                ["card.issued", "You", "•••• 4242"],
+                ["card.issued", "You", "•••• 8817"],
                 ["order.refused", "travel-booker", "over 24 h"],
               ].map(([a, who, note]) => (
                 <div key={a} className="flex items-center justify-between rounded-[9px] border border-black/[0.1] bg-white/70 px-3 py-2 text-[12px]">
@@ -372,7 +372,7 @@ function WhySection() {
           </div>
         ))}
       </div>
-      <p className="mt-3 text-[12px] text-muted">Devnet demo: test USDC, and Pollar&rsquo;s test-mode cards (or labelled 4242 test cards) until live mode.</p>
+      <p className="mt-3 text-[12px] text-muted">Runs on Solana devnet with test USDC and Pollar&rsquo;s Test mode until live mode.</p>
     </section>
   );
 }

@@ -75,7 +75,7 @@ export function AgentFlow() {
               <span className="text-[12px] font-semibold italic tracking-wide">VISA</span>
             </div>
             <div>
-              <div className="mono text-[clamp(13px,2.4vw,16px)] tracking-[0.12em]">•••• •••• •••• 4242</div>
+              <div className="mono text-[clamp(13px,2.4vw,16px)] tracking-[0.12em]">•••• •••• •••• 8817</div>
               <div className="mt-1.5 flex items-end justify-between text-[11px]">
                 <span>travel-booker · 11/29</span>
                 <span className="num font-semibold">$5.00</span>

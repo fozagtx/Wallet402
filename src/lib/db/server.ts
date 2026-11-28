@@ -22,8 +22,7 @@ export function must<T>(res: { data: T | null; error: { message: string } | null
   return res.data;
 }
 
-export type CardIssuer = "pollar" | "demo";
-export type Profile = { id: string; display_name: string; payout_wallet: string | null; realtime_key: string; card_issuer: CardIssuer };
+export type Profile = { id: string; display_name: string; payout_wallet: string | null; realtime_key: string };
 
 /** The operator's profile, created on first sign-in with their Pollar Solana wallet as the address agents pay. */
 export async function ensureProfile(userId: string, wallets: string[]): Promise<Profile> {

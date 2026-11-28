@@ -8,7 +8,7 @@ import { owner } from "@/lib/session";
 const digits = (v: unknown, n: number[]) => (typeof v === "string" && n.includes(v.length) && /^\d+$/.test(v) ? v : null);
 
 /**
- * The desk issued the card and sealed it to the agent. Pennypay stores the sealed box
+ * The desk issued the card through Pollar and sealed it to the agent. Pennypay stores the sealed box
  * (it can't open it) plus the last four digits and expiry for the dashboard.
  */
 export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/issued">) {
@@ -17,7 +17,8 @@ export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/iss
     const { id } = await ctx.params;
     const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
     if (!isSealed(body.sealed)) throw new Invalid("The sealed card is missing or malformed.", "bad_sealed");
-    if (body.issuer !== "pollar" && body.issuer !== "demo") throw new Invalid("Unknown card issuer.", "bad_issuer");
+    const cardRef = typeof body.card_ref === "string" && /^[\w-]{1,120}$/.test(body.card_ref) ? body.card_ref : null;
+    if (!cardRef) throw new Invalid("Send the Pollar card id as card_ref.", "bad_card_ref");
     const last4 = digits(body.last4, [4]);
     const expMonth = digits(body.exp_month, [1, 2]);
     const expYear = digits(body.exp_year, [2, 4]);
@@ -27,8 +28,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/iss
       .from("card_orders")
       .update({
         phase: "ready",
-        issuer: body.issuer,
-        card_ref: typeof body.card_ref === "string" ? body.card_ref.slice(0, 120) : null,
+        card_ref: cardRef,
         last4,
         exp_month: expMonth.padStart(2, "0"),
         exp_year: expYear,
@@ -47,7 +47,6 @@ export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/iss
     const order = res.data as OrderRow;
     await audit(req, userId, { type: "operator", id: userId }, "card.issued", { type: "order", id }, {
       agent_id: order.agent_id,
-      issuer: order.issuer,
       card_ref: order.card_ref,
       last4,
       amount_cents: order.amount_cents,

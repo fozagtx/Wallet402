@@ -72,7 +72,7 @@ npm run dev
 
 1. Run `supabase/migrations/0001_init.sql` in the Supabase SQL Editor. On the project that held the earlier invoice schema it drops those tables and keeps `profiles`.
 2. In the Pollar dashboard (Test mode = devnet): add your site under Developers > Websites (allowed origins and redirect URIs), use the `sec_testnet_…` key for `POLLAR_SECRET_KEY`, and turn on **Cards**.
-3. Sign in, open **Cards**, and set up your card account (KYC). Until Cards is enabled, switch the issuer to **Test cards** to run the whole flow with labelled 4242 test numbers.
+3. Sign in, open **Cards**, and set up your card account (KYC). Paid orders wait in the queue until Pollar can issue cards.
 4. **Fleet > New agent**, then on the agent's machine:
 
 ```bash
@@ -92,7 +92,7 @@ const agent = await Pennypay.onboard({ claimCode: "PP-XXXX-XXXX", wallet: "trave
 // later: const agent = Pennypay.load({ wallet: "travel-booker" });
 
 const card = await agent.buyCard({ amount: "5.00", purpose: "Domain renewal" });
-// { number, cvc, exp_month, exp_year, last4, test_card, order_id }
+// { number, cvc, exp_month, exp_year, last4, order_id }
 
 await agent.budget();                                   // limits, spend, what's left, balance
 agent.verifyWebhook(req.headers["pennypay-signature"], rawBody);

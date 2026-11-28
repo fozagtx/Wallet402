@@ -24,9 +24,6 @@ create table if not exists profiles (
   realtime_key uuid not null default gen_random_uuid(), -- private broadcast channel
   created_at timestamptz not null default now()
 );
--- 'pollar' issues real virtual Visa cards through the operator's Pollar card account.
--- 'demo' hands out a labelled test card number, for when Pollar Cards isn't enabled yet.
-alter table profiles add column if not exists card_issuer text not null default 'pollar' check (card_issuer in ('pollar', 'demo'));
 
 -- ─── Agents ─────────────────────────────────────────────────────────────────
 
@@ -88,7 +85,6 @@ create table card_orders (
   decided_by text,
   decided_at timestamptz,
   decision_note text,
-  issuer text check (issuer in ('pollar', 'demo')),
   card_ref text,                             -- the Pollar card id
   last4 text,
   exp_month text,

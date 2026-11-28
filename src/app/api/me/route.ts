@@ -14,9 +14,8 @@ export async function GET(req: Request) {
 }
 
 /**
- * Operator settings: display_name, payout_wallet (the Solana address agents pay for
- * their cards: the Pollar wallet, or the card's Solana deposit address) and
- * card_issuer ("pollar", or "demo" for labelled test cards).
+ * Operator settings: display_name and payout_wallet (the Solana address agents pay for
+ * their cards: the Pollar wallet, or the card's Solana deposit address).
  */
 export async function PATCH(req: Request) {
   try {
@@ -30,10 +29,6 @@ export async function PATCH(req: Request) {
       } catch {
         throw new Invalid("That isn't a valid Solana address.", "bad_wallet");
       }
-    }
-    if (body.card_issuer !== undefined) {
-      if (body.card_issuer !== "pollar" && body.card_issuer !== "demo") throw new Invalid('card_issuer is "pollar" or "demo".', "bad_issuer");
-      patch.card_issuer = body.card_issuer;
     }
     if (!Object.keys(patch).length) throw new Invalid("Nothing to change.", "empty_patch");
     const res = await db().from("profiles").update(patch).eq("id", userId).select("*").single();

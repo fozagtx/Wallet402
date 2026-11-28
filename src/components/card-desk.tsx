@@ -15,7 +15,6 @@ import type { Order } from "@/lib/types";
 type Claim = {
   order: { id: string; amount_cents: number; agent_id: string; attempts: number };
   agent: { id: string; name: string; seal_public_key: string | null };
-  issuer: "pollar" | "demo";
   limit: { amount: number; frequency: string };
 };
 
@@ -37,13 +36,6 @@ export function useDeskState() {
     () => desk,
     () => desk,
   );
-}
-
-/** A labelled test card for demo mode: the well-known Visa test number, never a real card. */
-function demoCard(): CardSecret {
-  const d = new Date();
-  const cvc = String(100 + (crypto.getRandomValues(new Uint16Array(1))[0] % 900));
-  return { number: "4242424242424242", cvc, exp_month: String(d.getMonth() + 1).padStart(2, "0"), exp_year: String(d.getFullYear() + 3) };
 }
 
 const RETRY_AFTER_MS = 30_000;
@@ -68,24 +60,15 @@ export function CardDesk() {
       setDesk({ state: "working", message: `Issuing a ${fmtUsd(claim.order.amount_cents)} card for ${who}` });
       try {
         if (!claim.agent.seal_public_key) throw new Error(`${who} has no card key. Pair the agent again.`);
-        let secret: CardSecret;
-        let cardRef: string | null = null;
-        if (claim.issuer === "demo") {
-          secret = demoCard();
-        } else {
-          const client = pollar.getClient();
-          const providers = await client.getCardProviders();
-          if (!providers.length) {
-            throw new Error("Pollar Cards isn't enabled for this app yet. Turn it on in the Pollar dashboard, or switch to test cards on the Cards page.");
-          }
-          const card = await client.issueCard({ nickname: `${who.slice(0, 20)} #${id.slice(0, 6)}`, limit: claim.limit });
-          cardRef = card.id;
-          const s = await client.revealCardSecrets(card.id);
-          secret = { number: s.pan, cvc: s.cvc, exp_month: (s.expMonth ?? card.expMonth ?? "").padStart(2, "0"), exp_year: s.expYear ?? card.expYear ?? "" };
-        }
+        const client = pollar.getClient();
+        const providers = await client.getCardProviders();
+        if (!providers.length) throw new Error("Pollar Cards isn't enabled for this app yet. Turn it on in the Pollar dashboard.");
+        const card = await client.issueCard({ nickname: `${who.slice(0, 20)} #${id.slice(0, 6)}`, limit: claim.limit });
+        const s = await client.revealCardSecrets(card.id);
+        const secret: CardSecret = { number: s.pan, cvc: s.cvc, exp_month: (s.expMonth ?? card.expMonth ?? "").padStart(2, "0"), exp_year: s.expYear ?? card.expYear ?? "" };
         const sealed = await seal(claim.agent.seal_public_key, secret, id);
         const last4 = secret.number.slice(-4);
-        await call(`/api/orders/${id}/issued`, { issuer: claim.issuer, card_ref: cardRef, last4, exp_month: secret.exp_month, exp_year: secret.exp_year, sealed });
+        await call(`/api/orders/${id}/issued`, { card_ref: card.id, last4, exp_month: secret.exp_month, exp_year: secret.exp_year, sealed });
         setDesk({ state: "idle", message: `Issued •••• ${last4} to ${who}`, issued: desk.issued + 1 });
       } catch (e) {
         const msg = (e as Error).message || "The card couldn't be issued.";

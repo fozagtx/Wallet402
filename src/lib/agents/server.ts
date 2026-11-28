@@ -1,7 +1,7 @@
 import "server-only";
 import { after } from "next/server";
 import { EXPLORER, X402_NETWORK } from "@/lib/config";
-import { broadcast, db, type CardIssuer } from "@/lib/db/server";
+import { broadcast, db } from "@/lib/db/server";
 import { Invalid } from "@/lib/http";
 import { centsToUsd } from "@/lib/money";
 import { Unauthorized } from "@/lib/pollar/server";
@@ -47,7 +47,6 @@ export type OrderRow = {
   decided_by: string | null;
   decided_at: string | null;
   decision_note: string | null;
-  issuer: CardIssuer | null;
   card_ref: string | null;
   last4: string | null;
   exp_month: string | null;
@@ -68,13 +67,13 @@ export const AGENT_COLUMNS =
 
 /** Order columns for the operator: everything but the sealed card. */
 export const ORDER_COLUMNS =
-  "id, owner_id, agent_id, amount_cents, purpose, phase, pay_to, memo, expires_at, tx_ref, payer, paid_at, decided_by, decided_at, decision_note, issuer, card_ref, last4, exp_month, exp_year, claimed_at, ready_at, delivered_at, attempts, error, created_at, updated_at";
+  "id, owner_id, agent_id, amount_cents, purpose, phase, pay_to, memo, expires_at, tx_ref, payer, paid_at, decided_by, decided_at, decision_note, card_ref, last4, exp_month, exp_year, claimed_at, ready_at, delivered_at, attempts, error, created_at, updated_at";
 
 // ─── Agent auth ────────────────────────────────────────────────────────────
 
 export type AgentContext = {
   agent: AgentRow & { webhook_secret: string };
-  operator: { payout_wallet: string | null; realtime_key: string; card_issuer: CardIssuer };
+  operator: { payout_wallet: string | null; realtime_key: string };
 };
 
 /** The agent whose API key this request carries: `Authorization: Bearer ppk_test_…`. */
@@ -84,7 +83,7 @@ export async function requireAgent(req: Request): Promise<AgentContext> {
   if (!looksLikeApiKey(key)) throw new Unauthorized("Send the agent's API key as Authorization: Bearer ppk_test_…");
   const res = await db()
     .from("agents")
-    .select(`${AGENT_COLUMNS}, webhook_secret, profiles!inner(payout_wallet, realtime_key, card_issuer)`)
+    .select(`${AGENT_COLUMNS}, webhook_secret, profiles!inner(payout_wallet, realtime_key)`)
     .eq("api_key_hash", hashApiKey(key))
     .maybeSingle();
   if (res.error) throw new Error(res.error.message);
@@ -117,7 +116,7 @@ export function orderForAgent(o: OrderRow, origin: string) {
     explorer: o.tx_ref ? EXPLORER(o.tx_ref) : null,
     card:
       o.phase === "ready" || o.phase === "delivered"
-        ? { issuer: o.issuer, test_card: o.issuer === "demo", last4: o.last4, exp_month: o.exp_month, exp_year: o.exp_year, sealed: o.phase === "ready" ? o.sealed_card : null }
+        ? { last4: o.last4, exp_month: o.exp_month, exp_year: o.exp_year, sealed: o.phase === "ready" ? o.sealed_card : null }
         : null,
     decision_note: o.decision_note,
     error: o.error,

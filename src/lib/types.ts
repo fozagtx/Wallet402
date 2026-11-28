@@ -40,7 +40,6 @@ export type Order = {
   decided_by: string | null;
   decided_at: string | null;
   decision_note: string | null;
-  issuer: "pollar" | "demo" | null;
   card_ref: string | null;
   last4: string | null;
   exp_month: string | null;

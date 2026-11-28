@@ -25,9 +25,7 @@ Or in code:
     import { Pennypay } from "./sdk/pennypay.ts";
     const agent = Pennypay.load({ wallet: "<your-name>" });
     const card = await agent.buyCard({ amount: "5.00", purpose: "Domain renewal" });
-    // { number, cvc, exp_month, exp_year, last4, test_card }
-
-If test_card is true, the number is a test number: say so, and don't try to pay with it.
+    // { number, cvc, exp_month, exp_year, last4 }
 
 ## HTTP API (Authorization: Bearer <api key>)
 

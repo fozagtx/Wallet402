@@ -2,7 +2,7 @@
 //
 //   const agent = await Pennypay.onboard({ claimCode: "PP-7KQ4-M2XD", wallet: "travel-booker" });
 //   const card = await agent.buyCard({ amount: "5.00", purpose: "Domain renewal" });
-//   // card = { number, cvc, exp_month, exp_year, last4, test_card, order_id }
+//   // card = { number, cvc, exp_month, exp_year, last4, order_id }
 //
 // The agent's keys never leave its machine:
 // - its Solana wallet is an Open Wallet Standard (OWS) wallet, encrypted in the OWS vault
@@ -26,7 +26,7 @@ const DEFAULT_RPC = "https://api.devnet.solana.com";
 const MEMO_PROGRAM = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
 const USDC_DECIMALS = 6;
 
-export type Card = CardSecret & { last4: string; test_card: boolean; order_id: string };
+export type Card = CardSecret & { last4: string; order_id: string };
 
 export type Order = {
   id: string;
@@ -38,14 +38,13 @@ export type Order = {
   payment: { protocol: "x402"; url: string; amount_usdc: string; pay_to: string; network: string } | null;
   tx_ref: string | null;
   explorer: string | null;
-  card: { issuer: "pollar" | "demo"; test_card: boolean; last4: string; exp_month: string; exp_year: string; sealed: Sealed | null } | null;
+  card: { last4: string; exp_month: string; exp_year: string; sealed: Sealed | null } | null;
   decision_note: string | null;
   error: string | null;
 };
 
 export type Budget = {
   agent: { id: string; name: string; status: string; wallet_address: string };
-  card_issuer: "pollar" | "demo";
   limits: { per_order_usd: string; daily_usd: string; lifetime_usd: string; approval_over_usd: string | null };
   spent: { last_24h_usd: string; lifetime_usd: string };
   remaining: { next_card_max_usd: string; last_24h_usd: string; lifetime_usd: string };
@@ -309,7 +308,7 @@ export class Pennypay {
     if (!order.card?.sealed) throw new PennypayError("This card was already opened, or isn't ready.", "not_ready", undefined, order);
     const secret = await open<CardSecret>(this.config.seal, order.card.sealed, order.id);
     await this.api(`/api/v1/cards/${order.id}/ack`, { method: "POST" });
-    return { ...secret, last4: order.card.last4, test_card: order.card.test_card, order_id: order.id };
+    return { ...secret, last4: order.card.last4, order_id: order.id };
   }
 
   /** One line: order a card, pay for it over x402, wait for any approval, and open it. */

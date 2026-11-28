@@ -30,7 +30,7 @@ export function useApi() {
 }
 
 export type Me = {
-  profile: { id: string; display_name: string; payout_wallet: string | null; realtime_key: string; card_issuer: "pollar" | "demo" };
+  profile: { id: string; display_name: string; payout_wallet: string | null; realtime_key: string };
   wallets: string[];
 };
 
