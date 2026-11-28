@@ -16,6 +16,8 @@ export interface ResearchBentoGridCopy {
   showcaseDescription: React.ReactNode;
   pricingTitle: React.ReactNode;
   pricingDescription: React.ReactNode;
+  /** The label above the animated price. Defaults "Invoice". */
+  priceLabel: React.ReactNode;
   pauseTitle: React.ReactNode;
   activeDescription: React.ReactNode;
   pausedDescription: React.ReactNode;
@@ -54,6 +56,7 @@ const DEFAULT_COPY: ResearchBentoGridCopy = {
   showcaseDescription: "From product UI to production code, ship focused improvements with the tools your team already trusts.",
   pricingTitle: <>Senior execution.<br />Predictable cost.</>,
   pricingDescription: "Skip expanding headcount for every sprint. Get consistent product and engineering support at a predictable monthly cost.",
+  priceLabel: "Invoice",
   pauseTitle: <>Build on your terms.<br />Pause at any time.</>,
   activeDescription: "Between releases? Pause your workspace and resume when the next sprint is ready.",
   pausedDescription: "Your workspace is paused. Resume whenever the next feature is ready to move.",
@@ -320,6 +323,7 @@ function DesignsPanel({
 }
 
 interface InvoicePanelProps {
+  label: React.ReactNode;
   monthlyPrice: number;
   previousPrice: number;
   currency: string;
@@ -329,7 +333,7 @@ interface InvoicePanelProps {
   description: React.ReactNode;
 }
 
-function InvoicePanel({ monthlyPrice, previousPrice, currency, locale, autoPlay, title, description }: InvoicePanelProps) {
+function InvoicePanel({ label, monthlyPrice, previousPrice, currency, locale, autoPlay, title, description }: InvoicePanelProps) {
   const reduceMotion = useReducedMotion();
   const [invoiceIndex, setInvoiceIndex] = React.useState(0);
   const formatPrice = React.useMemo(
@@ -338,8 +342,8 @@ function InvoicePanel({ monthlyPrice, previousPrice, currency, locale, autoPlay,
     [currency, locale, monthlyPrice],
   );
   const invoices = [
-    { label: "Invoice", price: previousPrice, previousPrice: null, accent: false },
-    { label: "Invoice", price: monthlyPrice, previousPrice, accent: true },
+    { price: previousPrice, previousPrice: null, accent: false },
+    { price: monthlyPrice, previousPrice, accent: true },
   ];
 
   React.useEffect(() => {
@@ -366,7 +370,7 @@ function InvoicePanel({ monthlyPrice, previousPrice, currency, locale, autoPlay,
             transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="flex items-start justify-between text-zinc-500 dark:text-[#a0a0a0]">
-              <span className="text-[12px]">{invoice.label}</span>
+              <span className="text-[12px]">{label}</span>
               <span className="relative mt-0.5 size-4 rounded-full bg-zinc-500 dark:bg-[#9e9e9e]"><span className="absolute right-0 top-1/2 h-2 w-2 -translate-y-1/2 rounded-l-full bg-[#e7e7e3] dark:bg-[#222]" /></span>
             </div>
             <div className="mt-2 flex items-baseline gap-2 whitespace-nowrap">
@@ -588,6 +592,7 @@ export function ResearchBentoGrid({
           onSelectedBrandChange={onSelectedBrandChange}
         />
         <InvoicePanel
+          label={content.priceLabel}
           monthlyPrice={monthlyPrice}
           previousPrice={previousPrice}
           currency={currency}

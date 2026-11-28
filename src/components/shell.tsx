@@ -2,35 +2,51 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePollar, WalletButton } from "@pollar/react";
 import { APP_NAME } from "@/lib/config";
+import { useMe, useOwnerChannel } from "@/lib/client";
+import { CardDesk } from "@/components/card-desk";
 import { SidebarSummary } from "@/components/sidebar-summary";
+import { humanPhase } from "@/lib/agents/policy";
 
 const NAV = [
-  { href: "/invoices", label: "Invoices", match: (p: string) => p === "/invoices" || (p.startsWith("/invoices/") && p !== "/invoices/new"), icon: "grid" },
-  { href: "/invoices/new", label: "New invoice", match: (p: string) => p === "/invoices/new", icon: "plus" },
+  { href: "/agents", label: "Fleet", match: (p: string) => p === "/agents" || p.startsWith("/agents/"), icon: "fleet" },
+  { href: "/approvals", label: "Approvals", match: (p: string) => p === "/approvals", icon: "check" },
+  { href: "/cards", label: "Cards", match: (p: string) => p === "/cards", icon: "card" },
+  { href: "/audit", label: "Audit log", match: (p: string) => p === "/audit", icon: "list" },
 ] as const;
 
-function Icon({ name }: { name: (typeof NAV)[number]["icon"] }) {
+type IconName = (typeof NAV)[number]["icon"];
+
+function Icon({ name }: { name: IconName }) {
   const common = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
-  if (name === "grid")
+  if (name === "fleet")
     return (
       <svg {...common}>
-        <rect x="3.5" y="3.5" width="7" height="7" rx="2" />
-        <rect x="13.5" y="3.5" width="7" height="7" rx="2" />
-        <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
-        <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
+        <rect x="4" y="7" width="16" height="12" rx="3.5" />
+        <path d="M12 7V4M9 12.5h.01M15 12.5h.01M9.5 16h5" />
       </svg>
     );
-  if (name === "plus")
+  if (name === "check")
     return (
       <svg {...common}>
         <circle cx="12" cy="12" r="8.5" />
-        <path d="M12 8v8M8 12h8" />
+        <path d="M8.5 12.2l2.4 2.4 4.8-5" />
       </svg>
     );
-  return null;
+  if (name === "card")
+    return (
+      <svg {...common}>
+        <rect x="3" y="5.5" width="18" height="13" rx="3" />
+        <path d="M3 10h18M7 15h3" />
+      </svg>
+    );
+  return (
+    <svg {...common}>
+      <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />
+    </svg>
+  );
 }
 
 // Sidebar open/collapsed, remembered in this browser.
@@ -43,12 +59,19 @@ function subscribeSidebar(cb: () => void) {
   };
 }
 
+/** The operator's live channel and card desk, mounted once for the signed-in app. */
+function Live() {
+  const { me } = useMe();
+  useOwnerChannel(me?.profile.realtime_key);
+  return <CardDesk />;
+}
+
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const { isAuthenticated } = usePollar();
-  // The landing and sign-in pages carry their own nav; a client's pay page stays clean.
+  // The landing and sign-in pages carry their own nav.
   const bare = (path === "/" && !isAuthenticated) || path === "/signin";
-  const withSidebar = isAuthenticated && !bare && !path.startsWith("/pay/");
+  const withSidebar = isAuthenticated && !bare;
   const collapsed = useSyncExternalStore(subscribeSidebar, () => localStorage.getItem("sidebar") === "collapsed", () => false);
   const toggle = () => {
     localStorage.setItem("sidebar", collapsed ? "open" : "collapsed");
@@ -60,12 +83,13 @@ export function Shell({ children }: { children: ReactNode }) {
   if (withSidebar)
     return (
       <div className="flex w-full flex-1">
+        <Live />
         {/* sidebar (desktop): collapses to an icon rail, remembered per browser */}
         <aside
           className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-surface py-6 transition-[width,padding] duration-200 ease-out md:flex ${collapsed ? "w-[76px] px-3" : "w-64 px-5"}`}
         >
           <div className={`flex items-center ${collapsed ? "flex-col gap-4" : "justify-between"}`}>
-            <Link href="/invoices" className="px-1 text-[19px] font-semibold tracking-[-0.03em]" title={APP_NAME}>
+            <Link href="/agents" className="px-1 text-[19px] font-semibold tracking-[-0.03em]" title={APP_NAME}>
               {collapsed ? APP_NAME[0] : APP_NAME}
             </Link>
             <button
@@ -83,7 +107,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </button>
           </div>
 
-          <div className={`mt-8 px-1 text-[11px] font-medium uppercase tracking-wider text-muted ${collapsed ? "sr-only" : ""}`}>Menu</div>
+          <div className={`mt-8 px-1 text-[11px] font-medium uppercase tracking-wider text-muted ${collapsed ? "sr-only" : ""}`}>Control plane</div>
           <nav className={`flex flex-col gap-1.5 ${collapsed ? "mt-8 items-center" : "mt-3"}`}>
             {NAV.map((s) => {
               const on = s.match(path);
@@ -127,7 +151,7 @@ export function Shell({ children }: { children: ReactNode }) {
           {/* top bar (phones) */}
           <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur md:hidden">
             <div className="flex items-center justify-between gap-3 px-4 py-3">
-              <Link href="/invoices" className="text-[18px] font-semibold tracking-[-0.03em]">
+              <Link href="/agents" className="text-[18px] font-semibold tracking-[-0.03em]">
                 {APP_NAME}
               </Link>
               <div className="min-w-0 shrink-0">
@@ -152,7 +176,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </div>
     );
 
-  // Signed out on an app page or the market: a simple top bar with sign-in.
+  // Signed out on an app page: a simple top bar with sign-in.
   return (
     <div className="flex w-full flex-1 flex-col">
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-4 md:px-8">
@@ -170,8 +194,22 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 
+// ─── Shared pieces ─────────────────────────────────────────────────────────
+
 export function Container({ children, narrow }: { children: ReactNode; narrow?: boolean }) {
   return <div className={`mx-auto w-full ${narrow ? "max-w-2xl" : "max-w-5xl"} px-4 pb-24 pt-2 md:px-8`}>{children}</div>;
+}
+
+export function PageHead({ title, sub, right }: { title: ReactNode; sub?: ReactNode; right?: ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div className="min-w-0">
+        <h1 className="text-[clamp(26px,3vw,34px)] font-semibold leading-tight tracking-[-0.035em]">{title}</h1>
+        {sub ? <p className="mt-1 max-w-xl text-[14px] text-muted">{sub}</p> : null}
+      </div>
+      {right ? <div className="flex flex-wrap items-center gap-2">{right}</div> : null}
+    </div>
+  );
 }
 
 export function Panel({ title, children, right }: { title?: ReactNode; children: ReactNode; right?: ReactNode }) {
@@ -195,6 +233,7 @@ export function Button({
   kind = "primary",
   type = "button",
   className = "",
+  small,
 }: {
   children: ReactNode;
   onClick?: () => void;
@@ -202,9 +241,9 @@ export function Button({
   kind?: "primary" | "ghost" | "danger";
   type?: "button" | "submit";
   className?: string;
+  small?: boolean;
 }) {
-  const base =
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40";
+  const base = `inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40 ${small ? "min-h-9 px-3.5 text-[13px]" : "min-h-11 px-5 text-sm"}`;
   const look =
     kind === "primary"
       ? "bg-ink text-surface hover:bg-ink/85"
@@ -227,7 +266,7 @@ export function ErrorLine({ children }: { children: ReactNode }) {
   );
 }
 
-export function SignedOut({ what }: { onSignIn?: () => void; what: string }) {
+export function SignedOut({ what }: { what: string }) {
   const path = usePathname();
   return (
     <Container narrow>
@@ -244,16 +283,24 @@ export function SignedOut({ what }: { onSignIn?: () => void; what: string }) {
   );
 }
 
+const TONE: Record<string, string> = {
+  active: "bg-ok/10 text-ok",
+  ready: "bg-[#edff00] text-black",
+  delivered: "bg-ok/10 text-ok",
+  suspended: "bg-alert/10 text-alert",
+  failed: "bg-alert/10 text-alert",
+  rejected: "bg-alert/10 text-alert",
+  awaiting_approval: "bg-[var(--glow-1)]/60 text-ink",
+  awaiting_payment: "bg-ink/8 text-ink",
+  paid: "bg-ink/8 text-ink",
+  issuing: "bg-ink/8 text-ink",
+  pending: "bg-ink/8 text-ink",
+};
+
+/** A phase or status as a pill: "waiting for approval", "suspended", "ready". */
 export function StatusPill({ status }: { status: string }) {
-  const tone =
-    status === "paid"
-      ? "bg-[#edff00] text-black"
-      : status === "overdue"
-        ? "bg-alert/10 text-alert"
-        : status === "sent" || status === "listed"
-          ? "bg-ink/8 text-ink"
-          : "bg-sunk text-muted";
-  return <span className={`num inline-flex rounded-full px-2.5 py-0.5 text-[11px] uppercase tracking-wider ${tone}`}>{status}</span>;
+  const label = status === "active" || status === "suspended" ? status : status === "pending" ? "not paired" : humanPhase(status);
+  return <span className={`num inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] uppercase tracking-wider ${TONE[status] ?? "bg-sunk text-muted"}`}>{label}</span>;
 }
 
 export function Field({
@@ -262,55 +309,75 @@ export function Field({
   onChange,
   placeholder,
   type = "text",
-  source,
-  missing,
-  origin,
+  hint,
+  prefix,
+  inputMode,
 }: {
   label: string;
   value: string;
   onChange?: (v: string) => void;
   placeholder?: string;
   type?: string;
-  source?: string | null;
-  missing?: boolean;
-  origin?: string;
+  hint?: ReactNode;
+  prefix?: string;
+  inputMode?: "decimal" | "text" | "url";
 }) {
   return (
     <label className="block">
-      <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <span className="text-xs text-muted">{label}</span>
-        <SourceTag source={source} missing={missing} origin={origin} />
+      <span className="text-xs text-muted">{label}</span>
+      <span className="mt-1 flex min-h-11 items-center rounded-xl border border-line bg-paper/40 px-3 focus-within:border-ink">
+        {prefix ? <span className="mr-1 text-[15px] text-muted">{prefix}</span> : null}
+        <input
+          type={type}
+          value={value}
+          readOnly={!onChange}
+          inputMode={inputMode}
+          onChange={(e) => onChange?.(e.target.value)}
+          placeholder={placeholder}
+          className="min-w-0 flex-1 bg-transparent py-2 text-[15px] outline-none"
+        />
       </span>
-      <input
-        type={type}
-        value={value}
-        readOnly={!onChange}
-        onChange={(e) => onChange?.(e.target.value)}
-        placeholder={placeholder}
-        className={`mt-1 min-h-11 w-full rounded-xl border bg-paper/40 px-3 text-[15px] outline-none focus:border-ink ${missing ? "border-alert/40" : "border-line"}`}
-      />
+      {hint ? <span className="mt-1 block text-[12px] text-muted">{hint}</span> : null}
     </label>
   );
 }
 
-export function SourceTag({ source, missing, origin }: { source?: string | null; missing?: boolean; origin?: string }) {
-  if (missing) return <span className="num text-[11px] text-alert">missing</span>;
-  if (source)
-    return (
-      <a href={source} target="_blank" rel="noreferrer" className="num max-w-[60%] truncate text-[11px] text-muted underline decoration-line underline-offset-2 hover:text-ink">
-        {origin === "edited" ? "edited · was from " : "from "}
-        {hostOf(source)}
-      </a>
-    );
-  if (origin) return <span className="num text-[11px] text-muted">{origin === "spoken" ? "you said" : origin}</span>;
-  return null;
+/** Copies `text`; says "Copied" for a moment. */
+export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        void navigator.clipboard?.writeText(text).then(() => {
+          setDone(true);
+          setTimeout(() => setDone(false), 1400);
+        });
+      }}
+      className="inline-flex min-h-9 shrink-0 items-center rounded-full border border-line bg-surface px-3 text-[12px] font-medium text-ink hover:bg-sunk"
+    >
+      {done ? "Copied" : label}
+    </button>
+  );
 }
 
-export const hostOf = (u: string) => {
-  try {
-    const x = new URL(u);
-    return x.hostname.replace(/^www\./, "") + (x.pathname.length > 1 ? x.pathname : "");
-  } catch {
-    return u;
-  }
-};
+/** Spent against a limit, as a thin bar. */
+export function Meter({ used, limit, label }: { used: number; limit: number; label?: string }) {
+  const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+  return (
+    <div className="min-w-0">
+      <div className="h-1.5 overflow-hidden rounded-full bg-sunk" role="meter" aria-valuenow={used} aria-valuemin={0} aria-valuemax={limit} aria-label={label}>
+        <div className={`h-full rounded-full ${pct >= 90 ? "bg-alert" : pct >= 70 ? "bg-[var(--glow-2)]" : "bg-ink/70"}`} style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
+
+export function Empty({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div className="rounded-[18px] border border-dashed border-line px-6 py-12 text-center">
+      <p className="text-[15px] font-medium">{title}</p>
+      {children ? <div className="mx-auto mt-2 max-w-md text-[14px] text-muted">{children}</div> : null}
+    </div>
+  );
+}

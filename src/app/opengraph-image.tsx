@@ -5,7 +5,7 @@ import { join } from "node:path";
 // The social card is the sign-in panel, full width: a fine ASCII field, a soft
 // colour bloom with dithered pixels at its edge, and one short line in the middle.
 
-export const alt = "Pennypay: get paid by foreign clients in seconds, not days. USDC on Solana.";
+export const alt = "Pennypay: a wallet, a budget and a Visa card for every AI agent. USDC on Solana.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -140,13 +140,13 @@ export default async function Image() {
         {/* the line, centred */}
         <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", fontSize: 84, fontWeight: 600, lineHeight: 0.98, letterSpacing: -4 }}>
-            <div>Paid by foreign</div>
-            <div>clients in seconds,</div>
-            <div>not days.</div>
+            <div>A wallet, a budget</div>
+            <div>and a Visa card</div>
+            <div>for every agent.</div>
           </div>
           <div style={{ marginTop: 26, display: "flex", alignItems: "center", gap: 10, fontSize: 26, color: "rgba(29,23,48,0.82)" }}>
             <div style={{ width: 26, height: 26, borderRadius: 999, background: "#2775CA", color: "white", fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center" }}>$</div>
-            <div>USDC on</div>
+            <div>Pay USDC on</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 3, marginLeft: 4 }}>
               {["#9945FF", "#5b8bf0", "#14F195"].map((c) => (
                 <div key={c} style={{ width: 22, height: 5, background: c, transform: "skewX(-30deg)" }} />

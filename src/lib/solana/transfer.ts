@@ -1,4 +1,4 @@
-// Pure checks on Solana transactions, shared by the human (Pollar) and agent (x402) paths.
+// Pure checks on Solana transactions for agent card payments over x402.
 import { PublicKey, VersionedTransaction } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 
@@ -65,9 +65,9 @@ export function checkTransferTx(txBase64: string, want: { mint: string; payTo: s
   const acct = (n: number) => keys[ix.accountKeyIndexes[n]]?.toBase58();
   // TransferChecked accounts: [source, mint, destination, authority]
   if (acct(1) !== want.mint) throw new Error("The transfer isn't USDC.");
-  if (!destinations.includes(acct(2) ?? "")) throw new Error("The transfer doesn't go to the seller's payout wallet.");
+  if (!destinations.includes(acct(2) ?? "")) throw new Error("The transfer doesn't go to the order's pay-to wallet.");
   const data = Buffer.from(ix.data);
   const amount = data.readBigUInt64LE(1);
-  if (amount !== want.amount) throw new Error(`The transfer is for ${amount} base units, the price is ${want.amount}.`);
+  if (amount !== want.amount) throw new Error(`The transfer is for ${amount} base units, the order is for ${want.amount}.`);
   return { payer: acct(3) ?? null };
 }

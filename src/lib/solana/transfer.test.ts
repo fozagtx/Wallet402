@@ -26,14 +26,14 @@ function tx(opts: { to?: PublicKey; amount?: bigint; mint?: PublicKey; transfers
 const want = { mint: MINT, payTo: payTo.toBase58(), amount: 800_000_000n };
 
 describe("checkTransferTx (x402 pre-send check)", () => {
-  it("accepts one exact USDC transfer to the payout wallet", () => {
+  it("accepts one exact USDC transfer to the pay-to wallet", () => {
     expect(checkTransferTx(tx({}), want).payer).toBe(payer.publicKey.toBase58());
   });
   it("rejects a different amount", () => {
-    expect(() => checkTransferTx(tx({ amount: 799_999_999n }), want)).toThrow(/price/);
+    expect(() => checkTransferTx(tx({ amount: 799_999_999n }), want)).toThrow(/the order is for/);
   });
   it("rejects a different destination", () => {
-    expect(() => checkTransferTx(tx({ to: Keypair.generate().publicKey }), want)).toThrow(/payout wallet/);
+    expect(() => checkTransferTx(tx({ to: Keypair.generate().publicKey }), want)).toThrow(/pay-to wallet/);
   });
   it("rejects another token", () => {
     expect(() => checkTransferTx(tx({ mint: Keypair.generate().publicKey }), want)).toThrow(/isn't USDC/);

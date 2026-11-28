@@ -22,9 +22,10 @@ export function must<T>(res: { data: T | null; error: { message: string } | null
   return res.data;
 }
 
-export type Profile = { id: string; display_name: string; payout_wallet: string | null; realtime_key: string };
+export type CardIssuer = "pollar" | "demo";
+export type Profile = { id: string; display_name: string; payout_wallet: string | null; realtime_key: string; card_issuer: CardIssuer };
 
-/** The freelancer's profile, created on first sign-in with their Pollar Solana wallet as payout wallet. */
+/** The operator's profile, created on first sign-in with their Pollar Solana wallet as the address agents pay. */
 export async function ensureProfile(userId: string, wallets: string[]): Promise<Profile> {
   const found = await db().from("profiles").select("*").eq("id", userId).maybeSingle();
   if (found.error) throw new Error(found.error.message);
@@ -45,7 +46,7 @@ export async function ensureProfile(userId: string, wallets: string[]): Promise<
   return must(row);
 }
 
-/** Sends a Supabase Realtime broadcast to the freelancer's private channel. */
+/** Sends a Supabase Realtime broadcast to the operator's private channel. */
 export async function broadcast(realtimeKey: string, event: string, payload: Record<string, unknown>) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -62,7 +63,7 @@ export async function broadcast(realtimeKey: string, event: string, payload: Rec
   if (res && !res.ok) console.error("[realtime]", res.status, await res.text());
 }
 
-/** 32 random bytes, base64url: the unguessable id in a payment link. */
+/** 32 random bytes, base64url. */
 export function randomToken() {
   const b = new Uint8Array(32);
   crypto.getRandomValues(b);

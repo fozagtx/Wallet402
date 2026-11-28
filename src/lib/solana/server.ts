@@ -1,6 +1,6 @@
 import "server-only";
-import { Connection } from "@solana/web3.js";
-import { RPC_URL } from "@/lib/config";
+import { Connection, PublicKey } from "@solana/web3.js";
+import { RPC_URL, USDC_MINT } from "@/lib/config";
 import { receivedBy } from "./transfer";
 
 let conn: Connection | null = null;
@@ -26,4 +26,19 @@ export async function readTransfer(signature: string, mint: string, owner: strin
     await new Promise((r) => setTimeout(r, 1500));
   }
   return { state: "not_found" };
+}
+
+/** An agent wallet's SOL and devnet USDC, for its detail page. Null when the RPC is unreachable. */
+export async function walletBalances(address: string): Promise<{ sol: number; usdc_cents: number } | null> {
+  try {
+    const owner = new PublicKey(address);
+    const [lamports, tokens] = await Promise.all([
+      connection().getBalance(owner),
+      connection().getParsedTokenAccountsByOwner(owner, { mint: new PublicKey(USDC_MINT) }),
+    ]);
+    const base = tokens.value.reduce((s, t) => s + BigInt(t.account.data.parsed.info.tokenAmount.amount as string), 0n);
+    return { sol: lamports / 1e9, usdc_cents: Number(base / 10_000n) };
+  } catch {
+    return null;
+  }
 }

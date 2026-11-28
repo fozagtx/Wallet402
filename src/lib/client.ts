@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { useAccount } from "@/lib/pollar/useAccount";
 
@@ -29,18 +29,10 @@ export function useApi() {
   return { call, authedFetch, isAuthenticated };
 }
 
-export async function publicApi<T = unknown>(url: string, body?: unknown): Promise<T> {
-  const res = await fetch(url, {
-    method: body === undefined ? "GET" : "POST",
-    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(json.error || `Request failed (${res.status})`, json.code, res.status);
-  return json as T;
-}
-
-export type Me = { profile: { id: string; display_name: string; payout_wallet: string | null; realtime_key: string }; wallets: string[] };
+export type Me = {
+  profile: { id: string; display_name: string; payout_wallet: string | null; realtime_key: string; card_issuer: "pollar" | "demo" };
+  wallets: string[];
+};
 
 export function useMe() {
   const { call, isAuthenticated } = useApi();
@@ -55,6 +47,31 @@ export function useMe() {
   return { me, setMe, error, reload };
 }
 
+/** Loads a GET endpoint and reloads it on demand; keeps the last data while reloading. */
+export function useLoad<T>(url: string | null) {
+  const { call, isAuthenticated } = useApi();
+  const [data, setData] = useState<T | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const reload = useCallback(() => {
+    if (!url) return;
+    call<T>(url).then(
+      (d) => {
+        setData(d);
+        setError(null);
+      },
+      (e) => setError(e.message),
+    );
+  }, [call, url]);
+  useEffect(() => {
+    if (isAuthenticated) reload();
+  }, [isAuthenticated, reload]);
+  return { data, setData, error, reload };
+}
+
+// ─── Live events ───────────────────────────────────────────────────────────
+// One Supabase Realtime subscription to the operator's private channel, opened by
+// <OwnerChannel> in the shell; any component listens with useOwnerEvents.
+
 let rt: SupabaseClient | null = null;
 function realtimeClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -64,20 +81,71 @@ function realtimeClient() {
   return rt;
 }
 
-/** Subscribes to the freelancer's private broadcast channel (key from /api/me). */
-export function useOwnerChannel(key: string | undefined, onEvent: (event: string, payload: Record<string, unknown>) => void) {
-  const [live, setLive] = useState(false);
+export type OwnerEvent = { event: string; payload: Record<string, unknown> };
+const listeners = new Set<(e: OwnerEvent) => void>();
+let live = false;
+const liveListeners = new Set<() => void>();
+const setLive = (v: boolean) => {
+  live = v;
+  liveListeners.forEach((l) => l());
+};
+
+/** Opens the channel for this operator. Mount once. */
+export function useOwnerChannel(key: string | undefined) {
   useEffect(() => {
     const c = realtimeClient();
     if (!c || !key) return;
     const ch = c
       .channel(`owner:${key}`)
-      .on("broadcast", { event: "*" }, (m) => onEvent(m.event, (m.payload ?? {}) as Record<string, unknown>))
+      .on("broadcast", { event: "*" }, (m) => {
+        const e = { event: m.event, payload: (m.payload ?? {}) as Record<string, unknown> };
+        listeners.forEach((l) => l(e));
+      })
       .subscribe((s) => setLive(s === "SUBSCRIBED"));
     return () => {
       setLive(false);
       c.removeChannel(ch);
     };
-  }, [key, onEvent]);
-  return live;
+  }, [key]);
+}
+
+/** Calls `onEvent` for every live event; the latest callback is always used. */
+export function useOwnerEvents(onEvent: (e: OwnerEvent) => void) {
+  const ref = useRef(onEvent);
+  useEffect(() => {
+    ref.current = onEvent;
+  });
+  useEffect(() => {
+    const l = (e: OwnerEvent) => ref.current(e);
+    listeners.add(l);
+    return () => {
+      listeners.delete(l);
+    };
+  }, []);
+}
+
+/** Whether the live channel is connected (otherwise pages fall back to polling). */
+export function useLive() {
+  return useSyncExternalStore(
+    (cb) => {
+      liveListeners.add(cb);
+      return () => liveListeners.delete(cb);
+    },
+    () => live,
+    () => false,
+  );
+}
+
+/** Runs `fn` every `ms` while the tab is visible. */
+export function useInterval(fn: () => void, ms: number) {
+  const ref = useRef(fn);
+  useEffect(() => {
+    ref.current = fn;
+  });
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (document.visibilityState === "visible") ref.current();
+    }, ms);
+    return () => clearInterval(id);
+  }, [ms]);
 }
