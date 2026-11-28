@@ -3,7 +3,7 @@
 import { useSyncExternalStore, type ReactNode } from "react";
 import { SiSolana, SiSupabase } from "react-icons/si";
 import { AgentFlow } from "@/components/agent-flow";
-import { UsdcOnSolana } from "@/components/brand-logos";
+import { SolanaLogo } from "@/components/brand-logos";
 import { HeroBackground } from "@/components/hero-background";
 import { AwwwardsNav } from "@/components/ui/awwwards-nav";
 import { FeatureCopy, Panel, ResearchBentoGrid } from "@/components/ui/research-bento-grid";
@@ -73,15 +73,21 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
         </div>
         <div className="grid w-full max-w-6xl items-center gap-12 md:grid-cols-[1.05fr_1fr]">
           <div className="flex flex-col items-center text-center md:items-start md:text-left">
-            <h1 className="text-balance text-[clamp(40px,6.2vw,80px)] font-semibold leading-[0.95] tracking-[-0.05em] text-ink">
-              Give every agent a wallet, a budget and a Visa card.
+            <h1 className="text-balance text-[clamp(38px,5.6vw,72px)] font-semibold leading-[0.97] tracking-[-0.05em] text-ink">
+              Full spend management &amp; virtual Visa cards for AI&nbsp;agents.
             </h1>
-            <p className="mt-5 max-w-xl text-balance text-[18px] leading-snug text-ink/70">
-              Your agents pay from their own wallets and get a real virtual Visa in under a minute. You set the limits, approve the big ones, and stop any agent with one switch.
+            <p className="mt-5 max-w-xl text-balance text-[clamp(18px,1.7vw,21px)] font-medium leading-snug text-ink">
+              Pay USDC on Solana, get a real Visa card number in ~60&nbsp;seconds.
             </p>
-            <p className="mt-3 flex flex-wrap items-center justify-center gap-x-2 text-[15px] text-ink/70 md:justify-start">
-              <span>5 USDC buys a $5 card, paid in</span>
-              <UsdcOnSolana size={18} className="font-medium text-ink" />
+            <ul className="mt-5 flex flex-wrap justify-center gap-2 text-[14px] text-ink/80 md:justify-start">
+              <li className="flex items-center gap-1.5 rounded-full border border-line bg-surface/70 px-3 py-1.5">
+                <SolanaLogo size={14} /> One Solana transaction
+              </li>
+              <li className="rounded-full border border-line bg-surface/70 px-3 py-1.5">No custody</li>
+              <li className="rounded-full border border-line bg-surface/70 px-3 py-1.5">5 USDC = a $5 card</li>
+            </ul>
+            <p className="mt-5 max-w-xl text-balance text-[16px] leading-snug text-ink/65">
+              Each agent pays from its own wallet over x402. You set limits per card, per day and for life, approve the big ones, and suspend any agent instantly.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3 md:justify-start">
               <CTA onClick={onSignIn}>Start your fleet</CTA>

@@ -1,6 +1,8 @@
 # Pennypay
 
-Spend management and virtual Visa cards for AI agents, on Solana. Each agent gets its own Open Wallet Standard wallet and a budget; it pays USDC over x402 and gets a Visa card from your Pollar card account in under a minute, inside limits you set. 5 USDC buys a $5 card.
+Full spend management & virtual Visa cards for AI agents. Pay USDC on Solana, get a real Visa card number in ~60 seconds.
+
+Each agent gets its own Open Wallet Standard wallet and a budget. It pays over x402 in one Solana transaction, with no custody, and gets a Visa card from your Pollar card account, inside limits you set. 5 USDC = a $5 card.
 
 Live: https://pennypay.vercel.app (Solana devnet, test USDC only)
 
