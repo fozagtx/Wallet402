@@ -2,11 +2,15 @@
 
 import { useSyncExternalStore, type ReactNode } from "react";
 import { SiSolana, SiSupabase } from "react-icons/si";
-import { CreditCard } from "@/components/credit-card";
+import { AgentFlow } from "@/components/agent-flow";
 import { HeroBackground } from "@/components/hero-background";
 import { AwwwardsNav } from "@/components/ui/awwwards-nav";
 import { FeatureCopy, Panel, ResearchBentoGrid } from "@/components/ui/research-bento-grid";
+import { TwistingRibbon } from "@/components/ui/twisting-ribbon";
 import { APP_NAME } from "@/lib/config";
+
+// The ribbon in brand colours: coral face, peach / lavender / paper folds.
+const RIBBON = { face: "#f6a19a", foldA: "#ffcf8a", foldB: "#c9b7f2", foldC: "#fffdf9" };
 
 // One clean bar: logo, a "More" menu, two links, Sign in. Phones drop the two links.
 const NAV_ITEMS = [
@@ -62,29 +66,24 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
           </button>
         }
       />
-      <section className="relative isolate overflow-hidden px-4 pb-16 pt-[128px] md:pt-[150px]">
-        {/* Colour stays below the words: a soft brand glow behind the product, never behind the copy. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[62%] bg-[radial-gradient(55%_65%_at_50%_100%,rgba(246,161,154,0.45),rgba(201,183,242,0.3)_45%,rgba(255,207,138,0.12)_65%,transparent_80%)]"
-        />
-        <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
-          <h1 className="text-balance text-[clamp(36px,5.2vw,66px)] font-semibold leading-[1.02] tracking-[-0.045em] text-ink">
-            Full spend management &amp; virtual Visa cards for AI&nbsp;agents.
-          </h1>
-          <p className="mt-5 text-balance text-[clamp(18px,1.8vw,22px)] leading-snug text-ink/75">
-            Pay USDC on Solana, get a real Visa card number in ~60&nbsp;seconds.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <CTA onClick={onSignIn}>Start your fleet</CTA>
-            <a href="#how" className="inline-flex min-h-12 items-center rounded-full border border-line bg-surface/70 px-6 text-[15px] font-medium text-ink hover:bg-surface">
-              See how it works
-            </a>
-          </div>
+      <section className="relative isolate flex min-h-[92svh] flex-col items-center justify-center overflow-hidden px-4 pb-20 pt-[110px]">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+          <TwistingRibbon className="rounded-none" segments={320} waveAmplitude={1.15} lightColors={RIBBON} />
         </div>
-
-        <HeroProof />
-        <Facts />
+        <div className="grid w-full max-w-6xl items-center gap-12 md:grid-cols-[1.05fr_1fr]">
+          <div className="flex flex-col items-center text-center md:items-start md:text-left">
+            <h1 className="text-balance text-[clamp(38px,5.6vw,72px)] font-semibold leading-[0.97] tracking-[-0.05em] text-ink">
+              Spending cards for AI&nbsp;agents.
+            </h1>
+            <div className="mt-8 flex flex-wrap justify-center gap-3 md:justify-start">
+              <CTA onClick={onSignIn}>Start your fleet</CTA>
+              <a href="#how" className="inline-flex min-h-12 items-center rounded-full border border-line bg-surface/70 px-6 text-[15px] font-medium text-ink hover:bg-surface">
+                See how it works
+              </a>
+            </div>
+          </div>
+          <AgentFlow />
+        </div>
       </section>
 
       <div className="px-4 md:px-8">
@@ -136,51 +135,6 @@ function SectionHead({ id, kicker, title, body }: { id: string; kicker: string; 
 
 function Chip({ children }: { children: ReactNode }) {
   return <span className="mono truncate rounded-lg border border-line bg-paper/60 px-2.5 py-1.5 text-[12px] text-ink/80">{children}</span>;
-}
-
-// ─── Hero proof: the real call, the card it returns, and the facts ──────────
-
-function HeroProof() {
-  return (
-    <div className="mx-auto mt-14 grid w-full max-w-5xl items-center gap-5 md:grid-cols-[1.25fr_1fr] md:gap-8">
-      <div className="overflow-hidden rounded-[20px] bg-zinc-950 text-left shadow-[0_30px_70px_-35px_rgba(29,23,48,.8)]">
-        <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
-          <span className="mono text-[11px] text-white/50">agent.ts</span>
-          <span className="mono text-[11px] text-white/50">one line</span>
-        </div>
-        <pre className="mono whitespace-pre-wrap break-words px-4 py-4 text-[12px] leading-[1.7] text-white/85 sm:whitespace-pre sm:text-[13px]">
-          <span className="text-white/45">{"// your agent's own OWS wallet on Solana\n"}</span>
-          {"const agent = Pennypay.load({ wallet: \"my-agent\" });\n\n"}
-          <span className="text-[#edff00]">{"const card = await agent.buyCard({ amount: \"5.00\" });"}</span>
-          {"\n\n"}
-          <span className="text-white/45">{"// → { number, cvc, exp_month, exp_year }\n// paid 5.00 USDC on Solana, inside your limits"}</span>
-        </pre>
-      </div>
-      <div className="mx-auto w-full max-w-[290px] -rotate-3 sm:max-w-[350px]">
-        <CreditCard holder="Issued to your agent" amount="$5.00" live />
-      </div>
-    </div>
-  );
-}
-
-const FACTS = [
-  { big: "~60 s", small: "from request to a card number" },
-  { big: "1", small: "Solana transaction, from the agent's own wallet" },
-  { big: "0", small: "custody: USDC goes wallet to wallet" },
-  { big: "1:1", small: "5 USDC buys a $5 card" },
-];
-
-function Facts() {
-  return (
-    <dl className="mx-auto mt-14 grid w-full max-w-5xl grid-cols-2 gap-px overflow-hidden rounded-[18px] border border-line bg-line md:grid-cols-4">
-      {FACTS.map((f) => (
-        <div key={f.big} className="bg-surface/90 px-5 py-4 text-left backdrop-blur">
-          <dt className="num text-[clamp(24px,2.6vw,30px)] font-semibold tracking-[-0.03em] text-ink">{f.big}</dt>
-          <dd className="mt-0.5 text-[13px] leading-snug text-muted">{f.small}</dd>
-        </div>
-      ))}
-    </dl>
-  );
 }
 
 // ─── How it works ────────────────────────────────────────────────────────────

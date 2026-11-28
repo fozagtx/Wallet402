@@ -5,7 +5,7 @@ import { join } from "node:path";
 // The social card is the sign-in panel, full width: a fine ASCII field, a soft
 // colour bloom with dithered pixels at its edge, and one short line in the middle.
 
-export const alt = "Pennypay: full spend management and virtual Visa cards for AI agents. Pay USDC on Solana, get a real Visa card number in about 60 seconds.";
+export const alt = "Pennypay: spending cards for AI agents. Pay USDC on Solana, get a real Visa card number in about 60 seconds.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -140,8 +140,7 @@ export default async function Image() {
         {/* the line, centred */}
         <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", fontSize: 84, fontWeight: 600, lineHeight: 0.98, letterSpacing: -4 }}>
-            <div>Spend management</div>
-            <div>& Visa cards</div>
+            <div>Spending cards</div>
             <div>for AI agents.</div>
           </div>
           <div style={{ marginTop: 26, display: "flex", alignItems: "center", gap: 10, fontSize: 26, color: "rgba(29,23,48,0.82)" }}>
