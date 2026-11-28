@@ -8,7 +8,7 @@ card for one purchase. Never print, log or store the card number or CVC beyond t
 
 ## Setup (once)
 
-Your operator gives you a claim code (W4-XXXX-XXXX). In the Wallet402 repository:
+Your operator gives you a setup code (W4-XXXX-XXXX). In the Wallet402 repository:
 
     WALLET402_URL=<this site> npm run agent -- onboard --claim W4-XXXX-XXXX --wallet <your-name>
 

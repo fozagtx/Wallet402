@@ -6,7 +6,6 @@ import { useDeskState } from "@/components/card-desk";
 import { CardWall } from "@/components/card-wall";
 import { OrdersTable } from "@/components/orders-table";
 import { Button, Container, CopyButton, ErrorLine, Field, PageHead, Panel, SignedOut } from "@/components/shell";
-import { CARD_LIMIT_FREQUENCY, CARD_LIMIT_UNIT } from "@/lib/config";
 import { useApi, useInterval, useLive, useLoad, useMe, useOwnerEvents } from "@/lib/client";
 import { ago, shortAddr } from "@/lib/format";
 import { fmtUsd } from "@/lib/money";
@@ -145,7 +144,7 @@ export default function CardsView() {
               </div>
               {a.deposits.length ? (
                 <div className="mt-4">
-                  <p className="text-[12px] font-medium text-muted">Card collateral deposit addresses</p>
+                  <p className="text-[12px] font-medium text-muted">Add money to your card account</p>
                   <ul className="mt-1.5 flex flex-col gap-1.5">
                     {a.deposits.map((d) => (
                       <li key={d.address} className="flex items-center justify-between gap-2 rounded-[10px] bg-sunk/60 px-2.5 py-1.5 text-[12px]">
@@ -160,9 +159,6 @@ export default function CardsView() {
               ) : null}
             </div>
           )}
-          <p className="mt-4 text-[12px] text-muted">
-            Card limit sent to Pollar: the order value in {CARD_LIMIT_UNIT}, frequency <span className="mono">{CARD_LIMIT_FREQUENCY}</span>.
-          </p>
         </Panel>
 
         <Panel title="Where agents pay">
@@ -170,7 +166,7 @@ export default function CardsView() {
             <div className="h-24 animate-pulse rounded-[12px] bg-sunk" />
           ) : (
             <div className="text-[14px]">
-              <p className="text-muted">Agents pay each card&rsquo;s value in USDC over x402 straight to this address. Wallet402 never holds the money.</p>
+              <p className="text-muted">Agents pay you here for each card they get. The money comes straight to you; Wallet402 never holds it.</p>
               {payTo === null ? (
                 <div className="mt-3 flex items-center justify-between gap-2 rounded-[12px] bg-sunk/60 px-3 py-2.5">
                   <span className="mono min-w-0 truncate text-[13px]">{profile.payout_wallet ?? "not set"}</span>

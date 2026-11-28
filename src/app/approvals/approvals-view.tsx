@@ -47,7 +47,7 @@ export default function ApprovalsView() {
     <Container>
       <PageHead
         title="Approvals"
-        sub="Cards over an agent's approval threshold wait here. Approve and the agent is told over its webhook at once, then pays from its own wallet."
+        sub="Purchases above the amount you set for an agent wait here for your OK. Approve one and the agent can pay and get its card."
       />
       <ErrorLine>{queue.error}</ErrorLine>
 

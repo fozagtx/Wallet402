@@ -7,7 +7,7 @@ import { CardWall } from "@/components/card-wall";
 import { ClaimPanel } from "@/components/claim-panel";
 import { LimitsForm, limitsBody, limitsFrom, type LimitsDraft } from "@/components/limits-form";
 import { OrdersTable } from "@/components/orders-table";
-import { Button, Container, CopyButton, Empty, ErrorLine, Field, Meter, PageHead, Panel, SignedOut, StatusPill } from "@/components/shell";
+import { Button, Container, CopyButton, Empty, ErrorLine, Meter, PageHead, Panel, SignedOut, StatusPill } from "@/components/shell";
 import { WalletQr } from "@/components/wallet-qr";
 import { EXPLORER_ADDRESS, USDC_MINT } from "@/lib/config";
 import { useApi, useLoad, useOwnerEvents } from "@/lib/client";
@@ -128,23 +128,19 @@ export default function AgentView() {
               <div className="min-w-0 flex-1">
                 <div className="flex gap-6">
                   <div>
-                    <div className="text-[12px] text-muted">USDC</div>
+                    <div className="text-[12px] text-muted">Balance</div>
                     <div className="num text-[22px] font-semibold tracking-[-0.02em]">{data.balance ? fmtUsd(data.balance.usdc_cents) : "—"}</div>
-                  </div>
-                  <div>
-                    <div className="text-[12px] text-muted">SOL</div>
-                    <div className="num text-[22px] font-semibold tracking-[-0.02em]">{data.balance ? data.balance.sol.toFixed(3) : "—"}</div>
                   </div>
                 </div>
                 <div className="mono mt-3 break-all rounded-[10px] bg-sunk/70 px-2.5 py-2 text-[12px]">{a.wallet_address}</div>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <CopyButton text={a.wallet_address} label="Copy address" />
                   <a href={EXPLORER_ADDRESS(a.wallet_address)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center rounded-full border border-line px-3 text-[12px] font-medium hover:bg-sunk">
-                    Explorer
+                    View activity
                   </a>
                 </div>
                 <p className="mt-3 text-[12px] leading-snug text-muted">
-                  Scan to top up from any Solana wallet. Devnet USDC: faucet.circle.com. The agent needs no SOL: the x402 facilitator pays the fee.
+                  This is what the agent spends from. Scan the code to add USDC. For test money, get free USDC at faucet.circle.com.
                 </p>
               </div>
             </div>
@@ -190,7 +186,7 @@ export default function AgentView() {
               kind="danger"
               disabled={!!busy}
               onClick={() => {
-                if (!window.confirm(`Delete ${a.name}? Its API key stops working and its orders are removed.`)) return;
+                if (!window.confirm(`Delete ${a.name}? It won't be able to buy anything again, and its history is removed.`)) return;
                 void run("delete", async () => {
                   await call(`/api/agents/${id}`, undefined, "DELETE");
                   router.replace("/agents");
@@ -202,7 +198,7 @@ export default function AgentView() {
           </div>
         </Panel>
 
-        <WebhookPanel agent={a} secret={data.webhook_secret} deliveries={data.webhooks} onSaved={reload} />
+        {/* Webhook settings belong to the agent (it sets them through the API), not to this page. */}
       </div>
 
       <div className="mt-4">
@@ -296,71 +292,3 @@ function SpendPanel({ agent: a, onSaved }: { agent: Agent; onSaved: () => void }
   );
 }
 
-function WebhookPanel({ agent: a, secret, deliveries, onSaved }: { agent: Agent; secret: string | null; deliveries: Detail["webhooks"]; onSaved: () => void }) {
-  const { call } = useApi();
-  const [url, setUrl] = useState<string | null>(null);
-  const [show, setShow] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-  return (
-    <Panel title="Webhook">
-      {url !== null ? (
-        <>
-          <Field label="URL" value={url} onChange={setUrl} placeholder="https://agent.example.com/wallet402" inputMode="url" />
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <Button
-              small
-              onClick={() =>
-                call(`/api/agents/${a.id}`, { webhook_url: url.trim() || null }, "PATCH").then(
-                  () => {
-                    setUrl(null);
-                    setErr(null);
-                    onSaved();
-                  },
-                  (e) => setErr(e.message),
-                )
-              }
-            >
-              Save
-            </Button>
-            <Button small kind="ghost" onClick={() => setUrl(null)}>
-              Cancel
-            </Button>
-            <ErrorLine>{err}</ErrorLine>
-          </div>
-        </>
-      ) : (
-        <div className="flex items-center justify-between gap-3">
-          <span className="mono min-w-0 truncate text-[13px]">{a.webhook_url ?? <span className="font-sans text-muted">None: the agent polls instead.</span>}</span>
-          <button type="button" onClick={() => setUrl(a.webhook_url ?? "")} className="shrink-0 text-[13px] font-medium underline underline-offset-2">
-            {a.webhook_url ? "Change" : "Add"}
-          </button>
-        </div>
-      )}
-      {secret ? (
-        <div className="mt-3 flex items-center gap-2 text-[12px]">
-          <span className="text-muted">Signing secret</span>
-          <span className="mono min-w-0 truncate">{show ? secret : "••••••••••••"}</span>
-          <button type="button" className="underline underline-offset-2" onClick={() => setShow((v) => !v)}>
-            {show ? "Hide" : "Show"}
-          </button>
-          {show ? <CopyButton text={secret} /> : null}
-        </div>
-      ) : null}
-      <p className="mt-2 text-[12px] text-muted">
-        We message this address when you approve or reject a purchase, when one is cancelled, and when a card is ready. Each message is signed with the secret above so the agent knows it’s from you.
-      </p>
-      {deliveries.length ? (
-        <ul className="mt-3 flex flex-col gap-1 text-[12px]">
-          {deliveries.map((d) => (
-            <li key={d.id} className="flex justify-between gap-2 border-b border-dashed border-line py-1 last:border-0">
-              <span className="mono">{d.event}</span>
-              <span className={d.ok ? "text-ok" : "text-alert"}>
-                {d.ok ? d.status : d.error ?? d.status} · {ago(d.created_at)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </Panel>
-  );
-}
