@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "agent": "node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/agent.ts",
+    "agent:bundle": "npx -y esbuild@0.27 scripts/agent.ts --bundle --platform=node --format=esm --target=node20 --alias:@open-wallet-standard/core=./scripts/ows-local.ts --outfile=public/agent.mjs --log-level=warning --banner:js=\"#!/usr/bin/env node\n// Wallet402 agent tool: node agent.mjs <onboard|budget|buy|cards|topup> --wallet <name>. Instructions: https://getwallet402.vercel.app/skill.md\nprocess.noDeprecation = true; import { createRequire as __cr } from 'module'; const require = __cr(import.meta.url);\"",
     "test:sql": "psql \"$SCRATCH_DB_URL\" -v ON_ERROR_STOP=1 -q -f supabase/migrations/0001_init.sql -f supabase/migrations/0002_spending_period.sql -f supabase/migrations/0003_agent_brand.sql -f supabase/migrations/0004_squads.sql -f supabase/tests/policy_test.sql"
   },
   "dependencies": {

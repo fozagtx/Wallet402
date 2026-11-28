@@ -8,24 +8,25 @@ card for one purchase. Never print, log or store the card number or CVC beyond t
 
 ## Setup (once)
 
-Your operator gives you a setup code (W4-XXXX-XXXX). In the Wallet402 repository:
+You need Node.js 20 or newer. Nothing else: no repository, no install.
 
-    WALLET402_URL=<this site> npm run agent -- onboard --claim W4-XXXX-XXXX --wallet <your-name>
+    curl -fsSL https://getwallet402.vercel.app/agent.mjs -o wallet402.mjs
+    node wallet402.mjs onboard --claim W4-XXXX-XXXX --wallet <your-name>
 
-This creates your own Open Wallet Standard Solana wallet and a card key, and saves your API
-key to ~/.wallet402/<your-name>.json. Your wallet needs devnet USDC; it needs no SOL.
+Use the setup code your operator gave you. This creates your own Solana wallet (its key stays
+on this machine, in ~/.wallet402/keys/) and a card key, and saves your API key to
+~/.wallet402/<your-name>.json. It prints your wallet address: your operator (or you) sends it
+devnet USDC from faucet.circle.com (Solana Devnet). You need no SOL to pay for cards.
 
 ## Buy a card
 
-    npm run agent -- budget --wallet <your-name>
-    npm run agent -- buy --wallet <your-name> --amount 5 --purpose "what it's for" --show
+    node wallet402.mjs budget --wallet <your-name>
+    node wallet402.mjs buy --wallet <your-name> --amount 5 --purpose "what it's for"
 
-Or in code:
+Add --show to print the card number and CVC when you need them for the purchase.
+If your operator set an on-chain allowance, pull it into your wallet first:
 
-    import { Wallet402 } from "./sdk/wallet402.ts";
-    const agent = Wallet402.load({ wallet: "<your-name>" });
-    const card = await agent.buyCard({ amount: "5.00", purpose: "Domain renewal" });
-    // { number, cvc, exp_month, exp_year, last4 }
+    node wallet402.mjs topup --wallet <your-name> --amount 5
 
 ## HTTP API (Authorization: Bearer <api key>)
 

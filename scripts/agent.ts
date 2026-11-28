@@ -81,7 +81,8 @@ async function main() {
       return;
     }
     default:
-      say("Usage: npm run agent -- <onboard|budget|buy|cards> [--wallet name] …  (see scripts/agent.ts)");
+      say("Usage: node agent.mjs <onboard|budget|buy|cards|topup> --wallet <name> [--claim W4-XXXX-XXXX] [--amount 5] [--purpose \"…\"]");
+      say("Instructions: https://getwallet402.vercel.app/skill.md");
       process.exitCode = cmd ? 1 : 0;
   }
 }
