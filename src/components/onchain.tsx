@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { usePollar } from "@pollar/react";
 import { PublicKey } from "@solana/web3.js";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import type { SolanaWalletStandardAdapter } from "@pollar/solana-wallet-standard-adapter";
+import { useSolanaAdapters } from "@/components/providers";
+import { RPC_URL } from "@/lib/config";
 import { Button, CopyButton, ErrorLine, Meter, Panel } from "@/components/shell";
 import { useApi, useMe } from "@/lib/client";
 import { shortAddr } from "@/lib/format";
@@ -14,30 +17,123 @@ import type { Agent } from "@/lib/types";
 const EXPLORER = (a: string) => `https://explorer.solana.com/address/${a}?cluster=devnet`;
 const PER: Record<Period, string> = { day: "a day", week: "a week", month: "a month" };
 
-/** The operator's own Solana wallet, and a signer that goes through Pollar. */
+// ── A Solana wallet linked just for signing ─────────────────────────────────────
+// The operator stays signed in with email; Phantom (or any Wallet Standard wallet) is
+// connected here only to sign the Squads transactions. Remembered across reloads.
+type Linked = { adapter: SolanaWalletStandardAdapter; address: string; name: string } | null;
+let linked: Linked = null;
+const listeners = new Set<() => void>();
+const setLinked = (l: Linked) => {
+  linked = l;
+  if (l) localStorage.setItem("signing-wallet", l.name);
+  else localStorage.removeItem("signing-wallet");
+  listeners.forEach((f) => f());
+};
+const useLinked = () =>
+  useSyncExternalStore(
+    (f) => {
+      listeners.add(f);
+      return () => listeners.delete(f);
+    },
+    () => linked,
+    () => null,
+  );
+const CHAIN = /devnet/i.test(RPC_URL) ? "solana:devnet" : "solana:mainnet";
+
+/** The signer: the linked wallet if there is one, else the Pollar session's own Solana wallet. */
 function useOperatorSigner() {
   const pollar = usePollar();
   const { me } = useMe();
-  const address = me?.wallets[0] ?? null;
+  const l = useLinked();
+  const address = l?.address ?? me?.wallets[0] ?? null;
   const sign = useCallback(
     async (b64: string) => {
+      if (l) {
+        const out = await l.adapter.signSolanaTransaction(Uint8Array.from(Buffer.from(b64, "base64")), CHAIN);
+        return Buffer.from(out).toString("base64");
+      }
       try {
         return await pollar.getClient().signSolanaTransaction(b64);
       } catch (e) {
         const m = (e as Error).message || "";
-        throw new Error(/external|no .*wallet|cannot sign|can't sign/i.test(m) || !m ? "Sign in with a Solana wallet (Phantom or Solflare) to do this. The email wallet can't sign it." : m);
+        throw new Error(/external|no .*wallet|cannot sign|can't sign/i.test(m) || !m ? "Add your Solana wallet above to sign this." : m);
       }
     },
-    [pollar],
+    [pollar, l],
   );
-  return { address, sign };
+  return { address, sign, linked: l };
+}
+
+/** "Add Solana wallet": connect Phantom / Solflare / Backpack for signing, without signing in again. */
+export function LinkWallet() {
+  const adapters = useSolanaAdapters();
+  const l = useLinked();
+  const [err, setErr] = useState<string | null>(null);
+
+  // After a reload, reconnect silently to the wallet picked last time.
+  useEffect(() => {
+    if (linked) return;
+    const name = localStorage.getItem("signing-wallet");
+    const a = adapters.find((x) => x.meta.label === name);
+    if (a) void a.getPublicKey().then((addr) => addr && setLinked({ adapter: a, address: addr, name: a.meta.label }), () => undefined);
+  }, [adapters]);
+
+  async function connect(a: SolanaWalletStandardAdapter) {
+    setErr(null);
+    try {
+      const r = await a.connect();
+      setLinked({ adapter: a, address: r.address, name: a.meta.label });
+    } catch (e) {
+      setErr((e as Error).message || "The wallet didn't connect.");
+    }
+  }
+
+  if (l)
+    return (
+      <div className="flex items-center justify-between gap-2 rounded-[12px] border border-line bg-paper/60 px-3 py-2 text-[13px]">
+        <span className="min-w-0 truncate">
+          <span className="font-medium">{l.name}</span> <span className="mono text-muted">{shortAddr(l.address, 4)}</span>
+        </span>
+        <button type="button" onClick={() => setLinked(null)} className="shrink-0 text-[12px] text-muted underline underline-offset-2 hover:text-ink">
+          Disconnect
+        </button>
+      </div>
+    );
+
+  return (
+    <div>
+      <div className="flex flex-wrap gap-2">
+        {adapters.length ? (
+          adapters.map((a) => (
+            <button
+              key={a.meta.label}
+              type="button"
+              onClick={() => void connect(a)}
+              className="inline-flex min-h-9 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-[13px] font-medium hover:bg-sunk"
+            >
+              {a.meta.iconUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- wallet-provided icon
+                <img src={a.meta.iconUrl} alt="" width={16} height={16} className="size-4 rounded-[4px]" />
+              ) : null}
+              Add {a.meta.label}
+            </button>
+          ))
+        ) : (
+          <a href="https://phantom.com/download" target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center rounded-full border border-line bg-surface px-3.5 text-[13px] font-medium hover:bg-sunk">
+            Install Phantom to add a Solana wallet
+          </a>
+        )}
+      </div>
+      <ErrorLine>{err}</ErrorLine>
+    </div>
+  );
 }
 
 /** Cards page: the operator's Squads wallet, where agents' on-chain allowances come from. */
 export function OnchainWallet() {
   const { call } = useApi();
   const { me, setMe } = useMe();
-  const { address, sign } = useOperatorSigner();
+  const { address, sign, linked: signer } = useOperatorSigner();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [bal, setBal] = useState<number | null>(null);
@@ -83,14 +179,18 @@ export function OnchainWallet() {
       {!me ? (
         <div className="h-16 animate-pulse rounded-[12px] bg-sunk" />
       ) : !vault ? (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[13px] text-muted">Limits Solana enforces itself.</p>
-          <Button small onClick={create} disabled={busy}>
-            {busy ? "Creating…" : "Create"}
-          </Button>
+        <div className="flex flex-col gap-3">
+          <LinkWallet />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-[13px] text-muted">Limits Solana enforces itself.</p>
+            <Button small onClick={create} disabled={busy || !signer}>
+              {busy ? "Creating…" : "Create"}
+            </Button>
+          </div>
         </div>
       ) : (
         <div className="flex flex-col gap-3">
+          <LinkWallet />
           <div className="flex items-center justify-between gap-2 rounded-[12px] bg-sunk/60 px-3 py-2.5">
             <a href={EXPLORER(vault)} target="_blank" rel="noreferrer" className="mono min-w-0 truncate text-[13px] hover:underline">
               {shortAddr(vault, 6)}
@@ -118,7 +218,7 @@ export function OnchainWallet() {
 export function OnchainLimit({ agent: a, onSaved }: { agent: Agent; onSaved: () => void }) {
   const { call } = useApi();
   const { me } = useMe();
-  const { address, sign } = useOperatorSigner();
+  const { address, sign, linked: signer } = useOperatorSigner();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [amount, setAmount] = useState("20");
@@ -169,6 +269,8 @@ export function OnchainLimit({ agent: a, onSaved }: { agent: Agent; onSaved: () 
         </p>
       ) : !a.wallet_address ? (
         <p className="text-[13px] text-muted">Connect the agent first.</p>
+      ) : !signer ? (
+        <LinkWallet />
       ) : a.squads_limit ? (
         <div className="flex flex-col gap-3">
           <div>
