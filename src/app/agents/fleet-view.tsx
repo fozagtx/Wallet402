@@ -130,7 +130,13 @@ export default function FleetView() {
                 </span>
                 <span className="mt-0.5 block truncate text-[12px] text-muted">
                   {groupName(a.group_id) ? `${groupName(a.group_id)} · ` : ""}
-                  <span className="mono">{shortAddr(a.wallet_address)}</span> · seen {ago(a.last_seen_at)}
+                  {a.status === "pending" ? (
+                    "waiting for its claim code"
+                  ) : (
+                    <>
+                      <span className="mono">{shortAddr(a.wallet_address)}</span> · seen {ago(a.last_seen_at)}
+                    </>
+                  )}
                 </span>
               </Link>
               <div className="w-full basis-48 md:w-48">
@@ -145,15 +151,17 @@ export default function FleetView() {
                   lifetime <span className="num">{fmtUsd(a.spend.lifetime_cents)}</span> / <span className="num">{fmtUsd(a.lifetime_cents)}</span>
                 </div>
               </div>
-              {a.status === "pending" ? (
-                <Link href={`/agents/${a.id}`} className="inline-flex min-h-9 items-center rounded-full border border-line px-3.5 text-[13px] font-medium hover:bg-sunk">
-                  Pair
-                </Link>
-              ) : (
-                <Button small kind={a.status === "suspended" ? "ghost" : "danger"} disabled={busy === a.id} onClick={() => void toggle(a)}>
-                  {a.status === "suspended" ? "Resume" : "Suspend"}
-                </Button>
-              )}
+              <div className="flex md:w-24 md:justify-end">
+                {a.status === "pending" ? (
+                  <Link href={`/agents/${a.id}`} className="inline-flex min-h-9 items-center rounded-full border border-line px-3.5 text-[13px] font-medium hover:bg-sunk">
+                    Pair
+                  </Link>
+                ) : (
+                  <Button small kind={a.status === "suspended" ? "ghost" : "danger"} disabled={busy === a.id} onClick={() => void toggle(a)}>
+                    {a.status === "suspended" ? "Resume" : "Suspend"}
+                  </Button>
+                )}
+              </div>
             </li>
           ))}
           {shown.length === 0 ? <Empty title="No agents in this group" /> : null}

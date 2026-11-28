@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "agent:pay": "node --experimental-strip-types scripts/x402-pay.ts"
+    "agent": "node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/agent.ts",
+    "test:sql": "psql \"$SCRATCH_DB_URL\" -v ON_ERROR_STOP=1 -q -f supabase/migrations/0001_init.sql -f supabase/tests/policy_test.sql"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",

@@ -33,7 +33,7 @@ export function SidebarSummary() {
         ) : (
           <ul className="mt-2.5 flex flex-col gap-1">
             <Line label="Spent, 24 h" value={fmtUsd(today)} note={`${agents.length} agent${agents.length === 1 ? "" : "s"}`} />
-            <Line label="Running" value={String(active)} note={suspended ? `${suspended} suspended` : "none suspended"} tone={suspended ? "alert" : "ok"} />
+            <Line label="Running" value={String(active)} note={suspended ? `${suspended} suspended` : "none suspended"} noteTone={suspended ? "alert" : undefined} />
             <li>
               <Link href="/approvals" className="flex items-baseline justify-between gap-2 rounded-lg px-1 py-1.5 hover:bg-sunk/70">
                 <span className="block text-[13px] text-ink/80">Waiting for you</span>
@@ -63,12 +63,12 @@ export function SidebarSummary() {
   );
 }
 
-function Line({ label, value, note, tone }: { label: string; value: string; note: string; tone?: "ok" | "alert" }) {
+function Line({ label, value, note, tone, noteTone }: { label: string; value: string; note: string; tone?: "ok" | "alert"; noteTone?: "alert" }) {
   return (
     <li className="flex items-baseline justify-between gap-2 rounded-lg px-1 py-1.5">
       <span className="min-w-0">
         <span className="block text-[13px] text-ink/80">{label}</span>
-        <span className="block text-[11px] text-muted">{note}</span>
+        <span className={`block text-[11px] ${noteTone === "alert" ? "text-alert" : "text-muted"}`}>{note}</span>
       </span>
       <span className={`num shrink-0 text-[14px] font-semibold ${tone === "ok" ? "text-ok" : tone === "alert" ? "text-alert" : "text-ink"}`}>{value}</span>
     </li>
