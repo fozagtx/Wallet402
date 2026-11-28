@@ -64,11 +64,7 @@ body {
   --pollar-buttons-border-radius: 999px;
 }
 
-/*
- * Motion. The landing hero gets its one signature animation (lines landing in the
- * agent's terminal). The app screens get none: no fades, no staggers, no springs.
- */
-@keyframes land { 0% { opacity: 0; transform: translateY(-10px); filter: blur(3px); } 100% { opacity: 1; transform: none; filter: none; } }
+/* Motion: the app screens get none: no fades, no staggers, no springs. */
 
 /*
  * The card surface, matched to the features bento: soft off-white face, grey
