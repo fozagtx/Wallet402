@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
+import { AgentLogo, BRANDS } from "@/components/agent-logo";
 import { CardPreview } from "@/components/card-preview";
 import { CardWall } from "@/components/card-wall";
 import { ClaimPanel } from "@/components/claim-panel";
@@ -81,6 +82,7 @@ export default function AgentView() {
             ← Agents
           </Link>
           <h1 className="bento-title mt-1 flex flex-wrap items-center gap-3 text-[clamp(26px,3vw,34px)]">
+            <AgentLogo brand={a.brand} name={a.name} size={40} />
             {a.name} <StatusPill status={a.status} />
           </h1>
           <p className="mt-1 text-[13px] text-muted">
@@ -88,6 +90,18 @@ export default function AgentView() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={a.brand ?? "other"}
+            onChange={(e) => void run("brand", () => call(`/api/agents/${id}`, { brand: e.target.value }, "PATCH"))}
+            className="min-h-9 rounded-full border border-line bg-surface px-3 text-[13px]"
+            aria-label="Which agent is it?"
+          >
+            {BRANDS.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name}
+              </option>
+            ))}
+          </select>
           <select
             value={a.group_id ?? ""}
             onChange={(e) => void run("group", () => call(`/api/agents/${id}`, { group_id: e.target.value || null }, "PATCH"))}
@@ -182,7 +196,7 @@ export default function AgentView() {
                 <CardWall orders={data.orders} agentName={() => a.name} />
               </div>
             ) : (
-              <CardPreview compact applyHref="/cards" amount={fmtUsd(a.per_order_cents)} />
+              <CardPreview compact applyHref="/cards" amount={fmtUsd(a.per_order_cents)} brand={a.brand} agentName={a.name} />
             )}
             {data.orders.length ? (
               <OrdersTable orders={data.orders} />
@@ -202,7 +216,7 @@ function SpendPanel({ agent: a, onSaved }: { agent: Agent; onSaved: () => void }
   const [err, setErr] = useState<string | null>(null);
   return (
     <Panel
-      title="Spending limits"
+      title={<span className="flex items-center gap-2.5"><AgentLogo brand={a.brand} name={a.name} size={26} />Spending limits</span>}
       right={
         edit ? null : (
           <button type="button" onClick={() => setEdit(limitsFrom(a))} className="text-[13px] font-medium underline underline-offset-2">

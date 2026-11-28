@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ClaimPanel } from "@/components/claim-panel";
+import { AgentLogo, BrandPicker } from "@/components/agent-logo";
 import { AgentStack } from "@/components/agent-stack";
 import { MetalButton } from "@/components/metal-button";
 import { Plus } from "@phosphor-icons/react";
@@ -132,6 +133,7 @@ export default function FleetView() {
             <li key={a.id} className="surface flex flex-wrap items-center gap-x-5 gap-y-3 p-4 md:flex-nowrap">
               <Link href={`/agents/${a.id}`} className="min-w-0 flex-1 basis-56">
                 <span className="flex items-center gap-2">
+                  <AgentLogo brand={a.brand} name={a.name} size={28} />
                   <span className="bento-title truncate text-[17px]">{a.name}</span>
                   <StatusPill status={a.status} />
                   {a.spend.pending_approvals ? (
@@ -185,6 +187,7 @@ function NewAgent({ groups, onCreated }: { groups: Group[]; onCreated: (r: { age
   const { call } = useApi();
   const [name, setName] = useState("");
   const [group, setGroup] = useState("");
+  const [brand, setBrand] = useState("claudecode");
   const [limits, setLimits] = useState<LimitsDraft>(DEFAULT_LIMITS);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -193,7 +196,7 @@ function NewAgent({ groups, onCreated }: { groups: Group[]; onCreated: (r: { age
     setBusy(true);
     setErr(null);
     try {
-      onCreated(await call<{ agent: Agent; claim: Claim }>("/api/agents", { name, group_id: group || null, ...limitsBody(limits) }));
+      onCreated(await call<{ agent: Agent; claim: Claim }>("/api/agents", { name, brand, group_id: group || null, ...limitsBody(limits) }));
     } catch (e) {
       setErr((e as Error).message);
     } finally {
@@ -203,6 +206,12 @@ function NewAgent({ groups, onCreated }: { groups: Group[]; onCreated: (r: { age
 
   return (
     <Panel title="New agent">
+      <div className="mb-4">
+        <span className="text-xs text-muted">Which agent is it?</span>
+        <div className="mt-1.5">
+          <BrandPicker value={brand} onChange={setBrand} />
+        </div>
+      </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Name" value={name} onChange={setName} placeholder="e.g. travel-booker" />
         <label className="block">

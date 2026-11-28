@@ -52,6 +52,12 @@ export function parseLimits(body: Record<string, unknown>, current?: Limits): Pa
   return out;
 }
 
+/** Which agent it is, for its logo. Unknown values become "other". */
+export function agentBrand(v: unknown): string {
+  const ok = ["claudecode", "codex", "grok", "cursor", "githubcopilot", "muse", "other"];
+  return typeof v === "string" && ok.includes(v) ? v : "other";
+}
+
 export function agentName(v: unknown): string {
   const name = typeof v === "string" ? v.trim().replace(/\s+/g, " ") : "";
   if (!name || name.length > 60) throw new Invalid("Give the agent a name, up to 60 characters.", "bad_name");

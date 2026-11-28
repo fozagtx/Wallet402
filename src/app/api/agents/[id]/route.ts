@@ -1,5 +1,5 @@
 import { audit } from "@/lib/audit";
-import { agentName, fleetSpend, groupId, operatorAgent, parseLimits } from "@/lib/agents/operator";
+import { agentBrand, agentName, fleetSpend, groupId, operatorAgent, parseLimits } from "@/lib/agents/operator";
 import { AGENT_COLUMNS, orderForOperator, webhookUrl, type OrderRow } from "@/lib/agents/server";
 import { broadcast, db } from "@/lib/db/server";
 import { fail, Invalid } from "@/lib/http";
@@ -40,6 +40,7 @@ export async function PATCH(req: Request, ctx: RouteContext<"/api/agents/[id]">)
     const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
     const patch: Record<string, unknown> = { ...parseLimits(body, before) };
     if (body.name !== undefined) patch.name = agentName(body.name);
+    if (body.brand !== undefined) patch.brand = agentBrand(body.brand);
     if (body.group_id !== undefined) patch.group_id = await groupId(userId, body.group_id);
     if (body.webhook_url !== undefined) patch.webhook_url = webhookUrl(body.webhook_url);
     if (!Object.keys(patch).length) throw new Invalid("Nothing to change.", "empty_patch");

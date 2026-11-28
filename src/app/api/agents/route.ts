@@ -1,5 +1,5 @@
 import { audit } from "@/lib/audit";
-import { agentName, fleetSpend, groupId, issueClaimCode, parseLimits } from "@/lib/agents/operator";
+import { agentBrand, agentName, fleetSpend, groupId, issueClaimCode, parseLimits } from "@/lib/agents/operator";
 import { AGENT_COLUMNS, webhookUrl, type AgentRow } from "@/lib/agents/server";
 import { broadcast, db } from "@/lib/db/server";
 import { fail } from "@/lib/http";
@@ -36,6 +36,7 @@ export async function POST(req: Request) {
       .insert({
         owner_id: userId,
         name: agentName(body.name),
+        brand: agentBrand(body.brand),
         group_id: await groupId(userId, body.group_id),
         webhook_url: webhookUrl(body.webhook_url),
         ...limits,

@@ -1,5 +1,6 @@
 "use client";
 
+import { AgentLogo } from "@/components/agent-logo";
 import { CreditCard } from "@phosphor-icons/react";
 import { MetalButton } from "@/components/metal-button";
 
@@ -13,12 +14,16 @@ export function CardPreview({
   onApply,
   applyHref,
   compact = false,
+  brand,
+  agentName = "Agent",
 }: {
   amount?: string;
   label?: string;
   onApply?: () => void;
   applyHref?: string;
   compact?: boolean;
+  brand?: string;
+  agentName?: string;
 }) {
   return (
     <div className={`flex flex-col items-center text-center ${compact ? "py-4" : "py-8"}`}>
@@ -30,9 +35,13 @@ export function CardPreview({
         >
           <div className="flex items-start justify-between text-zinc-500">
             <span className="mono text-[13px]">{label}</span>
-            <span className="relative mt-0.5 size-6 rounded-full bg-zinc-500">
-              <span className="absolute right-0 top-1/2 h-3 w-3 -translate-y-1/2 rounded-l-full bg-[#e7e7e3]" />
-            </span>
+            {brand ? (
+              <AgentLogo brand={brand} name={agentName} size={34} />
+            ) : (
+              <span className="relative mt-0.5 size-6 rounded-full bg-zinc-500">
+                <span className="absolute right-0 top-1/2 h-3 w-3 -translate-y-1/2 rounded-l-full bg-[#e7e7e3]" />
+              </span>
+            )}
           </div>
           <div className="num mt-2 text-[38px] font-medium tracking-[-0.055em] text-[#a4b000]">{amount}</div>
           <div className="mt-4 space-y-2.5">

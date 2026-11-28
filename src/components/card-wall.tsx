@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AgentLogo } from "@/components/agent-logo";
 import { ago } from "@/lib/format";
 import { fmtUsd } from "@/lib/money";
 import type { Order } from "@/lib/types";
@@ -35,9 +36,7 @@ export function CardWall({ orders, agentName, max = 6 }: { orders: Order[]; agen
             >
               <div className="flex items-start justify-between text-zinc-500">
                 <span className="mono text-[12px]">Visa •••• {o.last4}</span>
-                <span className="relative mt-0.5 size-4 rounded-full bg-zinc-500">
-                  <span className="absolute right-0 top-1/2 h-2 w-2 -translate-y-1/2 rounded-l-full bg-[#e7e7e3]" />
-                </span>
+                <AgentLogo brand={o.agents?.brand} name={agentName?.(o) ?? o.agents?.name ?? "agent"} size={26} />
               </div>
               <div className="mt-2 whitespace-nowrap">
                 <span className={`num text-[28px] font-medium tracking-[-0.055em] ${ready ? "text-[#a4b000]" : "text-zinc-600"}`}>{fmtUsd(o.amount_cents)}</span>

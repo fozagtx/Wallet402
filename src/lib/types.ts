@@ -16,6 +16,7 @@ export type Agent = {
   per_order_cents: number;
   daily_cents: number;
   limit_days: number;
+  brand: string;
   lifetime_cents: number;
   approval_over_cents: number | null;
   webhook_url: string | null;
@@ -51,7 +52,7 @@ export type Order = {
   error: string | null;
   created_at: string;
   updated_at: string;
-  agents?: { name: string; group_id: string | null };
+  agents?: { name: string; group_id: string | null; brand?: string };
 };
 
 export type Claim = { code: string; expires_at: string };

@@ -13,7 +13,7 @@ export async function GET(req: Request) {
     const phases = (url.searchParams.get("phase") ?? "").split(",").filter((p) => (PHASES as readonly string[]).includes(p));
     const agent = url.searchParams.get("agent");
     const limit = Math.min(Math.max(Number(url.searchParams.get("limit")) || 100, 1), 200);
-    let q = db().from("card_orders").select(`${ORDER_COLUMNS}, agents!inner(name, group_id)`).eq("owner_id", userId);
+    let q = db().from("card_orders").select(`${ORDER_COLUMNS}, agents!inner(name, group_id, brand)`).eq("owner_id", userId);
     if (phases.length) q = q.in("phase", phases);
     if (agent && /^[0-9a-f-]{36}$/i.test(agent)) q = q.eq("agent_id", agent);
     const res = await q.order("created_at", { ascending: false }).limit(limit);
