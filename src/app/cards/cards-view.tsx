@@ -92,7 +92,7 @@ export default function CardsView() {
         {desk.state === "error" ? <span className="rounded-full bg-alert/10 px-3.5 py-2 text-[13px] text-alert">Last card failed: {desk.message}</span> : null}
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
+      <div className="mt-4 grid grid-cols-1 gap-4 md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
         <div className="flex flex-col gap-4 md:min-h-0 md:overflow-y-auto">
           {a && !a.providers.length ? (
             <section className="surface">
@@ -169,7 +169,7 @@ export default function CardsView() {
             )}
           </Panel>
           )}
-          <Panel title="Where agents pay you">
+          <Panel title="Your wallet">
             {!profile ? (
               <div className="h-24 animate-pulse rounded-[12px] bg-sunk" />
             ) : (
