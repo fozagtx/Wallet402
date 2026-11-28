@@ -354,12 +354,25 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
 }
 
 /** Spent against a limit, as a thin bar. */
-export function Meter({ used, limit, label }: { used: number; limit: number; label?: string }) {
-  const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+/**
+ * Budget used, as a row of vertical boxes: one box per slice of the budget. Spent
+ * slices fill in (ink, then coral past 70%, red past 90%); the rest stay white.
+ */
+export function Meter({ used, limit, label, boxes = 20, height = 22 }: { used: number; limit: number; label?: string; boxes?: number; height?: number }) {
+  const ratio = limit > 0 ? Math.min(1, Math.max(0, used / limit)) : 0;
+  const pct = Math.round(ratio * 100);
+  // Any spend lights the first box, so a small amount never looks like nothing.
+  const filled = used > 0 ? Math.max(1, Math.round(ratio * boxes)) : 0;
+  const fill = pct >= 90 ? "bg-alert" : pct >= 70 ? "bg-[var(--glow-2)]" : "bg-ink";
   return (
-    <div className="min-w-0">
-      <div className="h-1.5 overflow-hidden rounded-full bg-sunk" role="meter" aria-valuenow={used} aria-valuemin={0} aria-valuemax={limit} aria-label={label}>
-        <div className={`h-full rounded-full ${pct >= 90 ? "bg-alert" : pct >= 70 ? "bg-[var(--glow-2)]" : "bg-ink/70"}`} style={{ width: `${pct}%` }} />
+    <div className="min-w-0" role="meter" aria-valuenow={used} aria-valuemin={0} aria-valuemax={limit} aria-label={label}>
+      <div className="flex gap-[3px]" style={{ height }}>
+        {Array.from({ length: boxes }, (_, i) => (
+          <span
+            key={i}
+            className={`min-w-0 flex-1 rounded-[3px] ${i < filled ? fill : "border border-black/[0.10] bg-white shadow-[inset_0_1px_rgba(255,255,255,.9)]"}`}
+          />
+        ))}
       </div>
     </div>
   );

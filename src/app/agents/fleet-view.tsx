@@ -158,7 +158,7 @@ export default function FleetView() {
                     {fmtUsd(a.spend.day_cents)} <span className="text-muted">/ {fmtUsd(a.daily_cents)}</span>
                   </span>
                 </div>
-                <Meter used={a.spend.day_cents} limit={a.daily_cents} label={`${a.name} spend, ${periodLabel(a.limit_days).toLowerCase()}`} />
+                <Meter used={a.spend.day_cents} limit={a.daily_cents} boxes={16} height={16} label={`${a.name} spend, ${periodLabel(a.limit_days).toLowerCase()}`} />
                 <div className="mt-1 text-right text-[11px] text-muted">
                   all time <span className="num">{fmtUsd(a.spend.lifetime_cents)}</span> / <span className="num">{fmtUsd(a.lifetime_cents)}</span>
                 </div>

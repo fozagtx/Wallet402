@@ -254,7 +254,7 @@ function SpendPanel({ agent: a, onSaved }: { agent: Agent; onSaved: () => void }
                 {fmtUsd(a.spend.lifetime_cents)} <span className="text-muted">of {fmtUsd(a.lifetime_cents)}</span>
               </span>
             </div>
-            <Meter used={a.spend.lifetime_cents} limit={a.lifetime_cents} label="Spend in total" />
+            <Meter used={a.spend.lifetime_cents} limit={a.lifetime_cents} height={14} label="Spend in total" />
           </div>
           <dl className="grid grid-cols-2 gap-3 text-[13px]">
             <div className="rounded-[12px] bg-sunk/60 px-3 py-2">
