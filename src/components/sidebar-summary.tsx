@@ -23,7 +23,7 @@ export function SidebarSummary() {
   return (
     <div className="flex flex-col gap-3">
       <div className="rounded-[13px] border border-line bg-paper/60 p-3.5">
-        <div className="px-1 text-[11px] font-medium uppercase tracking-wider text-muted">Fleet today</div>
+        <div className="px-1 text-[11px] font-medium uppercase tracking-wider text-muted">Today</div>
         {agents === null ? (
           <div className="mt-3 space-y-2 px-1">
             {[0, 1, 2].map((i) => (
@@ -32,11 +32,11 @@ export function SidebarSummary() {
           </div>
         ) : (
           <ul className="mt-2.5 flex flex-col gap-1">
-            <Line label="Spent, 24 h" value={fmtUsd(today)} note={`${agents.length} agent${agents.length === 1 ? "" : "s"}`} />
-            <Line label="Running" value={String(active)} note={suspended ? `${suspended} suspended` : "none suspended"} noteTone={suspended ? "alert" : undefined} />
+            <Line label="Spent today" value={fmtUsd(today)} note={`${agents.length} agent${agents.length === 1 ? "" : "s"}`} />
+            <Line label="Agents on" value={String(active)} note={suspended ? `${suspended} paused` : "none paused"} noteTone={suspended ? "alert" : undefined} />
             <li>
               <Link href="/approvals" className="flex items-baseline justify-between gap-2 rounded-lg px-1 py-1.5 hover:bg-sunk/70">
-                <span className="block text-[13px] text-ink/80">Waiting for you</span>
+                <span className="block text-[13px] text-ink/80">Need your OK</span>
                 <span className={`num shrink-0 text-[14px] font-semibold ${waiting ? "text-alert" : "text-ink"}`}>{waiting}</span>
               </Link>
             </li>
@@ -49,12 +49,12 @@ export function SidebarSummary() {
         ) : null}
       </div>
 
-      <Link href="/cards" className="block rounded-[13px] border border-line bg-paper/60 p-3.5 hover:bg-sunk/50" title="Paid orders are issued from this tab">
+      <Link href="/cards" className="block rounded-[13px] border border-line bg-paper/60 p-3.5 hover:bg-sunk/50" title="Cards are made while Wallet402 is open">
         <div className="flex items-center justify-between px-1">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-muted">Card desk</span>
+          <span className="text-[11px] font-medium uppercase tracking-wider text-muted">Cards</span>
           <span className="flex items-center gap-1.5 text-[11px] text-muted">
             <span className={`h-1.5 w-1.5 rounded-full ${desk.state === "error" ? "bg-alert" : desk.state === "working" ? "bg-[var(--glow-2)]" : "bg-ok"}`} />
-            {desk.state === "working" ? "issuing" : desk.state === "error" ? "needs you" : live ? "live" : "polling"}
+            {desk.state === "working" ? "making a card" : desk.state === "error" ? "needs you" : "ready"}
           </span>
         </div>
         <p className={`mt-1.5 line-clamp-2 px-1 text-[12px] leading-snug ${desk.state === "error" ? "text-alert" : "text-ink/75"}`}>{desk.message}</p>

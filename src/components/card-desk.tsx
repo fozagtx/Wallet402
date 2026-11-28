@@ -20,7 +20,7 @@ type Claim = {
 
 export type DeskState = { state: "idle" | "working" | "error"; message: string; issued: number; at: number };
 
-let desk: DeskState = { state: "idle", message: "Waiting for paid orders", issued: 0, at: 0 };
+let desk: DeskState = { state: "idle", message: "No cards to make right now", issued: 0, at: 0 };
 const deskListeners = new Set<() => void>();
 const setDesk = (next: Partial<DeskState>) => {
   desk = { ...desk, ...next, at: Date.now() };

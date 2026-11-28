@@ -7,7 +7,7 @@ import type { Claim } from "@/lib/types";
 
 const origin = () => window.location.origin;
 
-/** The one-time code an agent trades for its API key, with the commands that do it. */
+/** The one-time setup code that connects an agent, and the command that uses it. */
 export function ClaimPanel({ claim, agentName, onDone }: { claim: Claim; agentName: string; onDone?: () => void }) {
   const site = useSyncExternalStore(() => () => {}, origin, () => "https://getwallet402.vercel.app");
   const slug = agentName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "agent";
@@ -22,9 +22,9 @@ const card = await agent.buyCard({ amount: "5.00", purpose: "Domain renewal" });
     <div className="rounded-[18px] border border-ink/15 bg-[var(--glow-1)]/25 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[13px] font-medium text-muted">Claim code for {agentName}</p>
+          <p className="text-[13px] font-medium text-muted">Setup code for {agentName}</p>
           <p className="mono mt-1 text-[clamp(24px,3vw,30px)] font-semibold tracking-[0.06em]">{claim.code}</p>
-          <p className="mt-1 text-[12px] text-muted">One use, until {when(claim.expires_at)}. Shown once.</p>
+          <p className="mt-1 text-[12px] text-muted">Works once, until {when(claim.expires_at)}. Copy it now: you won’t see it again.</p>
         </div>
         <div className="flex gap-2">
           <CopyButton text={claim.code} label="Copy code" />
@@ -36,11 +36,13 @@ const card = await agent.buyCard({ amount: "5.00", purpose: "Domain renewal" });
         </div>
       </div>
       <p className="mt-5 text-[13px] text-ink/80">
-        Run this where the agent lives. It creates the agent&rsquo;s own Open Wallet Standard Solana wallet and card key, then trades the code for an API key:
+        Give this code to {agentName}. On the computer where it runs, paste this. It gives the agent its own wallet and connects it to you:
       </p>
       <Snippet text={cli} />
-      <p className="mt-4 text-[13px] text-ink/80">Or from the agent&rsquo;s code:</p>
-      <Snippet text={sdk} />
+      <details className="mt-4 text-[13px] text-ink/80">
+        <summary className="cursor-pointer select-none text-muted hover:text-ink">Agent written in code? Use this instead</summary>
+        <Snippet text={sdk} />
+      </details>
     </div>
   );
 }

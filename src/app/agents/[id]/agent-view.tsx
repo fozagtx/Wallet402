@@ -91,7 +91,7 @@ export default function AgentView() {
             </Button>
           ) : (
             <Button kind="danger" onClick={() => void run("status", () => call(`/api/agents/${id}/status`, { status: "suspended" }))} disabled={!!busy}>
-              Suspend agent
+              Pause agent
             </Button>
           )
         }
@@ -100,7 +100,7 @@ export default function AgentView() {
 
       {a.status === "suspended" ? (
         <div className="mb-5 rounded-[16px] border border-alert/30 bg-alert/5 px-4 py-3 text-[14px] text-alert">
-          Suspended {ago(a.suspended_at)}. Every purchase is refused with 403, and orders that were waiting were cancelled.
+          Paused {ago(a.suspended_at)}. It can’t buy anything, and anything it was waiting on was cancelled.
         </div>
       ) : null}
 
@@ -114,14 +114,14 @@ export default function AgentView() {
           <p className="mt-1 text-muted">Codes are shown once. Make a new one to pair it{a.claim_expires_at ? `; the current one works until ${when(a.claim_expires_at)}` : ""}.</p>
           <div className="mt-3">
             <Button small onClick={() => void run("pair", async () => setClaim((await call<{ claim: Claim }>(`/api/agents/${id}/pair`, {})).claim))} disabled={!!busy}>
-              New claim code
+              New setup code
             </Button>
           </div>
         </div>
       ) : null}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Panel title="Wallet" right={<span className="text-[12px] text-muted">Open Wallet Standard · Solana devnet</span>}>
+        <Panel title="Wallet" right={<span className="text-[12px] text-muted">Solana · test money</span>}>
           {a.wallet_address && pay ? (
             <div className="flex flex-col gap-4 sm:flex-row">
               <WalletQr text={pay} label={`QR code to send USDC to ${a.name}'s wallet`} />
@@ -157,13 +157,11 @@ export default function AgentView() {
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Panel title="Pairing">
+        <Panel title="Connection">
           <dl className="grid grid-cols-[110px_1fr] gap-y-2 text-[13px]">
-            <dt className="text-muted">API key</dt>
-            <dd className="mono">{a.api_key_prefix ? `${a.api_key_prefix}…` : "not issued"}</dd>
-            <dt className="text-muted">Card key</dt>
-            <dd className="mono truncate">{a.seal_public_key ? `X25519 ${a.seal_public_key.slice(0, 12)}…` : "none"}</dd>
-            <dt className="text-muted">Group</dt>
+            <dt className="text-muted">Connected</dt>
+            <dd className="mono">{a.api_key_prefix ? "yes" : "not yet"}</dd>
+                        <dt className="text-muted">Group</dt>
             <dd>
               <select
                 value={a.group_id ?? ""}
@@ -181,11 +179,11 @@ export default function AgentView() {
             </dd>
           </dl>
           <p className="mt-3 text-[12px] leading-snug text-muted">
-            Card numbers are sealed to the agent&rsquo;s card key in your browser; Wallet402 only stores ciphertext. Re-pairing issues a new API key and replaces the wallet and card key.
+            Card numbers are locked so only this agent can read them, not even Wallet402. Reconnecting gives the agent a new setup code and a new wallet.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button small kind="ghost" onClick={() => void run("pair", async () => setClaim((await call<{ claim: Claim }>(`/api/agents/${id}/pair`, {})).claim))} disabled={!!busy}>
-              Re-pair agent
+              Reconnect agent
             </Button>
             <Button
               small
@@ -349,7 +347,7 @@ function WebhookPanel({ agent: a, secret, deliveries, onSaved }: { agent: Agent;
         </div>
       ) : null}
       <p className="mt-2 text-[12px] text-muted">
-        Signed with <span className="mono">Wallet402-Signature: t=…,v1=HMAC-SHA256</span>. Sent for approvals, rejections, cancellations and ready cards.
+        We message this address when you approve or reject a purchase, when one is cancelled, and when a card is ready. Each message is signed with the secret above so the agent knows it’s from you.
       </p>
       {deliveries.length ? (
         <ul className="mt-3 flex flex-col gap-1 text-[12px]">

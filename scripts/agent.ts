@@ -1,6 +1,6 @@
 // Wallet402 agent CLI. Each command acts as one agent, named by its OWS wallet.
 //
-//   npm run agent -- onboard --claim PP-7KQ4-M2XD --wallet travel-booker [--webhook https://…]
+//   npm run agent -- onboard --claim W4-7KQ4-M2XD --wallet travel-booker [--webhook https://…]
 //   npm run agent -- budget  --wallet travel-booker
 //   npm run agent -- buy     --wallet travel-booker --amount 5 --purpose "Domain renewal" [--show]
 //   npm run agent -- cards   --wallet travel-booker
@@ -33,7 +33,7 @@ async function main() {
   switch (cmd) {
     case "onboard": {
       const claim = str("claim");
-      if (!claim) throw new Error("Pass the claim code from the dashboard: --claim PP-XXXX-XXXX");
+      if (!claim) throw new Error("Pass the claim code from the dashboard: --claim W4-XXXX-XXXX");
       const agent = await Wallet402.onboard({ claimCode: claim, wallet, webhookUrl: str("webhook") });
       say(`✓ ${agent.config.name} is paired.`);
       say(`  OWS wallet "${agent.config.wallet}"  ${agent.address}`);

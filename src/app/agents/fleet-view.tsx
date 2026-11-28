@@ -49,8 +49,8 @@ export default function FleetView() {
   return (
     <Container>
       <PageHead
-        title="Fleet"
-        sub="Every agent has its own Solana wallet and its own limits. Suspend one and its next purchase is refused at the API."
+        title="Agents"
+        sub="Each agent gets its own wallet and a spending limit. Pause one and it can’t buy anything."
         right={
           <>
             <NewGroup onCreated={reload} />
@@ -111,7 +111,7 @@ export default function FleetView() {
         </div>
       ) : agents.length === 0 ? (
         <Empty title="No agents yet">
-          Add an agent, give it limits, and hand it the claim code. It creates its own wallet and can buy a Visa card in under a minute.
+          Add an agent, set how much it can spend, and give it its setup code. A minute later it can pay for things with its own Visa card.
           <div className="mt-4">
             <Button onClick={() => setCreating(true)}>New agent</Button>
           </div>
@@ -131,7 +131,7 @@ export default function FleetView() {
                 <span className="mt-0.5 block truncate text-[12px] text-muted">
                   {groupName(a.group_id) ? `${groupName(a.group_id)} · ` : ""}
                   {a.status === "pending" ? (
-                    "waiting for its claim code"
+                    "Not connected yet: give it its setup code"
                   ) : (
                     <>
                       <span className="mono">{shortAddr(a.wallet_address)}</span> · seen {ago(a.last_seen_at)}
@@ -141,24 +141,24 @@ export default function FleetView() {
               </Link>
               <div className="w-full basis-48 md:w-48">
                 <div className="mb-1 flex justify-between text-[12px]">
-                  <span className="text-muted">24 h</span>
+                  <span className="text-muted">Today</span>
                   <span className="num">
                     {fmtUsd(a.spend.day_cents)} <span className="text-muted">/ {fmtUsd(a.daily_cents)}</span>
                   </span>
                 </div>
                 <Meter used={a.spend.day_cents} limit={a.daily_cents} label={`${a.name} spend in 24 hours`} />
                 <div className="mt-1 text-right text-[11px] text-muted">
-                  lifetime <span className="num">{fmtUsd(a.spend.lifetime_cents)}</span> / <span className="num">{fmtUsd(a.lifetime_cents)}</span>
+                  all time <span className="num">{fmtUsd(a.spend.lifetime_cents)}</span> / <span className="num">{fmtUsd(a.lifetime_cents)}</span>
                 </div>
               </div>
               <div className="flex md:w-24 md:justify-end">
                 {a.status === "pending" ? (
                   <Link href={`/agents/${a.id}`} className="inline-flex min-h-9 items-center rounded-full border border-line px-3.5 text-[13px] font-medium hover:bg-sunk">
-                    Pair
+                    Set up
                   </Link>
                 ) : (
                   <Button small kind={a.status === "suspended" ? "ghost" : "danger"} disabled={busy === a.id} onClick={() => void toggle(a)}>
-                    {a.status === "suspended" ? "Resume" : "Suspend"}
+                    {a.status === "suspended" ? "Resume" : "Pause"}
                   </Button>
                 )}
               </div>
@@ -216,7 +216,7 @@ function NewAgent({ groups, onCreated }: { groups: Group[]; onCreated: (r: { age
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <Button onClick={() => void submit()} disabled={busy || !name.trim()}>
-          {busy ? "Creating…" : "Create and get claim code"}
+          {busy ? "Creating…" : "Create and get setup code"}
         </Button>
         <ErrorLine>{err}</ErrorLine>
       </div>

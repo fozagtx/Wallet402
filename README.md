@@ -15,7 +15,7 @@ Agents can already decide what to buy. Paying is the risky part: give an agent y
 ```text
  Operator (dashboard)                         Agent (its own machine)
  ────────────────────                         ───────────────────────
- New agent: limits + claim code  ──────────▶  npm run agent -- onboard --claim PP-XXXX-XXXX
+ New agent: limits + claim code  ──────────▶  npm run agent -- onboard --claim W4-XXXX-XXXX
                                               creates its OWS Solana wallet + X25519 card key
                                               trades the code for an API key
 
@@ -78,7 +78,7 @@ npm run dev
 4. **Fleet > New agent**, then on the agent's machine:
 
 ```bash
-WALLET402_URL=http://localhost:3000 npm run agent -- onboard --claim PP-XXXX-XXXX --wallet travel-booker
+WALLET402_URL=http://localhost:3000 npm run agent -- onboard --claim W4-XXXX-XXXX --wallet travel-booker
 # fund the printed address with devnet USDC (faucet.circle.com, Solana devnet)
 npm run agent -- buy --wallet travel-booker --amount 5 --purpose "Domain renewal"
 ```
@@ -90,7 +90,7 @@ Keep the dashboard open while agents buy: the card desk in your tab issues paid 
 ```ts
 import { Wallet402 } from "./sdk/wallet402.ts";
 
-const agent = await Wallet402.onboard({ claimCode: "PP-XXXX-XXXX", wallet: "travel-booker" }); // first run
+const agent = await Wallet402.onboard({ claimCode: "W4-XXXX-XXXX", wallet: "travel-booker" }); // first run
 // later: const agent = Wallet402.load({ wallet: "travel-booker" });
 
 const card = await agent.buyCard({ amount: "5.00", purpose: "Domain renewal" });

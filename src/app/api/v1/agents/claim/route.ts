@@ -50,7 +50,7 @@ export async function POST(req: Request) {
       if (res.error.code === "23505") throw new Invalid("That wallet already belongs to another agent. Use a new wallet for each agent.", "wallet_taken", 409);
       throw new Error(res.error.message);
     }
-    if (!res.data) throw new Invalid("That claim code isn't valid or has expired. Make a new one from the agent's page.", "bad_claim_code", 404);
+    if (!res.data) throw new Invalid("That setup code isn't valid or has expired. Make a new one from the agent's page.", "bad_claim_code", 404);
     const { profiles, webhook_secret, ...agent } = res.data as unknown as AgentRow & { webhook_secret: string; profiles: { realtime_key: string } };
 
     // A new agent becomes active; a suspended one stays suspended until its operator resumes it.

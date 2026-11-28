@@ -16,16 +16,16 @@ export const looksLikeApiKey = (s: string | null | undefined): s is string => !!
 // No 0/O, 1/I/L, so codes survive being read aloud or typed from a screen.
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
-/** A one-time code the operator hands the agent: PP-XXXX-XXXX. */
+/** A one-time setup code the operator gives the agent: W4-XXXX-XXXX. */
 export function newClaimCode() {
   const bytes = randomBytes(8);
   const chars = [...bytes].map((b) => ALPHABET[b % ALPHABET.length]).join("");
-  const code = `PP-${chars.slice(0, 4)}-${chars.slice(4)}`;
+  const code = `W4-${chars.slice(0, 4)}-${chars.slice(4)}`;
   return { code, hash: hashClaimCode(code) };
 }
 
 /** Case, spaces and dashes don't matter when the agent types the code back. */
-export const normalizeClaimCode = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^PP/, "");
+export const normalizeClaimCode = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^(PP|W4)(?=[A-Z0-9]{8}$)/, ""); // PP- codes from before the rename still work
 
 export const hashClaimCode = (s: string) => sha256(`claim:${normalizeClaimCode(s)}`);
 

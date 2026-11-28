@@ -146,14 +146,14 @@ const STEPS: { title: string; body: string; ui: ReactNode }[] = [
     ui: (
       <div className="flex flex-col gap-1.5">
         <Chip>travel-booker · $25 a card</Chip>
-        <Chip>PP-7KQ4-M2XD</Chip>
+        <Chip>W4-7KQ4-M2XD</Chip>
       </div>
     ),
   },
   {
     title: "It makes its own wallet",
     body: "One command creates an Open Wallet Standard Solana wallet on the agent's machine.",
-    ui: <Chip>npm run agent -- onboard --claim PP-7KQ4-M2XD</Chip>,
+    ui: <Chip>npm run agent -- onboard --claim W4-7KQ4-M2XD</Chip>,
   },
   {
     title: "It pays over x402",

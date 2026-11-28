@@ -84,11 +84,11 @@ export default function CardsView() {
     <Container>
       <PageHead
         title="Cards"
-        sub="Each paid order becomes its own virtual Visa from your Pollar card account, capped at the order's value, sealed to the agent that bought it."
+        sub="When an agent pays, it gets its own Visa card for exactly that amount. Only that agent can see the card number."
         right={
           <span className="flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-[13px]">
             <span className={`h-2 w-2 rounded-full ${desk.state === "error" ? "bg-alert" : desk.state === "working" ? "bg-[var(--glow-2)]" : "bg-ok"}`} />
-            Card desk {desk.state === "working" ? "issuing" : "on"} in this tab
+            {desk.state === "working" ? "Making a card…" : "Cards are made while this page is open"}
           </span>
         }
       />

@@ -8,9 +8,9 @@ card for one purchase. Never print, log or store the card number or CVC beyond t
 
 ## Setup (once)
 
-Your operator gives you a claim code (PP-XXXX-XXXX). In the Wallet402 repository:
+Your operator gives you a claim code (W4-XXXX-XXXX). In the Wallet402 repository:
 
-    WALLET402_URL=<this site> npm run agent -- onboard --claim PP-XXXX-XXXX --wallet <your-name>
+    WALLET402_URL=<this site> npm run agent -- onboard --claim W4-XXXX-XXXX --wallet <your-name>
 
 This creates your own Open Wallet Standard Solana wallet and a card key, and saves your API
 key to ~/.wallet402/<your-name>.json. Your wallet needs devnet USDC; it needs no SOL.

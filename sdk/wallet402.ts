@@ -1,6 +1,6 @@
 // Wallet402 agent SDK: a wallet, a budget and a Visa card for one AI agent.
 //
-//   const agent = await Wallet402.onboard({ claimCode: "PP-7KQ4-M2XD", wallet: "travel-booker" });
+//   const agent = await Wallet402.onboard({ claimCode: "W4-7KQ4-M2XD", wallet: "travel-booker" });
 //   const card = await agent.buyCard({ amount: "5.00", purpose: "Domain renewal" });
 //   // card = { number, cvc, exp_month, exp_year, last4, order_id }
 //

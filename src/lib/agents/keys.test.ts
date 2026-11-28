@@ -14,7 +14,7 @@ describe("agent credentials", () => {
 
   it("accepts a claim code however it's typed back", () => {
     const c = newClaimCode();
-    expect(c.code).toMatch(/^PP-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
+    expect(c.code).toMatch(/^W4-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
     expect(hashClaimCode(c.code.toLowerCase().replace(/-/g, " "))).toBe(c.hash);
     expect(normalizeClaimCode(" pp-abcd-efgh ")).toBe("ABCDEFGH");
   });

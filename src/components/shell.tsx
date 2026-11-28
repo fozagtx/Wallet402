@@ -11,10 +11,10 @@ import { SidebarSummary } from "@/components/sidebar-summary";
 import { humanPhase } from "@/lib/agents/policy";
 
 const NAV = [
-  { href: "/agents", label: "Fleet", match: (p: string) => p === "/agents" || p.startsWith("/agents/"), icon: "fleet" },
+  { href: "/agents", label: "Agents", match: (p: string) => p === "/agents" || p.startsWith("/agents/"), icon: "fleet" },
   { href: "/approvals", label: "Approvals", match: (p: string) => p === "/approvals", icon: "check" },
   { href: "/cards", label: "Cards", match: (p: string) => p === "/cards", icon: "card" },
-  { href: "/audit", label: "Audit log", match: (p: string) => p === "/audit", icon: "list" },
+  { href: "/audit", label: "History", match: (p: string) => p === "/audit", icon: "list" },
 ] as const;
 
 type IconName = (typeof NAV)[number]["icon"];
@@ -107,7 +107,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </button>
           </div>
 
-          <div className={`mt-8 px-1 text-[11px] font-medium uppercase tracking-wider text-muted ${collapsed ? "sr-only" : ""}`}>Control plane</div>
+          <div className={`mt-8 px-1 text-[11px] font-medium uppercase tracking-wider text-muted ${collapsed ? "sr-only" : ""}`}>Menu</div>
           <nav className={`flex flex-col gap-1.5 ${collapsed ? "mt-8 items-center" : "mt-3"}`}>
             {NAV.map((s) => {
               const on = s.match(path);
@@ -299,7 +299,7 @@ const TONE: Record<string, string> = {
 
 /** A phase or status as a pill: "waiting for approval", "suspended", "ready". */
 export function StatusPill({ status }: { status: string }) {
-  const label = status === "active" || status === "suspended" ? status : status === "pending" ? "not paired" : humanPhase(status);
+  const label = status === "active" ? "on" : status === "suspended" ? "paused" : status === "pending" ? "not set up" : humanPhase(status);
   return <span className={`num inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] uppercase tracking-wider ${TONE[status] ?? "bg-sunk text-muted"}`}>{label}</span>;
 }
 
