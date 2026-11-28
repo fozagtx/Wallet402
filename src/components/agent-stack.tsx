@@ -3,13 +3,13 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
 
-// Agents people already run. Logos: LobeHub icons (MIT), on square tiles in /public/agents.
+// Agents people already run. Logos: LobeHub icons (MIT); Muse: Meta's icon from ai.meta.com/muse. Square tiles in /public/agents.
 const AGENTS = [
   { avatar: "/agents/claudecode.svg", name: "Claude Code" },
   { avatar: "/agents/codex.svg", name: "Codex" },
   { avatar: "/agents/grok.svg", name: "Grok" },
+  { avatar: "/agents/muse.svg", name: "Muse" },
   { avatar: "/agents/cursor.svg", name: "Cursor" },
-  { avatar: "/agents/githubcopilot.svg", name: "Copilot" },
 ];
 
 /**

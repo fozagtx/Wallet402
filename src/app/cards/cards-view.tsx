@@ -11,7 +11,7 @@ import { Button, CopyButton, ErrorLine, Field, Panel, SignedOut } from "@/compon
 import { useApi, useInterval, useLive, useLoad, useMe, useOwnerEvents } from "@/lib/client";
 import { ago, shortAddr } from "@/lib/format";
 import { fmtUsd } from "@/lib/money";
-import type { Order } from "@/lib/types";
+import type { Agent, Order } from "@/lib/types";
 
 type CardAccount = {
   providers: { id: string; name: string; cardLabel?: string; available: boolean; countries: string[]; fundingAssets: string[] }[];
@@ -55,6 +55,7 @@ export default function CardsView() {
   const { call, isAuthenticated } = useApi();
   const { me, setMe } = useMe();
   const orders = useLoad<{ orders: Order[] }>("/api/orders?limit=100");
+  const fleet = useLoad<{ agents: Agent[] }>("/api/agents");
   const live = useLive();
   const desk = useDeskState();
   const account = useCardAccount();
@@ -96,7 +97,7 @@ export default function CardsView() {
         <div className="flex flex-col gap-4 md:min-h-0 md:overflow-y-auto">
           {a && !a.providers.length ? (
             <section className="surface">
-              <CardPreview compact onApply={() => account.openCardModal()} />
+              <CardPreview compact onApply={() => account.openCardModal()} cards={(fleet.data?.agents ?? []).map((g) => ({ brand: g.brand, name: g.name, amount: fmtUsd(g.per_order_cents) }))} />
             </section>
           ) : all.some((o) => o.last4) ? (
             <Panel title="Latest cards">

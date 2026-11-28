@@ -5,13 +5,14 @@ export const BRANDS = [
   { id: "codex", name: "Codex" },
   { id: "grok", name: "Grok" },
   { id: "cursor", name: "Cursor" },
+  { id: "muse", name: "Muse" },
   { id: "githubcopilot", name: "Copilot" },
   { id: "other", name: "Other" },
 ] as const;
 
-export type Brand = (typeof BRANDS)[number]["id"] | "muse";
-export const isBrand = (v: unknown): v is Brand => typeof v === "string" && (v === "muse" || BRANDS.some((b) => b.id === v));
-const hasLogo = (b: string | null | undefined) => !!b && b !== "other" && b !== "muse" && BRANDS.some((x) => x.id === b);
+export type Brand = (typeof BRANDS)[number]["id"];
+export const isBrand = (v: unknown): v is Brand => typeof v === "string" && BRANDS.some((b) => b.id === v);
+const hasLogo = (b: string | null | undefined) => !!b && b !== "other" && BRANDS.some((x) => x.id === b);
 
 /** The agent's logo as a square tile. Agents without a known brand get their initial. */
 export function AgentLogo({ brand, name, size = 32 }: { brand?: string | null; name: string; size?: number }) {

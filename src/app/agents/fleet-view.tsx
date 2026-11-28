@@ -54,7 +54,7 @@ export default function FleetView() {
     <Container>
       <PageHead
         title="Agents"
-        sub={<AgentStack size={44} label="Works with Claude Code, Codex, Grok, Cursor and Copilot" className="mt-1" />}
+        sub={<AgentStack size={44} label="Works with Claude Code, Codex, Grok, Muse and Cursor" className="mt-1" />}
         right={
           <>
             <NewGroup onCreated={reload} />
