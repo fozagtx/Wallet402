@@ -348,8 +348,19 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
           setTimeout(() => setDone(false), 1400);
         });
       }}
-      className="inline-flex min-h-9 shrink-0 items-center rounded-full border border-line bg-surface px-3 text-[12px] font-medium text-ink hover:bg-sunk"
+      aria-live="polite"
+      className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium transition-[background-color,border-color,color,transform] duration-200 active:scale-95 ${done ? "scale-[1.04] border-ok/40 bg-ok/10 text-ok" : "border-line bg-surface text-ink hover:bg-sunk"}`}
     >
+      {/* copy icon swaps to a tick for a moment */}
+      <span className="relative grid size-3.5 place-items-center" aria-hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={`absolute size-3.5 transition-all duration-200 ${done ? "scale-50 opacity-0" : "scale-100 opacity-100"}`}>
+          <rect x="8" y="8" width="12" height="12" rx="2.5" />
+          <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className={`absolute size-3.5 transition-all duration-200 ${done ? "scale-100 opacity-100" : "scale-50 opacity-0"}`}>
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
+      </span>
       {done ? "Copied" : label}
     </button>
   );

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePollar } from "@pollar/react";
 import { useDeskState } from "@/components/card-desk";
+import { MoonPayLink } from "@/components/moonpay-link";
 import { ApprovalQueue } from "@/components/approval-queue";
 import { CardPreview } from "@/components/card-preview";
 import { CardWall } from "@/components/card-wall";
@@ -92,7 +93,7 @@ export default function CardsView() {
         {desk.state === "error" ? <span className="rounded-full bg-alert/10 px-3.5 py-2 text-[13px] text-alert">Last card failed: {desk.message}</span> : null}
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
+      <div className="mt-4 grid grid-cols-1 gap-4 md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,460px)_minmax(0,1fr)]">
         <div className="flex flex-col gap-4 md:min-h-0 md:overflow-y-auto">
           {a && !a.providers.length ? (
             <section className="surface">
@@ -176,12 +177,18 @@ export default function CardsView() {
               <div className="text-[14px]">
                 
                 {payTo === null ? (
+                  <>
                   <div className="flex items-center justify-between gap-2 rounded-[12px] bg-sunk/60 px-3 py-2.5">
                     <span className="mono min-w-0 truncate text-[13px]">{profile.payout_wallet ?? "not set"}</span>
-                    <button type="button" className="shrink-0 text-[13px] font-medium underline underline-offset-2" onClick={() => setPayTo(profile.payout_wallet ?? "")}>
-                      Change
-                    </button>
+                    <span className="flex shrink-0 items-center gap-2">
+                      {profile.payout_wallet ? <CopyButton text={profile.payout_wallet} /> : null}
+                      <button type="button" className="text-[13px] font-medium underline underline-offset-2" onClick={() => setPayTo(profile.payout_wallet ?? "")}>
+                        Change
+                      </button>
+                    </span>
                   </div>
+                  <MoonPayLink />
+                  </>
                 ) : (
                   <div>
                     <Field label="Solana address" value={payTo} onChange={setPayTo} />

@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { AgentLogo, BRANDS } from "@/components/agent-logo";
 import { CardPreview } from "@/components/card-preview";
+import { MoonPayLink } from "@/components/moonpay-link";
 import { CardWall } from "@/components/card-wall";
 import { ClaimPanel } from "@/components/claim-panel";
 import { LimitsForm, everyLabel, limitsBody, limitsFrom, periodLabel, type LimitsDraft } from "@/components/limits-form";
@@ -171,7 +172,10 @@ export default function AgentView() {
               <div className="flex gap-4">
                 <WalletQr text={pay} size={104} label={`QR code to send USDC to ${a.name}'s wallet`} />
                 <div className="min-w-0 flex-1">
-                  <a href="https://faucet.circle.com" target="_blank" rel="noreferrer" className="text-[12px] text-muted underline underline-offset-2 hover:text-ink">Get free test USDC</a>
+                  <span className="flex flex-wrap gap-x-3 gap-y-1">
+                    <MoonPayLink />
+                    <a href="https://faucet.circle.com" target="_blank" rel="noreferrer" className="text-[12px] text-muted underline underline-offset-2 hover:text-ink">Free test USDC</a>
+                  </span>
                   <div className="mt-2.5 flex flex-wrap gap-2">
                     <CopyButton text={a.wallet_address} label="Copy address" />
                     <a href={EXPLORER_ADDRESS(a.wallet_address)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center rounded-full border border-line px-3 text-[12px] font-medium hover:bg-sunk">
