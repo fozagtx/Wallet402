@@ -1,5 +1,5 @@
 {
-  "name": "pennypay",
+  "name": "wallet402",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -8,10 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "agent:pay": "node --experimental-strip-types scripts/x402-pay.ts"
+    "agent": "node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/agent.ts",
+    "test:sql": "psql \"$SCRATCH_DB_URL\" -v ON_ERROR_STOP=1 -q -f supabase/migrations/0001_init.sql -f supabase/tests/policy_test.sql"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.14.0",
     "@phosphor-icons/react": "^2.1.10",
     "@pollar/core": "^0.12.0",
     "@pollar/react": "^0.12.0",
@@ -23,15 +23,17 @@
     "gsap": "^3.15.1",
     "lenis": "^1.3.28",
     "next": "16.4.6",
+    "qrcode": "^1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-icons": "^5.7.0",
-    "server-only": "^0.0.1",
-    "zod": "^4.6.7"
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@open-wallet-standard/core": "^1.4.5",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.4",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

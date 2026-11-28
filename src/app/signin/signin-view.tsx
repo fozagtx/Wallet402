@@ -11,7 +11,7 @@ import { kindDefaults } from "@/lib/gradient-engine";
 import { useAccount } from "@/lib/pollar/useAccount";
 
 /** Only same-site paths are allowed as the place to land after sign-in. */
-const safeNext = (n: string | null) => (n && n.startsWith("/") && !n.startsWith("//") ? n : "/invoices");
+const safeNext = (n: string | null) => (n && n.startsWith("/") && !n.startsWith("//") ? n : "/agents");
 
 export default function SigninView() {
   const { isAuthenticated, openLogin } = useAccount();
@@ -38,7 +38,7 @@ export default function SigninView() {
           >
             Continue
           </button>
-          <p className="mt-4 text-[13px] text-muted">Email, Google, or a Solana wallet.</p>
+          <p className="mt-4 text-[13px] text-muted">Email, Google, or a Solana wallet. Your Pollar account is also the card account your agents&rsquo; Visa cards come from.</p>
           <div className="mt-10 border-t border-line pt-6 text-[13px] text-muted">
             <Link href="/" className="hover:text-ink">
               ← Back to the site
@@ -67,7 +67,7 @@ export default function SigninView() {
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_45%_35%_at_50%_50%,rgba(239,238,234,0.85),transparent_75%)]" />
         <div className="relative flex h-full min-h-[420px] flex-col items-center justify-center p-8 text-center sm:p-12">
           <h2 className="max-w-md text-balance text-[clamp(34px,4.4vw,58px)] font-semibold leading-[0.98] tracking-[-0.05em] text-ink">
-            Your client pays today. You have it today.
+            Your agents shop. Your card stays home.
           </h2>
           <p className="mt-4 inline-flex items-center gap-2 text-[15px] font-medium text-ink/80">
             <UsdcLogo size={18} /> USDC on <SolanaLogo size={18} /> Solana

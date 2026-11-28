@@ -4,10 +4,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Pennypay palette.
- * Audience: freelancers billing from a phone, and judges seeing a demo once.
+ * Wallet402 palette.
+ * Audience: operators running a fleet of spending agents, and judges seeing a demo once.
  * Warm paper and ink everywhere. Colour lives only in the hero's live gradient.
- * Green means paid, red means something needs fixing. Use nothing outside this list.
+ * Green means running or delivered, red means stopped or needs fixing. Use nothing outside this list.
  */
 :root {
   --paper: #efeeea;
@@ -65,40 +65,10 @@ body {
 }
 
 /*
- * Motion (lessons.sh #02, step 04). The landing hero gets its one signature
- * animation. The app screens get none: no fades, no staggers, no springs.
+ * Motion. The landing hero gets its one signature animation (lines landing in the
+ * agent's terminal). The app screens get none: no fades, no staggers, no springs.
  */
-@keyframes say {
-  0%, 3% { opacity: 0; transform: translateY(6px); }
-  6%, 14% { opacity: 1; transform: none; }
-  17%, 100% { opacity: 0; transform: translateY(-6px); }
-}
-.say-line { animation: say 21s infinite both; }
-
-@media (prefers-reduced-motion: reduce) {
-  .say-line { animation: none; opacity: 0; }
-  .say-line:first-child { opacity: 1; }
-}
-
-/* Voice orb (hero loops, recorder follows the mic) */
-@keyframes orb-ring { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
-@keyframes orb-core { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
-@keyframes wave { 0%, 100% { height: 6px; } 50% { height: 22px; } }
-.orb-ring { animation: orb-ring 2.4s ease-in-out infinite; }
-.orb-core { animation: orb-core 2.4s ease-in-out infinite; }
-.wave-bar { height: 6px; animation: wave 0.9s ease-in-out infinite; }
-
-/* Thought animation: the sentence forms in a cloud, then the product assembles */
-@keyframes think-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes puff { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.04); } }
 @keyframes land { 0% { opacity: 0; transform: translateY(-10px); filter: blur(3px); } 100% { opacity: 1; transform: none; filter: none; } }
-@keyframes stamp { 0% { opacity: 0; transform: scale(1.6) rotate(-14deg); } 60% { opacity: 1; transform: scale(.95) rotate(-8deg); } 100% { opacity: 1; transform: scale(1) rotate(-8deg); } }
-.think-cycle { animation-duration: 9s; animation-iteration-count: infinite; }
-.puff { animation: puff 3.2s ease-in-out infinite; }
-
-@media (prefers-reduced-motion: reduce) {
-  .orb-ring, .orb-core, .wave-bar, .puff { animation: none; }
-}
 
 /*
  * The card surface, matched to the features bento: soft off-white face, grey

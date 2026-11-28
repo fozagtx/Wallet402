@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 
 // .env.local wins over variables already set in the shell. A stale key exported in a
-// shell profile (it happened with SERV_API_KEY) would otherwise silently override the file.
+// shell profile would otherwise silently override the file.
 if (existsSync(".env.local")) Object.assign(process.env, parseEnv(readFileSync(".env.local", "utf8")));
 
 const nextConfig: NextConfig = {

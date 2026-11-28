@@ -1,5 +1,5 @@
 // Money is integer cents on screen and in the database; USDC base units on chain.
-// 1 USD invoice cent = 10^4 USDC base units (USDC has 6 decimals).
+// 1 cent = 10^4 USDC base units (USDC has 6 decimals).
 
 export const CENT_TO_BASE = 10_000n;
 
@@ -10,7 +10,25 @@ export function baseToCents(base: bigint): number | null {
   return base % CENT_TO_BASE === 0n ? Number(base / CENT_TO_BASE) : null;
 }
 
-export const dollarsToCents = (d: number) => Math.round(d * 100);
+/**
+ * Reads a dollar amount the way people and agents write it: 5, "5", "5.00", "$1,250.5".
+ * Returns whole cents, or null when it isn't a positive amount with at most two decimals.
+ */
+export function parseUsd(v: unknown): number | null {
+  if (typeof v === "number") {
+    if (!Number.isFinite(v) || v <= 0) return null;
+    const cents = Math.round(v * 100);
+    return Math.abs(cents - v * 100) < 1e-6 ? cents : null;
+  }
+  if (typeof v !== "string") return null;
+  const s = v.trim().replace(/^\$/, "").replace(/,/g, "");
+  const m = /^(\d{1,9})(?:\.(\d{1,2}))?$/.exec(s);
+  if (!m) return null;
+  const cents = Number(m[1]) * 100 + Number((m[2] ?? "").padEnd(2, "0"));
+  return cents > 0 ? cents : null;
+}
+
+export const centsToUsd = (cents: number) => (cents / 100).toFixed(2);
 
 export function fmtUsd(cents: number | null | undefined) {
   if (cents === null || cents === undefined) return "—";
@@ -19,26 +37,3 @@ export function fmtUsd(cents: number | null | undefined) {
 
 export const fmtUsdc = (cents: number) =>
   `${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDC`;
-
-export type InvoiceStatus = "draft" | "sent" | "paid" | "cancelled";
-export type DisplayStatus = InvoiceStatus | "overdue";
-
-/** Overdue is never stored: it's a sent invoice whose due date has passed. */
-export function displayStatus(status: InvoiceStatus, dueDate: string | null, today = new Date()): DisplayStatus {
-  if (status !== "sent" || !dueDate) return status;
-  const todayIso = today.toISOString().slice(0, 10);
-  return dueDate < todayIso ? "overdue" : "sent";
-}
-
-export type LineItem = { description: string; quantity: number; unit_rate_cents: number; source_url?: string | null };
-
-export const lineAmount = (l: LineItem) => Math.round(l.quantity * l.unit_rate_cents);
-export const itemsTotal = (items: LineItem[]) => items.reduce((s, l) => s + lineAmount(l), 0);
-
-/**
- * The voice and the source disagree on the total: confirmation is blocked until
- * the freelancer picks one. Any difference counts, even one cent.
- */
-export function totalsMismatch(spoken: number | null, source: number | null) {
-  return spoken !== null && source !== null && spoken !== source;
-}

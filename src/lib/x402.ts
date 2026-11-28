@@ -4,7 +4,7 @@ import { checkTransferTx } from "@/lib/solana/transfer";
 
 // x402 v2, "exact" scheme on Solana devnet (github.com/coinbase/x402/specs).
 // The facilitator co-signs as fee payer and submits, so this app holds no keypair.
-// After settlement our own on-chain checker decides, the same one humans go through.
+// After settlement the order is checked on chain once more (src/lib/agents/orders.ts).
 
 export type Requirement = {
   scheme: "exact";
@@ -55,8 +55,12 @@ const inFlight = new Map<string, number>();
 
 export type Settled = { signature: string; payer: string | null };
 
-/** Checks the payload against our requirement, then verifies and settles through the facilitator. */
-export async function settle(header: string, req: Requirement): Promise<Settled> {
+/**
+ * Checks the payload against our requirement, then verifies and settles through the
+ * facilitator. With `payer`, the transfer must be signed by that wallet (an agent pays
+ * from its own wallet, never another one).
+ */
+export async function settle(header: string, req: Requirement, opts: { payer?: string } = {}): Promise<Settled> {
   let payload: { x402Version?: number; accepted?: Partial<Requirement>; payload?: { transaction?: string } };
   try {
     payload = unb64(header);
@@ -67,13 +71,17 @@ export async function settle(header: string, req: Requirement): Promise<Settled>
   if (!tx) throw new X402Error("invalid_payload", "The payment has no transaction.");
   const a = payload.accepted ?? {};
   if (a.amount !== req.amount || a.payTo !== req.payTo || a.asset !== req.asset || a.network !== req.network) {
-    throw new X402Error("invalid_payment_requirements", "The payment doesn't match this product's price.");
+    throw new X402Error("invalid_payment_requirements", "The payment doesn't match this order's price.");
   }
   // Our own pre-send check: exactly one USDC TransferChecked, to the payout ATA, for the exact amount.
+  let signer: string | null;
   try {
-    checkTransferTx(tx, { mint: req.asset, payTo: req.payTo, amount: BigInt(req.amount) });
+    signer = checkTransferTx(tx, { mint: req.asset, payTo: req.payTo, amount: BigInt(req.amount) }).payer;
   } catch (e) {
     throw new X402Error("invalid_transaction_state", (e as Error).message);
+  }
+  if (opts.payer && signer !== opts.payer) {
+    throw new X402Error("invalid_payer", `The payment must come from the agent's own wallet, ${opts.payer}.`);
   }
 
   const now = Date.now();
