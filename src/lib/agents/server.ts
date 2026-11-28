@@ -165,7 +165,7 @@ async function deliverWebhook(agent: { id: string; owner_id: string; webhook_url
   try {
     const res = await fetch(agent.webhook_url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Pennypay-Event": event, "Pennypay-Signature": signWebhook(agent.webhook_secret, body) },
+      headers: { "Content-Type": "application/json", "Wallet402-Event": event, "Wallet402-Signature": signWebhook(agent.webhook_secret, body) },
       body,
       redirect: "manual",
       signal: AbortSignal.timeout(5000),

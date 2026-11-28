@@ -212,7 +212,7 @@ function NewAgent({ groups, onCreated }: { groups: Group[]; onCreated: (r: { age
         <LimitsForm value={limits} onChange={setLimits} />
       </div>
       <div className="mt-3">
-        <Field label="Webhook (optional)" value={webhook} onChange={setWebhook} placeholder="https://agent.example.com/pennypay" inputMode="url" hint="Approvals, rejections and ready cards are POSTed here, signed." />
+        <Field label="Webhook (optional)" value={webhook} onChange={setWebhook} placeholder="https://agent.example.com/wallet402" inputMode="url" hint="Approvals, rejections and ready cards are POSTed here, signed." />
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <Button onClick={() => void submit()} disabled={busy || !name.trim()}>

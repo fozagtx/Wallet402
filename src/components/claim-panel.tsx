@@ -9,12 +9,12 @@ const origin = () => window.location.origin;
 
 /** The one-time code an agent trades for its API key, with the commands that do it. */
 export function ClaimPanel({ claim, agentName, onDone }: { claim: Claim; agentName: string; onDone?: () => void }) {
-  const site = useSyncExternalStore(() => () => {}, origin, () => "https://pennypay.vercel.app");
+  const site = useSyncExternalStore(() => () => {}, origin, () => "https://wallet402.vercel.app");
   const slug = agentName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "agent";
-  const cli = `PENNYPAY_URL=${site} npm run agent -- onboard --claim ${claim.code} --wallet ${slug}`;
-  const sdk = `import { Pennypay } from "./sdk/pennypay.ts";
+  const cli = `WALLET402_URL=${site} npm run agent -- onboard --claim ${claim.code} --wallet ${slug}`;
+  const sdk = `import { Wallet402 } from "./sdk/wallet402.ts";
 
-const agent = await Pennypay.onboard({ claimCode: "${claim.code}", wallet: "${slug}", baseUrl: "${site}" });
+const agent = await Wallet402.onboard({ claimCode: "${claim.code}", wallet: "${slug}", baseUrl: "${site}" });
 const card = await agent.buyCard({ amount: "5.00", purpose: "Domain renewal" });
 // card = { number, cvc, exp_month, exp_year, last4 }`;
 

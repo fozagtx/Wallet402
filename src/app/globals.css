@@ -4,7 +4,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Pennypay palette.
+ * Wallet402 palette.
  * Audience: operators running a fleet of spending agents, and judges seeing a demo once.
  * Warm paper and ink everywhere. Colour lives only in the hero's live gradient.
  * Green means running or delivered, red means stopped or needs fixing. Use nothing outside this list.

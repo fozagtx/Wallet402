@@ -71,7 +71,7 @@ export function AgentFlow() {
         <div className="aspect-[1.586] rounded-[18px] bg-[linear-gradient(135deg,#ffcf8a_0%,#f6a19a_45%,#c9b7f2_100%)] p-4 text-ink shadow-[0_24px_50px_-24px_rgba(29,23,48,.7)]">
           <div className="flex h-full flex-col justify-between">
             <div className="flex items-start justify-between">
-              <span className="text-[13px] font-semibold tracking-[-0.02em]">Pennypay</span>
+              <span className="text-[13px] font-semibold tracking-[-0.02em]">Wallet402</span>
               <span className="text-[12px] font-semibold italic tracking-wide">VISA</span>
             </div>
             <div>

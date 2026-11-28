@@ -1,4 +1,4 @@
--- Pennypay: spend management and Visa cards for AI agents, paid in USDC on Solana.
+-- Wallet402: spend management and Visa cards for AI agents, paid in USDC on Solana.
 --
 -- Sign-in is Pollar, so owner_id holds the Pollar userId (text). Every table has
 -- RLS on and no policies: the anon and authenticated roles see nothing. The Next.js

@@ -5,7 +5,7 @@ import { db } from "@/lib/db/server";
 import { fail, Invalid } from "@/lib/http";
 
 /**
- * The agent opened its card: the sealed copy is wiped from Pennypay and the order is
+ * The agent opened its card: the sealed copy is wiped from Wallet402 and the order is
  * delivered. Until then the agent can fetch it again (it's useless to anyone else).
  */
 export async function POST(req: Request, ctx: RouteContext<"/api/v1/cards/[id]/ack">) {

@@ -170,7 +170,7 @@ export default function CardsView() {
             <div className="h-24 animate-pulse rounded-[12px] bg-sunk" />
           ) : (
             <div className="text-[14px]">
-              <p className="text-muted">Agents pay each card&rsquo;s value in USDC over x402 straight to this address. Pennypay never holds the money.</p>
+              <p className="text-muted">Agents pay each card&rsquo;s value in USDC over x402 straight to this address. Wallet402 never holds the money.</p>
               {payTo === null ? (
                 <div className="mt-3 flex items-center justify-between gap-2 rounded-[12px] bg-sunk/60 px-3 py-2.5">
                   <span className="mono min-w-0 truncate text-[13px]">{profile.payout_wallet ?? "not set"}</span>

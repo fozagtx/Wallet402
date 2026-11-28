@@ -1,14 +1,14 @@
-# Pennypay
+# Wallet402
 
 Spending cards for AI agents. Pay USDC on Solana, get a real Visa card number in ~60 seconds.
 
 Each agent gets its own Open Wallet Standard wallet and a budget. It pays over x402 in one Solana transaction, with no custody, and gets a Visa card from your Pollar card account, inside limits you set. 5 USDC = a $5 card.
 
-Live: https://pennypay.vercel.app (Solana devnet, test USDC only)
+Live: https://wallet402.vercel.app (Solana devnet, test USDC only)
 
 ## Why
 
-Agents can already decide what to buy. Paying is the risky part: give an agent your card number and it can spend your whole credit line, the number ends up in its logs, and stopping it means cancelling your card. Pennypay gives each agent its own wallet with hard limits and a fresh card for each purchase, and gives you one dashboard to run the fleet.
+Agents can already decide what to buy. Paying is the risky part: give an agent your card number and it can spend your whole credit line, the number ends up in its logs, and stopping it means cancelling your card. Wallet402 gives each agent its own wallet with hard limits and a fresh card for each purchase, and gives you one dashboard to run the fleet.
 
 ## How it works
 
@@ -35,7 +35,7 @@ Agents can already decide what to buy. Paying is the risky part: give an agent y
                                               { number, cvc, exp_month, exp_year }
 ```
 
-- **No custody.** The agent's wallet pays your address directly (your Pollar wallet, or your card account's Solana deposit address if it has one). Pennypay holds no keys and no money.
+- **No custody.** The agent's wallet pays your address directly (your Pollar wallet, or your card account's Solana deposit address if it has one). Wallet402 holds no keys and no money.
 - **Card numbers never touch the server in the clear.** Your browser reveals the card through Pollar and seals it (X25519, HKDF-SHA256, AES-256-GCM, bound to the order) to the agent's own key. The server stores ciphertext and deletes it once the agent acknowledges.
 - **One card per purchase.** Each card's Pollar limit equals its order, so a card can't be reused for more.
 
@@ -49,7 +49,7 @@ Agents can already decide what to buy. Paying is the risky part: give an agent y
 | Agent groups | Organise the fleet by purpose, owner or environment; filter the fleet by group. |
 | Wallet top-ups | Each agent's page shows its address, balance and a Solana Pay QR code. |
 | Audit log | Every change: who, when, IP and user agent. Append-only (a trigger refuses edits), searchable. |
-| Webhooks | `Pennypay-Signature: t=…,v1=HMAC-SHA256("<t>.<body>")` for approvals, rejections, cancellations and ready cards. |
+| Webhooks | `Wallet402-Signature: t=…,v1=HMAC-SHA256("<t>.<body>")` for approvals, rejections, cancellations and ready cards. |
 
 ## The stack and what each part does
 
@@ -65,8 +65,8 @@ Agents can already decide what to buy. Paying is the risky part: give an agent y
 Requires Node.js 22 or newer.
 
 ```bash
-git clone https://github.com/fozagtx/Pennypay.git
-cd Pennypay
+git clone https://github.com/fozagtx/Wallet402.git
+cd Wallet402
 npm install
 cp .env.example .env.local   # fill in the keys
 npm run dev
@@ -78,7 +78,7 @@ npm run dev
 4. **Fleet > New agent**, then on the agent's machine:
 
 ```bash
-PENNYPAY_URL=http://localhost:3000 npm run agent -- onboard --claim PP-XXXX-XXXX --wallet travel-booker
+WALLET402_URL=http://localhost:3000 npm run agent -- onboard --claim PP-XXXX-XXXX --wallet travel-booker
 # fund the printed address with devnet USDC (faucet.circle.com, Solana devnet)
 npm run agent -- buy --wallet travel-booker --amount 5 --purpose "Domain renewal"
 ```
@@ -88,19 +88,19 @@ Keep the dashboard open while agents buy: the card desk in your tab issues paid 
 ## Agent SDK
 
 ```ts
-import { Pennypay } from "./sdk/pennypay.ts";
+import { Wallet402 } from "./sdk/wallet402.ts";
 
-const agent = await Pennypay.onboard({ claimCode: "PP-XXXX-XXXX", wallet: "travel-booker" }); // first run
-// later: const agent = Pennypay.load({ wallet: "travel-booker" });
+const agent = await Wallet402.onboard({ claimCode: "PP-XXXX-XXXX", wallet: "travel-booker" }); // first run
+// later: const agent = Wallet402.load({ wallet: "travel-booker" });
 
 const card = await agent.buyCard({ amount: "5.00", purpose: "Domain renewal" });
 // { number, cvc, exp_month, exp_year, last4, order_id }
 
 await agent.budget();                                   // limits, spend, what's left, balance
-agent.verifyWebhook(req.headers["pennypay-signature"], rawBody);
+agent.verifyWebhook(req.headers["wallet402-signature"], rawBody);
 ```
 
-Agents that read instructions can start from [`/skill.md`](https://pennypay.vercel.app/skill.md). The OWS vault is `~/.ows` (or `OWS_VAULT_PATH`) and the agent's config, with its API key and card key, is `~/.pennypay/<wallet>.json` (or `PENNYPAY_CONFIG`); on ephemeral runtimes, put both on persistent storage.
+Agents that read instructions can start from [`/skill.md`](https://wallet402.vercel.app/skill.md). The OWS vault is `~/.ows` (or `OWS_VAULT_PATH`) and the agent's config, with its API key and card key, is `~/.wallet402/<wallet>.json` (or `WALLET402_CONFIG`); on ephemeral runtimes, put both on persistent storage.
 
 ## API
 
@@ -118,9 +118,9 @@ Agent endpoints take `Authorization: Bearer ppk_test_…`.
 ## Limits and open questions
 
 - Devnet only: test USDC, and Pollar's test-mode cards.
-- Pollar's SDK types `issueCard`'s `limit` as `{ amount, frequency }` without units. Pennypay sends dollars and `allTime` by default (`NEXT_PUBLIC_CARD_LIMIT_UNIT`, `NEXT_PUBLIC_CARD_LIMIT_FREQUENCY`); confirm with Pollar.
+- Pollar's SDK types `issueCard`'s `limit` as `{ amount, frequency }` without units. Wallet402 sends dollars and `allTime` by default (`NEXT_PUBLIC_CARD_LIMIT_UNIT`, `NEXT_PUBLIC_CARD_LIMIT_FREQUENCY`); confirm with Pollar.
 - Pollar's `fundCard` funds card collateral from a Stellar wallet. Agents' payments land on your pay-to address; point it at the card account's Solana deposit address if Pollar offers one, otherwise top up the collateral yourself.
-- The SDK has no freeze call yet, so an issued card can't be frozen from Pennypay; each card is capped at its own value instead.
+- The SDK has no freeze call yet, so an issued card can't be frozen from Wallet402; each card is capped at its own value instead.
 - Cards are issued from the operator's open dashboard tab, because Pollar's card calls need the operator's own session.
 
 ## Development

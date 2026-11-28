@@ -8,7 +8,7 @@ import { owner } from "@/lib/session";
 const digits = (v: unknown, n: number[]) => (typeof v === "string" && n.includes(v.length) && /^\d+$/.test(v) ? v : null);
 
 /**
- * The desk issued the card through Pollar and sealed it to the agent. Pennypay stores the sealed box
+ * The desk issued the card through Pollar and sealed it to the agent. Wallet402 stores the sealed box
  * (it can't open it) plus the last four digits and expiry for the dashboard.
  */
 export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/issued">) {

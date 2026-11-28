@@ -10,7 +10,7 @@ import type { Order } from "@/lib/types";
 // The card desk. While the operator is signed in with a dashboard tab open, every paid
 // order is issued here: a new virtual Visa from the operator's own Pollar card account,
 // limited to the order's value, revealed on this device and sealed to the agent's key.
-// Pennypay's server never sees the card number; Pollar's session never leaves the browser.
+// Wallet402's server never sees the card number; Pollar's session never leaves the browser.
 
 type Claim = {
   order: { id: string; amount_cents: number; agent_id: string; attempts: number };

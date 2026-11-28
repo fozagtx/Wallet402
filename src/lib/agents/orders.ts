@@ -94,8 +94,8 @@ export async function payOrder(req: Request, ctx: AgentContext, id: string): Pro
   if (!ctx.agent.wallet_address || !order.pay_to) throw new Invalid("The agent has no wallet on file. Pair it again.", "no_wallet", 409);
 
   const amount = centsToBase(order.amount_cents);
-  const resource = { url: `${origin}/api/v1/cards/${order.id}/pay`, description: `Pennypay card, ${fmtUsd(order.amount_cents)}`, mimeType: "application/json" };
-  const reqmt = await requirement(order.pay_to, amount, `pennypay:${order.memo}`);
+  const resource = { url: `${origin}/api/v1/cards/${order.id}/pay`, description: `Wallet402 card, ${fmtUsd(order.amount_cents)}`, mimeType: "application/json" };
+  const reqmt = await requirement(order.pay_to, amount, `wallet402:${order.memo}`);
   const header = paymentHeader(req);
   if (!header) return paymentRequired(resource, [reqmt]);
 

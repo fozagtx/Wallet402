@@ -181,7 +181,7 @@ export default function AgentView() {
             </dd>
           </dl>
           <p className="mt-3 text-[12px] leading-snug text-muted">
-            Card numbers are sealed to the agent&rsquo;s card key in your browser; Pennypay only stores ciphertext. Re-pairing issues a new API key and replaces the wallet and card key.
+            Card numbers are sealed to the agent&rsquo;s card key in your browser; Wallet402 only stores ciphertext. Re-pairing issues a new API key and replaces the wallet and card key.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button small kind="ghost" onClick={() => void run("pair", async () => setClaim((await call<{ claim: Claim }>(`/api/agents/${id}/pair`, {})).claim))} disabled={!!busy}>
@@ -307,7 +307,7 @@ function WebhookPanel({ agent: a, secret, deliveries, onSaved }: { agent: Agent;
     <Panel title="Webhook">
       {url !== null ? (
         <>
-          <Field label="URL" value={url} onChange={setUrl} placeholder="https://agent.example.com/pennypay" inputMode="url" />
+          <Field label="URL" value={url} onChange={setUrl} placeholder="https://agent.example.com/wallet402" inputMode="url" />
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Button
               small
@@ -349,7 +349,7 @@ function WebhookPanel({ agent: a, secret, deliveries, onSaved }: { agent: Agent;
         </div>
       ) : null}
       <p className="mt-2 text-[12px] text-muted">
-        Signed with <span className="mono">Pennypay-Signature: t=…,v1=HMAC-SHA256</span>. Sent for approvals, rejections, cancellations and ready cards.
+        Signed with <span className="mono">Wallet402-Signature: t=…,v1=HMAC-SHA256</span>. Sent for approvals, rejections, cancellations and ready cards.
       </p>
       {deliveries.length ? (
         <ul className="mt-3 flex flex-col gap-1 text-[12px]">

@@ -1,17 +1,17 @@
-// Pennypay agent SDK: a wallet, a budget and a Visa card for one AI agent.
+// Wallet402 agent SDK: a wallet, a budget and a Visa card for one AI agent.
 //
-//   const agent = await Pennypay.onboard({ claimCode: "PP-7KQ4-M2XD", wallet: "travel-booker" });
+//   const agent = await Wallet402.onboard({ claimCode: "PP-7KQ4-M2XD", wallet: "travel-booker" });
 //   const card = await agent.buyCard({ amount: "5.00", purpose: "Domain renewal" });
 //   // card = { number, cvc, exp_month, exp_year, last4, order_id }
 //
 // The agent's keys never leave its machine:
 // - its Solana wallet is an Open Wallet Standard (OWS) wallet, encrypted in the OWS vault
 //   (~/.ows, or OWS_VAULT_PATH), and every payment is signed by OWS;
-// - its card key (X25519) lives in ~/.pennypay/<wallet>.json (or PENNYPAY_CONFIG, mode 0600),
+// - its card key (X25519) lives in ~/.wallet402/<wallet>.json (or WALLET402_CONFIG, mode 0600),
 //   so only this agent can open the cards issued to it.
 //
 // Runs on Node 22+: node --experimental-strip-types. On an ephemeral runtime, point
-// OWS_VAULT_PATH and PENNYPAY_CONFIG at persistent storage, or the agent loses its wallet.
+// OWS_VAULT_PATH and WALLET402_CONFIG at persistent storage, or the agent loses its wallet.
 import { createPublicKey, verify as verifySignature, createHmac, timingSafeEqual } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -21,7 +21,7 @@ import { ComputeBudgetProgram, Connection, PublicKey, TransactionInstruction, Tr
 import { createTransferCheckedInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { generateSealKeys, open, type CardSecret, type Sealed } from "../src/lib/seal.ts";
 
-const DEFAULT_URL = "https://pennypay.vercel.app";
+const DEFAULT_URL = "https://wallet402.vercel.app";
 const DEFAULT_RPC = "https://api.devnet.solana.com";
 const MEMO_PROGRAM = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
 const USDC_DECIMALS = 6;
@@ -64,7 +64,7 @@ export type AgentConfig = {
   webhookSecret: string;
 };
 
-export class PennypayError extends Error {
+export class Wallet402Error extends Error {
   readonly code?: string;
   readonly status?: number;
   readonly order?: Order;
@@ -76,7 +76,7 @@ export class PennypayError extends Error {
   }
 }
 
-const configPathFor = (wallet: string) => process.env.PENNYPAY_CONFIG || join(homedir(), ".pennypay", `${wallet}.json`);
+const configPathFor = (wallet: string) => process.env.WALLET402_CONFIG || join(homedir(), ".wallet402", `${wallet}.json`);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // ─── OWS wallet ────────────────────────────────────────────────────────────
@@ -90,7 +90,7 @@ export function owsSolanaWallet(name: string, vaultPath?: string): { name: strin
     info = ows.createWallet(name, undefined, undefined, vaultPath);
   }
   const acct = info.accounts.find((a) => a.chainId.startsWith("solana"));
-  if (!acct) throw new PennypayError(`The OWS wallet "${name}" has no Solana account.`, "no_solana_account");
+  if (!acct) throw new Wallet402Error(`The OWS wallet "${name}" has no Solana account.`, "no_solana_account");
   return { name: info.name, address: new PublicKey(acct.address).toBase58() };
 }
 
@@ -138,7 +138,7 @@ export function signWithOws(tx: VersionedTransaction, wallet: string, owner: Pub
       last = e;
     }
   }
-  throw new PennypayError(`The OWS wallet couldn't sign this Solana transaction${last ? `: ${(last as Error).message}` : "."}`, "ows_sign_failed");
+  throw new Wallet402Error(`The OWS wallet couldn't sign this Solana transaction${last ? `: ${(last as Error).message}` : "."}`, "ows_sign_failed");
 }
 
 // ─── x402 ──────────────────────────────────────────────────────────────────
@@ -161,7 +161,7 @@ export function buildX402Transfer(req: Requirement, owner: PublicKey, recentBloc
 
 // ─── The agent ─────────────────────────────────────────────────────────────
 
-export class Pennypay {
+export class Wallet402 {
   readonly config: AgentConfig;
   private readonly rpc: Connection;
   private constructor(config: AgentConfig, rpc: Connection) {
@@ -174,8 +174,8 @@ export class Pennypay {
    * the claim code from the dashboard for an API key, and saves the config.
    */
   static async onboard(opts: { claimCode: string; wallet?: string; baseUrl?: string; vaultPath?: string; webhookUrl?: string; configPath?: string; rpcUrl?: string }) {
-    const walletName = opts.wallet ?? "pennypay-agent";
-    const baseUrl = (opts.baseUrl ?? process.env.PENNYPAY_URL ?? DEFAULT_URL).replace(/\/$/, "");
+    const walletName = opts.wallet ?? "wallet402-agent";
+    const baseUrl = (opts.baseUrl ?? process.env.WALLET402_URL ?? DEFAULT_URL).replace(/\/$/, "");
     const vaultPath = opts.vaultPath ?? process.env.OWS_VAULT_PATH;
     const w = owsSolanaWallet(walletName, vaultPath);
     const seal = await generateSealKeys();
@@ -185,7 +185,7 @@ export class Pennypay {
       body: JSON.stringify({ claim_code: opts.claimCode, wallet_address: w.address, seal_public_key: seal.publicKey, ...(opts.webhookUrl ? { webhook_url: opts.webhookUrl } : {}) }),
     });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) throw new PennypayError(body.error ?? `Claim failed (${res.status})`, body.code, res.status);
+    if (!res.ok) throw new Wallet402Error(body.error ?? `Claim failed (${res.status})`, body.code, res.status);
     const config: AgentConfig = {
       baseUrl,
       apiKey: body.api_key,
@@ -201,15 +201,15 @@ export class Pennypay {
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, JSON.stringify(config, null, 2), { mode: 0o600 });
     chmodSync(path, 0o600);
-    return new Pennypay(config, new Connection(opts.rpcUrl ?? process.env.SOLANA_RPC_URL ?? DEFAULT_RPC, "confirmed"));
+    return new Wallet402(config, new Connection(opts.rpcUrl ?? process.env.SOLANA_RPC_URL ?? DEFAULT_RPC, "confirmed"));
   }
 
   /** Later runs: loads the saved config. */
   static load(opts: { wallet?: string; configPath?: string; rpcUrl?: string } = {}) {
-    const path = opts.configPath ?? configPathFor(opts.wallet ?? "pennypay-agent");
-    if (!existsSync(path)) throw new PennypayError(`No Pennypay config at ${path}. Run onboard with a claim code first.`, "not_onboarded");
+    const path = opts.configPath ?? configPathFor(opts.wallet ?? "wallet402-agent");
+    if (!existsSync(path)) throw new Wallet402Error(`No Wallet402 config at ${path}. Run onboard with a claim code first.`, "not_onboarded");
     const config = JSON.parse(readFileSync(path, "utf8")) as AgentConfig;
-    return new Pennypay(config, new Connection(opts.rpcUrl ?? process.env.SOLANA_RPC_URL ?? DEFAULT_RPC, "confirmed"));
+    return new Wallet402(config, new Connection(opts.rpcUrl ?? process.env.SOLANA_RPC_URL ?? DEFAULT_RPC, "confirmed"));
   }
 
   get address() {
@@ -222,7 +222,7 @@ export class Pennypay {
     if (init.body) headers.set("Content-Type", "application/json");
     const res = await fetch(path.startsWith("http") ? path : `${this.config.baseUrl}${path}`, { ...init, headers });
     const body = (await res.json().catch(() => ({}))) as T & { error?: string; code?: string };
-    if (!res.ok && res.status !== 402) throw new PennypayError(body.error ?? `Request failed (${res.status})`, body.code, res.status);
+    if (!res.ok && res.status !== 402) throw new Wallet402Error(body.error ?? `Request failed (${res.status})`, body.code, res.status);
     return { status: res.status, body, headers: res.headers };
   }
 
@@ -252,14 +252,14 @@ export class Pennypay {
 
   /** Pays an order over x402 from the agent's own wallet. */
   async pay(order: Order): Promise<Order> {
-    if (!order.payment) throw new PennypayError(`This order is ${order.status}; there's nothing to pay.`, "not_payable", 409, order);
+    if (!order.payment) throw new Wallet402Error(`This order is ${order.status}; there's nothing to pay.`, "not_payable", 409, order);
     const first = await this.api<{ accepts: Requirement[]; resource: unknown; error?: string }>(order.payment.url);
     if (first.status !== 402) return (first.body as unknown as { order: Order }).order;
     const header = first.headers.get("payment-required");
     const required = header ? JSON.parse(Buffer.from(header, "base64").toString("utf8")) : first.body;
     const req = required.accepts?.[0] as Requirement | undefined;
-    if (!req || req.scheme !== "exact") throw new PennypayError("The server asked for a payment this SDK can't make.", "unsupported_payment");
-    if (req.payTo !== order.payment.pay_to) throw new PennypayError("The payment requirement doesn't match the order.", "pay_to_mismatch");
+    if (!req || req.scheme !== "exact") throw new Wallet402Error("The server asked for a payment this SDK can't make.", "unsupported_payment");
+    if (req.payTo !== order.payment.pay_to) throw new Wallet402Error("The payment requirement doesn't match the order.", "pay_to_mismatch");
 
     const owner = new PublicKey(this.config.walletAddress);
     const { blockhash } = await this.rpc.getLatestBlockhash("confirmed");
@@ -271,7 +271,7 @@ export class Pennypay {
     });
     if (second.status === 402) {
       const why = (second.body as { error?: string }).error ?? "The payment was refused.";
-      throw new PennypayError(/insufficient|balance|0x1\b/i.test(why) ? `${why} Top up the agent's wallet with devnet USDC (faucet.circle.com).` : why, "payment_refused", 402, order);
+      throw new Wallet402Error(/insufficient|balance|0x1\b/i.test(why) ? `${why} Top up the agent's wallet with devnet USDC (faucet.circle.com).` : why, "payment_refused", 402, order);
     }
     return second.body.order;
   }
@@ -291,21 +291,21 @@ export class Pennypay {
       }
       if (o.phase === "ready" || o.phase === "delivered") return o;
       if (["rejected", "cancelled", "expired", "failed"].includes(o.phase)) {
-        throw new PennypayError(`The order was ${o.phase}${o.decision_note ? `: ${o.decision_note}` : o.error ? `: ${o.error}` : "."}`, o.phase, undefined, o);
+        throw new Wallet402Error(`The order was ${o.phase}${o.decision_note ? `: ${o.decision_note}` : o.error ? `: ${o.error}` : "."}`, o.phase, undefined, o);
       }
       if (o.phase === "awaiting_payment") {
         o = await this.pay(o);
         continue;
       }
-      if (Date.now() > deadline) throw new PennypayError(`Still ${o.status} after waiting. Check the order later: ${o.id}`, "timeout", undefined, o);
+      if (Date.now() > deadline) throw new Wallet402Error(`Still ${o.status} after waiting. Check the order later: ${o.id}`, "timeout", undefined, o);
       await sleep(opts.intervalMs ?? 2000);
       o = await this.order(o.id);
     }
   }
 
-  /** Opens a ready card with the agent's card key, then tells Pennypay to wipe its sealed copy. */
+  /** Opens a ready card with the agent's card key, then tells Wallet402 to wipe its sealed copy. */
   async openCard(order: Order): Promise<Card> {
-    if (!order.card?.sealed) throw new PennypayError("This card was already opened, or isn't ready.", "not_ready", undefined, order);
+    if (!order.card?.sealed) throw new Wallet402Error("This card was already opened, or isn't ready.", "not_ready", undefined, order);
     const secret = await open<CardSecret>(this.config.seal, order.card.sealed, order.id);
     await this.api(`/api/v1/cards/${order.id}/ack`, { method: "POST" });
     return { ...secret, last4: order.card.last4, order_id: order.id };
@@ -318,7 +318,7 @@ export class Pennypay {
     return this.openCard(ready);
   }
 
-  /** Checks a webhook from Pennypay: `Pennypay-Signature: t=…,v1=…` over "<t>.<raw body>". */
+  /** Checks a webhook from Wallet402: `Wallet402-Signature: t=…,v1=…` over "<t>.<raw body>". */
   verifyWebhook(signatureHeader: string | null, rawBody: string, toleranceS = 300) {
     const parts = Object.fromEntries((signatureHeader ?? "").split(",").map((p) => p.split("=", 2)));
     const t = Number(parts.t);

@@ -289,7 +289,7 @@ function Controls() {
               </div>
             </div>
           </BentoPanel>
-          <BentoPanel title="Sealed to the agent" body="Your browser reveals the card through Pollar and seals it to the agent's key. Pennypay stores ciphertext only.">
+          <BentoPanel title="Sealed to the agent" body="Your browser reveals the card through Pollar and seals it to the agent's key. Wallet402 stores ciphertext only.">
             <pre className="mono overflow-hidden rounded-[10px] bg-zinc-950 p-3 text-[11px] leading-relaxed text-white/85">
               {`card: {
   last4: "8817",
@@ -348,13 +348,13 @@ function WhySection() {
         id="why-head"
         kicker="Why not your own card"
         title="Agents can already decide what to buy. Paying is the risky part."
-        body="Handing an agent your card number gives it everything you have. Pennypay gives it a wallet with a budget, and a fresh card for each purchase."
+        body="Handing an agent your card number gives it everything you have. Wallet402 gives it a wallet with a budget, and a fresh card for each purchase."
       />
       <div className="surface mt-8 overflow-hidden">
         <div className="grid grid-cols-[1.2fr_1fr_1fr] border-b border-line bg-sunk/60 px-5 py-3 text-[13px] font-medium text-muted">
           <span />
           <span>Your card in the agent</span>
-          <span className="text-ink">Pennypay</span>
+          <span className="text-ink">Wallet402</span>
         </div>
         {WHY_ROWS.map((r) => (
           <div key={r.label} className="grid grid-cols-[1.2fr_1fr_1fr] gap-3 border-b border-dashed border-line px-5 py-4 text-[14px] last:border-0">

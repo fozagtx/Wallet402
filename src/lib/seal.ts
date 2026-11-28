@@ -1,4 +1,4 @@
-// Card details sealed to one agent, so Pennypay's server only ever holds ciphertext.
+// Card details sealed to one agent, so Wallet402's server only ever holds ciphertext.
 //
 // The agent keeps an X25519 key pair next to its wallet and registers the public key
 // when it's claimed. The operator's browser reveals the card through Pollar, seals it
@@ -15,7 +15,7 @@ export type Sealed = { v: 1; alg: "X25519-HKDF-SHA256-A256GCM"; epk: string; iv:
 export type CardSecret = { number: string; cvc: string; exp_month: string; exp_year: string };
 
 const ALG = "X25519-HKDF-SHA256-A256GCM" as const;
-const INFO = new TextEncoder().encode("pennypay/card/v1");
+const INFO = new TextEncoder().encode("wallet402/card/v1");
 
 const subtle = () => globalThis.crypto.subtle;
 const utf8 = (s: string) => new TextEncoder().encode(s);

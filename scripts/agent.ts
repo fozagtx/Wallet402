@@ -1,13 +1,13 @@
-// Pennypay agent CLI. Each command acts as one agent, named by its OWS wallet.
+// Wallet402 agent CLI. Each command acts as one agent, named by its OWS wallet.
 //
 //   npm run agent -- onboard --claim PP-7KQ4-M2XD --wallet travel-booker [--webhook https://…]
 //   npm run agent -- budget  --wallet travel-booker
 //   npm run agent -- buy     --wallet travel-booker --amount 5 --purpose "Domain renewal" [--show]
 //   npm run agent -- cards   --wallet travel-booker
 //
-// PENNYPAY_URL picks the server (default https://pennypay.vercel.app), OWS_VAULT_PATH the
-// OWS vault (default ~/.ows), PENNYPAY_CONFIG the config file (default ~/.pennypay/<wallet>.json).
-import { Pennypay, PennypayError, type Order } from "../sdk/pennypay.ts";
+// WALLET402_URL picks the server (default https://wallet402.vercel.app), OWS_VAULT_PATH the
+// OWS vault (default ~/.ows), WALLET402_CONFIG the config file (default ~/.wallet402/<wallet>.json).
+import { Wallet402, Wallet402Error, type Order } from "../sdk/wallet402.ts";
 
 const [cmd, ...rest] = process.argv.slice(2);
 const flags: Record<string, string | true> = {};
@@ -21,7 +21,7 @@ for (let i = 0; i < rest.length; i++) {
   } else flags[a.slice(2)] = true;
 }
 const str = (k: string) => (typeof flags[k] === "string" ? (flags[k] as string) : undefined);
-const wallet = str("wallet") ?? "pennypay-agent";
+const wallet = str("wallet") ?? "wallet402-agent";
 
 const say = (s: string) => console.log(s);
 const step = (o: Order) => {
@@ -34,7 +34,7 @@ async function main() {
     case "onboard": {
       const claim = str("claim");
       if (!claim) throw new Error("Pass the claim code from the dashboard: --claim PP-XXXX-XXXX");
-      const agent = await Pennypay.onboard({ claimCode: claim, wallet, webhookUrl: str("webhook") });
+      const agent = await Wallet402.onboard({ claimCode: claim, wallet, webhookUrl: str("webhook") });
       say(`✓ ${agent.config.name} is paired.`);
       say(`  OWS wallet "${agent.config.wallet}"  ${agent.address}`);
       say(`  Fund it with devnet USDC (faucet.circle.com, Solana devnet). No SOL needed: the x402 facilitator pays fees.`);
@@ -42,7 +42,7 @@ async function main() {
       return;
     }
     case "budget": {
-      const b = await Pennypay.load({ wallet }).budget();
+      const b = await Wallet402.load({ wallet }).budget();
       say(`${b.agent.name} (${b.agent.status})  wallet ${b.agent.wallet_address}`);
       say(`  balance     ${b.wallet ? `${b.wallet.usdc} USDC, ${b.wallet.sol} SOL` : "unavailable"}`);
       say(`  per card    $${b.limits.per_order_usd}${b.limits.approval_over_usd !== null ? `  (asks a human over $${b.limits.approval_over_usd})` : ""}`);
@@ -54,7 +54,7 @@ async function main() {
     case "buy": {
       const amount = str("amount");
       if (!amount) throw new Error("Pass the card value: --amount 5");
-      const agent = Pennypay.load({ wallet });
+      const agent = Wallet402.load({ wallet });
       say(`Ordering a $${amount} card for ${agent.config.name}…`);
       const started = Date.now();
       const card = await agent.buyCard({ amount, purpose: str("purpose"), onUpdate: step });
@@ -65,7 +65,7 @@ async function main() {
       return;
     }
     case "cards": {
-      const orders = await Pennypay.load({ wallet }).orders();
+      const orders = await Wallet402.load({ wallet }).orders();
       if (!orders.length) say("No orders yet.");
       for (const o of orders) say(`${o.id.slice(0, 8)}  $${o.amount_usd.padStart(7)}  ${o.status.padEnd(22)} ${o.card ? `•••• ${o.card.last4}` : ""}  ${o.purpose}`);
       return;
@@ -77,7 +77,7 @@ async function main() {
 }
 
 main().catch((e) => {
-  const err = e as PennypayError;
+  const err = e as Wallet402Error;
   console.error(`✗ ${err.message}${err.code ? `  [${err.code}${err.status ? ` ${err.status}` : ""}]` : ""}`);
   process.exit(1);
 });

@@ -30,7 +30,7 @@ export const normalizeClaimCode = (s: string) => s.toUpperCase().replace(/[^A-Z0
 export const hashClaimCode = (s: string) => sha256(`claim:${normalizeClaimCode(s)}`);
 
 // ─── Webhooks ──────────────────────────────────────────────────────────────
-// Pennypay-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>">
+// Wallet402-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>">
 
 export function signWebhook(secret: string, body: string, t = Math.floor(Date.now() / 1000)) {
   const v1 = createHmac("sha256", secret).update(`${t}.${body}`).digest("hex");

@@ -4,18 +4,18 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { Keypair, PublicKey } from "@solana/web3.js";
 import { checkTransferTx } from "../src/lib/solana/transfer";
-import { buildX402Transfer, owsSolanaWallet, signWithOws } from "./pennypay.ts";
+import { buildX402Transfer, owsSolanaWallet, signWithOws } from "./wallet402.ts";
 
 // A real OWS wallet in a throwaway vault: the agent's signature must be one the
 // server's x402 pre-check accepts, from the agent's own address.
 
-const vault = mkdtempSync(join(tmpdir(), "pennypay-ows-"));
+const vault = mkdtempSync(join(tmpdir(), "wallet402-ows-"));
 afterAll(() => rmSync(vault, { recursive: true, force: true }));
 
 const MINT = "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU";
 const payTo = Keypair.generate().publicKey.toBase58();
 const feePayer = Keypair.generate().publicKey.toBase58();
-const req = { scheme: "exact", network: "solana:devnet", amount: "5000000", asset: MINT, payTo, maxTimeoutSeconds: 60, extra: { feePayer, memo: "pennypay:test" } };
+const req = { scheme: "exact", network: "solana:devnet", amount: "5000000", asset: MINT, payTo, maxTimeoutSeconds: 60, extra: { feePayer, memo: "wallet402:test" } };
 const BLOCKHASH = "4uQeVj5tqViQh7yWWGStvkEG1Zmhx6uasJtWCJziofM";
 
 describe("agent wallet (Open Wallet Standard)", () => {
