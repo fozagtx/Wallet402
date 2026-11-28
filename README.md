@@ -43,18 +43,51 @@ Agents can already decide what to buy. Paying is the risky part: give an agent y
 
 | Control | How |
 |---|---|
-| Limits per card, per 24 hours, lifetime | Checked in `create_card_order`, which locks the agent row: concurrent orders can't both slip under a cap. Over a limit: 403 with the amount left. |
-| Approval queue | Orders over a threshold wait for you. Approval re-checks the limits; the agent hears over a signed webhook. |
+| Limits per card, per period (e.g. $20 every 5 days), lifetime | Checked in `create_card_order`, which locks the agent row: concurrent orders can't both slip under a cap. Over a limit: 403 with the amount left. Editable any time from the agent's page. |
+| On-chain limit (Squads) | A hard cap Solana enforces itself: the agent can only pull up to $N a day/week/month from your Squads vault, only into its own wallet. See below. |
+| Approval queue | Orders over a threshold wait for you at the top of the Cards page. Approval re-checks the limits; the agent hears over a signed webhook. |
 | Kill switch | Suspend an agent and its next request gets 403. Its orders waiting for approval or payment are cancelled in the same transaction. |
 | Agent groups | Organise the fleet by purpose, owner or environment; filter the fleet by group. |
 | Wallet top-ups | Each agent's page shows its address, balance and a Solana Pay QR code. |
 | Audit log | Every change: who, when, IP and user agent. Append-only (a trigger refuses edits), searchable. |
 | Webhooks | `Wallet402-Signature: t=…,v1=HMAC-SHA256("<t>.<body>")` for approvals, rejections, cancellations and ready cards. |
 
+## On-chain limits with Squads (no contract of our own)
+
+Wallet402 deploys **no smart contract**. Everything on-chain is an existing, audited Solana program:
+
+| On-chain piece | Program | What it does here |
+|---|---|---|
+| Spending limits | **Squads v4** (`SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf`, on devnet and mainnet) | Your Squads wallet holds the agents' money. Each agent gets a SpendingLimit: up to $N per day/week/month, only into its own wallet. Going over is refused by Solana (`SpendingLimitExceeded`), a wrong destination too (`InvalidDestination`). |
+| Payments | SPL Token + the **x402 facilitator** | The agent's exact USDC transfer, settled by the facilitator, which pays the fee. |
+| Wallets | System / SPL Token | Agent wallets (OWS) and your wallet. |
+
+In the dashboard: **Cards → On-chain wallet → Add Phantom (or Solflare) → Create**, then **Add USDC**. On an agent's page: **On-chain limit → $5 a week → Set on Solana** (the same approval opens the agent's USDC account and gives it 0.01 SOL for fees). You stay signed in with email; the Solana wallet is linked only to sign.
+
+The agent pulls its allowance with `npm run agent -- topup --wallet <name> --amount 2`. `scripts/squads-e2e.mts` runs the whole thing on devnet with the app's own code: create, fund, limit $3/week, pull $2 (works), pull $2 more (refused by Solana).
+
+## Test and Live
+
+Test mode (this deployment) runs on Solana devnet with test USDC; everything works except the card itself, because Pollar's card provider exists only in Live. Live is a separate deployment with Live Pollar keys, mainnet USDC, a mainnet x402 facilitator and its own database, so test data never mixes with real money.
+
+## Demo in 2 minutes
+
+```bash
+# 1. Dashboard: Agents → New agent → pick its logo → copy the setup code
+WALLET402_URL=https://getwallet402.vercel.app npm run agent -- onboard --claim W4-XXXX-XXXX --wallet demo
+# 2. Fund it with devnet USDC at faucet.circle.com (Solana Devnet), then:
+WALLET402_URL=https://getwallet402.vercel.app npm run agent -- budget --wallet demo
+WALLET402_URL=https://getwallet402.vercel.app npm run agent -- buy --wallet demo --amount 1 --purpose "Domain renewal"
+# 3. The order appears in Cards as paid, with its Solana transaction; over a limit, the agent is told no.
+```
+
+Your pay-to wallet needs a devnet USDC account before the first payment (any faucet transfer to it creates one).
+
 ## The stack and what each part does
 
 | Tool | Job |
 |---|---|
+| **Squads v4** | On-chain spending limits (existing program; nothing deployed by us) |
 | **Pollar** | Operator sign-in, KYC once as the cardholder, `issueCard` with a per-card limit, `revealCardSecrets` on the device |
 | **Solana + x402** | Agents pay exact USDC from their own wallet; the facilitator pays the fee, so agents need no SOL |
 | **Open Wallet Standard** | Each agent's encrypted Solana wallet; signs every payment |
