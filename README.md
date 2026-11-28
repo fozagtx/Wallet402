@@ -1,101 +1,101 @@
 # Wallet402
 
-Spending cards for AI agents. Pay USDC on Solana, get a real Visa card number in ~60 seconds.
+Spending cards for AI agents. Each agent gets its own Solana wallet and a budget, pays in USDC over x402, and gets a Visa card for exactly what it paid. You run the whole fleet from one dashboard.
 
-Each agent gets its own Open Wallet Standard wallet and a budget. It pays over x402 in one Solana transaction, with no custody, and gets a Visa card from your Pollar card account, inside limits you set. 5 USDC = a $5 card.
-
-Live: https://getwallet402.vercel.app (Solana devnet, test USDC only)
+**Live (test mode):** https://getwallet402.vercel.app · Solana devnet, test USDC
 
 ## Why
 
-Agents can already decide what to buy. Paying is the risky part: give an agent your card number and it can spend your whole credit line, the number ends up in its logs, and stopping it means cancelling your card. Wallet402 gives each agent its own wallet with hard limits and a fresh card for each purchase, and gives you one dashboard to run the fleet.
+Agents can decide what to buy. Paying is the risky part: hand an agent your card and it can spend your whole credit line, the number ends up in its logs, and stopping it means cancelling your card. Wallet402 gives each agent its own wallet, hard limits, and a fresh card per purchase.
 
 ## How it works
 
 ```text
- Operator (dashboard)                         Agent (its own machine)
- ────────────────────                         ───────────────────────
- New agent: limits + claim code  ──────────▶  npm run agent -- onboard --claim W4-XXXX-XXXX
-                                              creates its OWS Solana wallet + X25519 card key
-                                              trades the code for an API key
+ You (dashboard)                                  Agent (its own machine)
+ ───────────────                                  ───────────────────────
+ Agents → New agent: logo, limits → setup code ─▶ npm run agent -- onboard --claim W4-XXXX-XXXX
+                                                  creates its own Solana wallet (OWS) and card key,
+                                                  trades the code for an API key
 
-                                              buyCard({ amount: "5.00" })
-                                              POST /api/v1/cards
-             policy engine (one locked SQL call): suspended? per card? 24 h? lifetime?
-               ├─ over a limit / suspended ──▶ 403, with what's left
-               ├─ over the approval threshold ▶ 202, waits in your Approvals queue
-               └─ otherwise ────────────────▶ 201, pay over x402
-                                              GET  …/pay  ◀── 402: 5.00 USDC to your pay-to
-                                              POST …/pay  ──▶ PAYMENT-SIGNATURE (signed by OWS)
-             facilitator settles on Solana, server reads it back on chain ─▶ paid
- Card desk (your signed-in tab):
-   Pollar issueCard (limit = $5, all time)
-   revealCardSecrets on your device
-   seal to the agent's X25519 key ──────────▶  GET /api/v1/cards/:id → opens it, acks
-                                              { number, cvc, exp_month, exp_year }
+                                                  buyCard({ amount: "5.00" })
+            limits checked in one locked step: paused? per card? per period? total?
+              ├─ over a limit or paused ──────▶ refused, told how much is left
+              ├─ over your "ask me" amount ───▶ waits for your OK at the top of Cards
+              └─ otherwise ───────────────────▶ pays 5 USDC over x402, settled on Solana
+ Cards (your open tab):
+   Pollar issues a $5 Visa, revealed on your device,
+   locked to the agent's key ─────────────────────▶ only the agent can open it
 ```
 
-- **No custody.** The agent's wallet pays your address directly (your Pollar wallet, or your card account's Solana deposit address if it has one). Wallet402 holds no keys and no money.
-- **Card numbers never touch the server in the clear.** Your browser reveals the card through Pollar and seals it (X25519, HKDF-SHA256, AES-256-GCM, bound to the order) to the agent's own key. The server stores ciphertext and deletes it once the agent acknowledges.
-- **One card per purchase.** Each card's Pollar limit equals its order, so a card can't be reused for more.
+- **No custody.** The agent pays your wallet directly. Wallet402 holds no keys and no money.
+- **Card numbers are never stored readable.** Your browser locks each card to the agent's own key (X25519 + AES-256-GCM, bound to the order). The server keeps only the locked copy and deletes it once the agent has opened it.
+- **One card per purchase,** capped at its own amount.
 
 ## Spend controls
 
 | Control | How |
 |---|---|
-| Limits per card, per period (e.g. $20 every 5 days), lifetime | Checked in `create_card_order`, which locks the agent row: concurrent orders can't both slip under a cap. Over a limit: 403 with the amount left. Editable any time from the agent's page. |
-| On-chain limit (Squads) | A hard cap Solana enforces itself: the agent can only pull up to $N a day/week/month from your Squads vault, only into its own wallet. See below. |
-| Approval queue | Orders over a threshold wait for you at the top of the Cards page. Approval re-checks the limits; the agent hears over a signed webhook. |
-| Kill switch | Suspend an agent and its next request gets 403. Its orders waiting for approval or payment are cancelled in the same transaction. |
-| Agent groups | Organise the fleet by purpose, owner or environment; filter the fleet by group. |
-| Wallet top-ups | Each agent's page shows its address, balance and a Solana Pay QR code. |
-| Audit log | Every change: who, when, IP and user agent. Append-only (a trigger refuses edits), searchable. |
-| Webhooks | `Wallet402-Signature: t=…,v1=HMAC-SHA256("<t>.<body>")` for approvals, rejections, cancellations and ready cards. |
+| Per card, per period, in total | e.g. "$20 every 5 days". Checked in one SQL call that locks the agent, so two purchases at once can't both slip under a limit. Editable any time on the agent's page. |
+| Ask me first | Purchases over an amount you set wait for your OK at the top of **Cards**. |
+| Pause | Pause an agent and it can't buy anything; anything it was waiting on is cancelled at once. |
+| On-chain limit | A hard cap Solana enforces itself, through Squads (below). |
+| Groups and logos | Group agents; each shows its logo (Claude Code, Codex, Grok, Muse, Cursor, Copilot). |
+| History | Every change: who, what, when. Append-only: the database refuses edits. |
+| Webhooks | Optional, signed (`Wallet402-Signature: t=…,v1=HMAC-SHA256`), for approvals, rejections and ready cards. |
 
-## On-chain limits with Squads (no contract of our own)
+## On-chain limits with Squads: no smart contract of our own
 
 Wallet402 deploys **no smart contract**. Everything on-chain is an existing, audited Solana program:
 
-| On-chain piece | Program | What it does here |
+| What | Program | Job |
 |---|---|---|
-| Spending limits | **Squads v4** (`SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf`, on devnet and mainnet) | Your Squads wallet holds the agents' money. Each agent gets a SpendingLimit: up to $N per day/week/month, only into its own wallet. Going over is refused by Solana (`SpendingLimitExceeded`), a wrong destination too (`InvalidDestination`). |
-| Payments | SPL Token + the **x402 facilitator** | The agent's exact USDC transfer, settled by the facilitator, which pays the fee. |
-| Wallets | System / SPL Token | Agent wallets (OWS) and your wallet. |
+| Spending limits | **Squads v4** `SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf` (devnet and mainnet) | Your Squads wallet holds the agents' money. Each agent may pull up to $N a day, week or month, only into its own wallet. Over the limit Solana refuses (`SpendingLimitExceeded`); to any other wallet too (`InvalidDestination`). |
+| Payments | SPL Token + the x402 facilitator | The agent's exact USDC transfer; the facilitator settles it and pays the fee. |
+| Wallets | System and SPL Token programs | The agents' wallets and yours. |
 
-In the dashboard: **Cards → On-chain wallet → Add Phantom (or Solflare) → Create**, then **Add USDC**. On an agent's page: **On-chain limit → $5 a week → Set on Solana** (the same approval opens the agent's USDC account and gives it 0.01 SOL for fees). You stay signed in with email; the Solana wallet is linked only to sign.
+**In the dashboard** (you stay signed in with email; your Solana wallet is linked only to sign):
+1. **Cards → On-chain wallet → Add Phantom** (or Solflare / Backpack), then **Create**. In Phantom, turn on Testnet mode for devnet.
+2. **Add USDC** to it.
+3. On an agent's page: **On-chain limit → $5 a week → Set on Solana**. The same approval opens the agent's USDC account and gives it 0.01 SOL for fees.
 
-The agent pulls its allowance with `npm run agent -- topup --wallet <name> --amount 2`. `scripts/squads-e2e.mts` runs the whole thing on devnet with the app's own code: create, fund, limit $3/week, pull $2 (works), pull $2 more (refused by Solana).
+**The agent** pulls its allowance: `npm run agent -- topup --wallet <name> --amount 2`.
+
+`scripts/squads-e2e.mts` runs all of it on devnet with the app's own code: create, fund, $3 a week, pull $2 (goes through), pull $2 more (refused by Solana).
 
 ## Test and Live
 
-Test mode (this deployment) runs on Solana devnet with test USDC; everything works except the card itself, because Pollar's card provider exists only in Live. Live is a separate deployment with Live Pollar keys, mainnet USDC, a mainnet x402 facilitator and its own database, so test data never mixes with real money.
+- **Test** (this deployment): Solana devnet and test USDC. Everything works except the card itself: Pollar's card provider only exists in Live, so paid orders wait as **paid**.
+- **Live**: a separate deployment with Live Pollar keys (Cards on), mainnet USDC, a mainnet x402 facilitator and its own database, so test data never mixes with real money. Real cards are issued here.
 
 ## Demo in 2 minutes
 
 ```bash
+export WALLET402_URL=https://getwallet402.vercel.app
 # 1. Dashboard: Agents → New agent → pick its logo → copy the setup code
-WALLET402_URL=https://getwallet402.vercel.app npm run agent -- onboard --claim W4-XXXX-XXXX --wallet demo
-# 2. Fund it with devnet USDC at faucet.circle.com (Solana Devnet), then:
-WALLET402_URL=https://getwallet402.vercel.app npm run agent -- budget --wallet demo
-WALLET402_URL=https://getwallet402.vercel.app npm run agent -- buy --wallet demo --amount 1 --purpose "Domain renewal"
-# 3. The order appears in Cards as paid, with its Solana transaction; over a limit, the agent is told no.
+npm run agent -- onboard --claim W4-XXXX-XXXX --wallet demo
+# 2. Send it devnet USDC: faucet.circle.com → Solana Devnet → the address it printed
+npm run agent -- budget --wallet demo
+npm run agent -- buy --wallet demo --amount 1 --purpose "Domain renewal"
+# 3. Cards shows the order as paid, with its Solana transaction.
+#    Ask for more than its limit and the agent is told no, and how much is left.
 ```
 
-Your pay-to wallet needs a devnet USDC account before the first payment (any faucet transfer to it creates one).
+The wallet agents pay into needs a devnet USDC account before the first payment; any faucet transfer to it creates one.
 
-## The stack and what each part does
+## Built with
 
 | Tool | Job |
 |---|---|
-| **Squads v4** | On-chain spending limits (existing program; nothing deployed by us) |
-| **Pollar** | Operator sign-in, KYC once as the cardholder, `issueCard` with a per-card limit, `revealCardSecrets` on the device |
-| **Solana + x402** | Agents pay exact USDC from their own wallet; the facilitator pays the fee, so agents need no SOL |
-| **Open Wallet Standard** | Each agent's encrypted Solana wallet; signs every payment |
-| **Supabase** | Agents, limits, orders, audit log; realtime updates to the dashboard and the card desk |
+| **Solana + x402** | Agents pay exact USDC from their own wallet; the facilitator pays the fee |
+| **Squads v4** | On-chain spending limits (existing program) |
+| **Pollar** | Sign-in, your wallet, and in Live the Visa cards (`issueCard`, `revealCardSecrets`) |
+| **Open Wallet Standard** | Each agent's encrypted Solana wallet; signs its payments |
+| **Supabase** | Agents, limits, orders, history; live updates to the dashboard |
+| **Next.js on Vercel** | The dashboard and the API |
 
-## Run it
+## Run it yourself
 
-Requires Node.js 22 or newer.
+Requires Node.js 22+.
 
 ```bash
 git clone https://github.com/fozagtx/Wallet402.git
@@ -105,18 +105,9 @@ cp .env.example .env.local   # fill in the keys
 npm run dev
 ```
 
-1. Run `supabase/migrations/0001_init.sql` in the Supabase SQL Editor. On the project that held the earlier invoice schema it drops those tables and keeps `profiles`.
-2. In the Pollar dashboard (Test mode = devnet): add your site under Developers > Websites (allowed origins and redirect URIs), use the `sec_testnet_…` key for `POLLAR_SECRET_KEY`, and turn on **Cards**.
-3. Sign in, open **Cards**, and set up your card account (KYC). Paid orders wait in the queue until Pollar can issue cards.
-4. **Fleet > New agent**, then on the agent's machine:
-
-```bash
-WALLET402_URL=http://localhost:3000 npm run agent -- onboard --claim W4-XXXX-XXXX --wallet travel-booker
-# fund the printed address with devnet USDC (faucet.circle.com, Solana devnet)
-npm run agent -- buy --wallet travel-booker --amount 5 --purpose "Domain renewal"
-```
-
-Keep the dashboard open while agents buy: the card desk in your tab issues paid orders.
+1. In the Supabase SQL Editor, run the files in `supabase/migrations/` in order: `0001_init.sql`, `0002_spending_period.sql`, `0003_agent_brand.sql`, `0004_squads.sql`.
+2. In the Pollar dashboard (Test mode = devnet), under Developers → Websites, add your site to **Allowed origins** and `/signin` to **Allowed redirect URIs**. Use the `sec_testnet_…` key as `POLLAR_SECRET_KEY`.
+3. Sign in, then **Agents → New agent** and onboard it as in the demo, with `WALLET402_URL=http://localhost:3000`.
 
 ## Agent SDK
 
@@ -124,45 +115,44 @@ Keep the dashboard open while agents buy: the card desk in your tab issues paid 
 import { Wallet402 } from "./sdk/wallet402.ts";
 
 const agent = await Wallet402.onboard({ claimCode: "W4-XXXX-XXXX", wallet: "travel-booker" }); // first run
-// later: const agent = Wallet402.load({ wallet: "travel-booker" });
+// later: Wallet402.load({ wallet: "travel-booker" })
 
+await agent.budget();                                    // limits, spend, what's left, balance
+await agent.topup(2);                                    // pull $2 within the on-chain limit
 const card = await agent.buyCard({ amount: "5.00", purpose: "Domain renewal" });
 // { number, cvc, exp_month, exp_year, last4, order_id }
-
-await agent.budget();                                   // limits, spend, what's left, balance
 agent.verifyWebhook(req.headers["wallet402-signature"], rawBody);
 ```
 
-Agents that read instructions can start from [`/skill.md`](https://getwallet402.vercel.app/skill.md). The OWS vault is `~/.ows` (or `OWS_VAULT_PATH`) and the agent's config, with its API key and card key, is `~/.wallet402/<wallet>.json` (or `WALLET402_CONFIG`); on ephemeral runtimes, put both on persistent storage.
+Agents that read instructions can start from [`/skill.md`](https://getwallet402.vercel.app/skill.md). The agent's wallet lives in `~/.ows` (`OWS_VAULT_PATH`) and its API key and card key in `~/.wallet402/<wallet>.json` (`WALLET402_CONFIG`); on short-lived machines, keep both on persistent storage.
 
-## API
+## Agent API
 
-Agent endpoints take `Authorization: Bearer ppk_test_…`.
+Send `Authorization: Bearer <api key>`.
 
 | Endpoint | |
 |---|---|
 | `POST /api/v1/agents/claim` | `{ claim_code, wallet_address, seal_public_key, webhook_url? }` → API key |
-| `GET /api/v1/me` | Limits, spend, what's left, wallet balance |
+| `GET /api/v1/me` | Limits, spend, what's left, balance, on-chain allowance |
 | `POST /api/v1/cards` | `{ amount_usd, purpose }`, optional `Idempotency-Key` → 201 / 202 / 403 |
-| `GET\|POST /api/v1/cards/:id/pay` | x402: 402 with the requirement, or settle `PAYMENT-SIGNATURE` |
-| `GET /api/v1/cards/:id` | The order; when `ready`, `card.sealed` |
-| `POST /api/v1/cards/:id/ack` | Opened: delete the sealed copy |
+| `GET\|POST /api/v1/cards/:id/pay` | x402: 402 with what to pay, or settle `PAYMENT-SIGNATURE` |
+| `GET /api/v1/cards/:id` | The order; once ready, the locked card |
+| `POST /api/v1/cards/:id/ack` | Card opened: delete the locked copy |
 
-## Limits and open questions
+## Known limits
 
-- Devnet only: test USDC, and Pollar's test-mode cards.
-- Pollar's SDK types `issueCard`'s `limit` as `{ amount, frequency }` without units. Wallet402 sends dollars and `allTime` by default (`NEXT_PUBLIC_CARD_LIMIT_UNIT`, `NEXT_PUBLIC_CARD_LIMIT_FREQUENCY`); confirm with Pollar.
-- Pollar's `fundCard` funds card collateral from a Stellar wallet. Agents' payments land on your pay-to address; point it at the card account's Solana deposit address if Pollar offers one, otherwise top up the collateral yourself.
-- The SDK has no freeze call yet, so an issued card can't be frozen from Wallet402; each card is capped at its own value instead.
-- Cards are issued from the operator's open dashboard tab, because Pollar's card calls need the operator's own session.
+- Cards are issued from your open dashboard tab, because Pollar's card calls need your own session.
+- Pollar types `issueCard`'s `limit` without units; Wallet402 sends dollars, all-time (`NEXT_PUBLIC_CARD_LIMIT_UNIT`, `NEXT_PUBLIC_CARD_LIMIT_FREQUENCY`). To confirm with Pollar.
+- Pollar has no freeze call yet; each card is capped at its own amount instead.
+- Squads periods are a day, week or month; "every 5 days" is enforced by Wallet402's own limit check.
 
 ## Development
 
 ```bash
 npx tsc --noEmit
 npm run lint
-npm test                                                # unit tests, sealing, OWS signing against the x402 checks
-SCRATCH_DB_URL=postgres://… npm run test:sql            # the spend policy, on a scratch Postgres
+npm test                                       # unit tests: limits, sealing, OWS signing, x402 checks
+SCRATCH_DB_URL=postgres://… npm run test:sql   # the spend policy on a scratch Postgres (all migrations)
 npm run build
 ```
 
