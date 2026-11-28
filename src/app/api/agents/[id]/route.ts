@@ -1,3 +1,4 @@
+import { PublicKey } from "@solana/web3.js";
 import { audit } from "@/lib/audit";
 import { agentBrand, agentName, fleetSpend, groupId, operatorAgent, parseLimits } from "@/lib/agents/operator";
 import { AGENT_COLUMNS, orderForOperator, webhookUrl, type OrderRow } from "@/lib/agents/server";
@@ -41,6 +42,23 @@ export async function PATCH(req: Request, ctx: RouteContext<"/api/agents/[id]">)
     const patch: Record<string, unknown> = { ...parseLimits(body, before) };
     if (body.name !== undefined) patch.name = agentName(body.name);
     if (body.brand !== undefined) patch.brand = agentBrand(body.brand);
+    // The agent's on-chain (Squads) spending limit, after the operator set or removed it on Solana.
+    if (body.squads_limit !== undefined) {
+      if (body.squads_limit === null) Object.assign(patch, { squads_limit: null, squads_limit_cents: null, squads_period: null });
+      else {
+        let addr: string;
+        try {
+          addr = new PublicKey(String(body.squads_limit)).toBase58();
+        } catch {
+          throw new Invalid("That isn't a valid Solana address.", "bad_limit");
+        }
+        const cents = Number(body.squads_limit_cents);
+        const period = String(body.squads_period);
+        if (!Number.isInteger(cents) || cents <= 0) throw new Invalid("The on-chain limit must be a dollar amount.", "bad_limit");
+        if (!["day", "week", "month"].includes(period)) throw new Invalid("The period must be day, week or month.", "bad_limit");
+        Object.assign(patch, { squads_limit: addr, squads_limit_cents: cents, squads_period: period });
+      }
+    }
     if (body.group_id !== undefined) patch.group_id = await groupId(userId, body.group_id);
     if (body.webhook_url !== undefined) patch.webhook_url = webhookUrl(body.webhook_url);
     if (!Object.keys(patch).length) throw new Invalid("Nothing to change.", "empty_patch");

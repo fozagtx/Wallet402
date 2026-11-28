@@ -22,7 +22,15 @@ export function must<T>(res: { data: T | null; error: { message: string } | null
   return res.data;
 }
 
-export type Profile = { id: string; display_name: string; payout_wallet: string | null; realtime_key: string };
+export type Profile = {
+  id: string;
+  display_name: string;
+  payout_wallet: string | null;
+  realtime_key: string;
+  /** The operator's Squads wallet and its vault, when on-chain limits are set up. */
+  squads_multisig?: string | null;
+  squads_vault?: string | null;
+};
 
 /** The operator's profile, created on first sign-in with their Pollar Solana wallet as the address agents pay. */
 export async function ensureProfile(userId: string, wallets: string[]): Promise<Profile> {

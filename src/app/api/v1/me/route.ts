@@ -7,7 +7,7 @@ import { walletBalances } from "@/lib/solana/server";
 /** The agent's budget: its limits, what it spent, what's left, and its wallet balance. */
 export async function GET(req: Request) {
   try {
-    const { agent } = await requireAgent(req);
+    const { agent, operator } = await requireAgent(req);
     const since = new Date(Date.now() - (agent.limit_days ?? 1) * 86400_000).toISOString();
     const [day, life, balance] = await Promise.all([
       db().rpc("agent_spend", { p_agent: agent.id, p_since: since }),
@@ -33,6 +33,11 @@ export async function GET(req: Request) {
         lifetime_usd: usd(agent.lifetime_cents - lifeCents),
       },
       wallet: balance ? { usdc: centsToUsd(balance.usdc_cents), sol: balance.sol } : null,
+      // The on-chain allowance: the agent may pull up to this from its operator's Squads vault, per period.
+      squads:
+        operator.squads_multisig && agent.squads_limit
+          ? { multisig: operator.squads_multisig, vault: operator.squads_vault, spending_limit: agent.squads_limit, limit_usd: usd(agent.squads_limit_cents ?? 0), period: agent.squads_period }
+          : null,
     });
   } catch (e) {
     return fail(e);

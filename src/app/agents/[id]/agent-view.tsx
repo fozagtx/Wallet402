@@ -6,6 +6,7 @@ import { useState } from "react";
 import { AgentLogo, BRANDS } from "@/components/agent-logo";
 import { CardPreview } from "@/components/card-preview";
 import { MoonPayLink } from "@/components/moonpay-link";
+import { OnchainLimit } from "@/components/onchain";
 import { CardWall } from "@/components/card-wall";
 import { ClaimPanel } from "@/components/claim-panel";
 import { LimitsForm, everyLabel, limitsBody, limitsFrom, periodLabel, type LimitsDraft } from "@/components/limits-form";
@@ -190,6 +191,7 @@ export default function AgentView() {
           </Panel>
 
           <SpendPanel agent={a} onSaved={reload} />
+          <OnchainLimit agent={a} onSaved={reload} />
         </div>
 
         <section className="surface flex flex-col p-5 md:min-h-0 md:p-6">

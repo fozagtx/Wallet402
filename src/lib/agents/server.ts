@@ -24,6 +24,9 @@ export type AgentRow = {
   daily_cents: number;
   limit_days: number;
   brand: string;
+  squads_limit?: string | null;
+  squads_limit_cents?: number | null;
+  squads_period?: string | null;
   lifetime_cents: number;
   approval_over_cents: number | null;
   webhook_url: string | null;
@@ -65,7 +68,7 @@ export type OrderRow = {
 
 /** Agent columns safe to show the operator (no hashes, no webhook secret). */
 export const AGENT_COLUMNS =
-  "id, owner_id, group_id, name, status, wallet_address, seal_public_key, api_key_prefix, claim_expires_at, per_order_cents, daily_cents, limit_days, lifetime_cents, brand, approval_over_cents, webhook_url, last_seen_at, suspended_at, created_at";
+  "id, owner_id, group_id, name, status, wallet_address, seal_public_key, api_key_prefix, claim_expires_at, per_order_cents, daily_cents, limit_days, lifetime_cents, brand, squads_limit, squads_limit_cents, squads_period, approval_over_cents, webhook_url, last_seen_at, suspended_at, created_at";
 
 /** Order columns for the operator: everything but the sealed card. */
 export const ORDER_COLUMNS =
@@ -75,7 +78,7 @@ export const ORDER_COLUMNS =
 
 export type AgentContext = {
   agent: AgentRow & { webhook_secret: string };
-  operator: { payout_wallet: string | null; realtime_key: string };
+  operator: { payout_wallet: string | null; realtime_key: string; squads_multisig?: string | null; squads_vault?: string | null };
 };
 
 /** The agent whose API key this request carries: `Authorization: Bearer ppk_test_…`. */
@@ -85,7 +88,7 @@ export async function requireAgent(req: Request): Promise<AgentContext> {
   if (!looksLikeApiKey(key)) throw new Unauthorized("Send the agent's API key as Authorization: Bearer ppk_test_…");
   const res = await db()
     .from("agents")
-    .select(`${AGENT_COLUMNS}, webhook_secret, profiles!inner(payout_wallet, realtime_key)`)
+    .select(`${AGENT_COLUMNS}, webhook_secret, profiles!inner(payout_wallet, realtime_key, squads_multisig, squads_vault)`)
     .eq("api_key_hash", hashApiKey(key))
     .maybeSingle();
   if (res.error) throw new Error(res.error.message);

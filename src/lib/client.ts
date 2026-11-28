@@ -30,7 +30,7 @@ export function useApi() {
 }
 
 export type Me = {
-  profile: { id: string; display_name: string; payout_wallet: string | null; realtime_key: string };
+  profile: { id: string; display_name: string; payout_wallet: string | null; realtime_key: string; squads_multisig?: string | null; squads_vault?: string | null };
   wallets: string[];
 };
 

@@ -4,6 +4,7 @@
 //   npm run agent -- budget  --wallet travel-booker
 //   npm run agent -- buy     --wallet travel-booker --amount 5 --purpose "Domain renewal" [--show]
 //   npm run agent -- cards   --wallet travel-booker
+//   npm run agent -- topup   --wallet travel-booker --amount 5   (pull USDC from the operator's Squads vault, within the on-chain limit)
 //
 // WALLET402_URL picks the server (default https://getwallet402.vercel.app), OWS_VAULT_PATH the
 // OWS vault (default ~/.ows), WALLET402_CONFIG the config file (default ~/.wallet402/<wallet>.json).
@@ -49,6 +50,15 @@ async function main() {
       say(`  ${(b.limits.period_days ?? 1) === 1 ? "Today" : `Last ${b.limits.period_days} days`}: $${b.spent.last_24h_usd} of $${b.limits.daily_usd}`);
       say(`  lifetime    $${b.spent.lifetime_usd} of $${b.limits.lifetime_usd}`);
       say(`  next card   up to $${b.remaining.next_card_max_usd}`);
+      return;
+    }
+    case "topup": {
+      const amount = str("amount");
+      if (!amount) throw new Error("Pass the amount: --amount 5");
+      const agent = Wallet402.load({ wallet });
+      say(`Pulling $${amount} from the operator's Squads wallet into ${agent.config.name}…`);
+      const r = await agent.topup(amount);
+      say(`✓ Done. ${r.explorer}`);
       return;
     }
     case "buy": {

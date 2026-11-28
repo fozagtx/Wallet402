@@ -30,6 +30,18 @@ export async function PATCH(req: Request) {
         throw new Invalid("That isn't a valid Solana address.", "bad_wallet");
       }
     }
+    // The Squads wallet the operator just created on Solana (both addresses, set together).
+    for (const k of ["squads_multisig", "squads_vault"] as const) {
+      if (body[k] === undefined) continue;
+      if (body[k] === null) patch[k] = null;
+      else {
+        try {
+          patch[k] = new PublicKey(String(body[k]).trim()).toBase58();
+        } catch {
+          throw new Invalid("That isn't a valid Solana address.", "bad_wallet");
+        }
+      }
+    }
     if (!Object.keys(patch).length) throw new Invalid("Nothing to change.", "empty_patch");
     const res = await db().from("profiles").update(patch).eq("id", userId).select("*").single();
     const updated = must(res) as Profile;

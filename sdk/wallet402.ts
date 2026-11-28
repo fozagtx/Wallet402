@@ -17,6 +17,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "n
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import ows from "@open-wallet-standard/core";
+import * as squads from "@sqds/multisig";
 import { ComputeBudgetProgram, Connection, PublicKey, TransactionInstruction, TransactionMessage, VersionedTransaction } from "@solana/web3.js";
 import { createTransferCheckedInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { generateSealKeys, open, type CardSecret, type Sealed } from "../src/lib/seal.ts";
@@ -25,6 +26,8 @@ const DEFAULT_URL = "https://getwallet402.vercel.app";
 const DEFAULT_RPC = "https://api.devnet.solana.com";
 const MEMO_PROGRAM = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
 const USDC_DECIMALS = 6;
+// Devnet USDC (Circle) by default; set USDC_MINT for another network.
+const USDC_MINT = process.env.USDC_MINT || "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU";
 
 export type Card = CardSecret & { last4: string; order_id: string };
 
@@ -49,6 +52,8 @@ export type Budget = {
   spent: { last_24h_usd: string; lifetime_usd: string };
   remaining: { next_card_max_usd: string; last_24h_usd: string; lifetime_usd: string };
   wallet: { usdc: string; sol: number } | null;
+  /** The on-chain allowance from the operator's Squads wallet, if one is set. */
+  squads: { multisig: string; vault: string; spending_limit: string; limit_usd: string; period: string } | null;
 };
 
 /** What the agent stores about itself. Keep it private: it holds the API key and the card key. */
@@ -229,6 +234,45 @@ export class Wallet402 {
   /** Limits, what's been spent, what's left, and the wallet's balance. */
   async budget() {
     return (await this.api<Budget>("/api/v1/me")).body;
+  }
+
+  /**
+   * Pulls `amount` USDC from the operator's Squads vault into this agent's wallet, within the
+   * on-chain spending limit. Solana enforces the limit: going over is refused on-chain, whatever
+   * this SDK or the Wallet402 server does. The agent signs (OWS) and pays the small SOL fee.
+   */
+  async topup(amount: string | number) {
+    const b = await this.budget();
+    if (!b.squads) throw new Wallet402Error("This agent has no on-chain allowance. Its operator sets one on the agent's page.", "no_allowance");
+    const usd = Number(amount);
+    if (!(usd > 0)) throw new Wallet402Error("Pass an amount, e.g. 5.", "bad_amount");
+    const me = new PublicKey(this.address);
+    const mint = new PublicKey(USDC_MINT);
+    const ix = squads.instructions.spendingLimitUse({
+      multisigPda: new PublicKey(b.squads.multisig),
+      member: me,
+      spendingLimit: new PublicKey(b.squads.spending_limit),
+      mint,
+      vaultIndex: 0,
+      amount: Math.round(usd * 10 ** USDC_DECIMALS),
+      decimals: USDC_DECIMALS,
+      destination: me,
+    });
+    const { blockhash, lastValidBlockHeight } = await this.rpc.getLatestBlockhash("confirmed");
+    const tx = new VersionedTransaction(new TransactionMessage({ payerKey: me, recentBlockhash: blockhash, instructions: [ix] }).compileToV0Message());
+    signWithOws(tx, this.config.wallet, me, this.config.vaultPath);
+    let sig: string;
+    try {
+      sig = await this.rpc.sendRawTransaction(tx.serialize());
+    } catch (e) {
+      const logs = String((e as { logs?: string[] }).logs?.join(" ") ?? (e as Error).message);
+      const why = logs.match(/Error Code: (\w+)/)?.[1];
+      if (why === "SpendingLimitExceeded") throw new Wallet402Error(`That's over this agent's on-chain limit ($${b.squads.limit_usd} a ${b.squads.period}). Solana refused it.`, "over_onchain_limit");
+      if (/insufficient (funds|lamports)|0x1\b/i.test(logs)) throw new Wallet402Error("The agent's wallet needs a little SOL for the fee, or the vault is short of USDC.", "insufficient");
+      throw new Wallet402Error(`Solana refused the top-up${why ? ` (${why})` : ""}.`, "topup_failed");
+    }
+    await this.rpc.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
+    return { signature: sig, explorer: `https://explorer.solana.com/tx/${sig}?cluster=devnet` };
   }
 
   /** Recent orders, newest first. */

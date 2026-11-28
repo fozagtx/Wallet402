@@ -17,6 +17,9 @@ export type Agent = {
   daily_cents: number;
   limit_days: number;
   brand: string;
+  squads_limit?: string | null;
+  squads_limit_cents?: number | null;
+  squads_period?: string | null;
   lifetime_cents: number;
   approval_over_cents: number | null;
   webhook_url: string | null;

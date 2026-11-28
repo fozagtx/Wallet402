@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { usePollar } from "@pollar/react";
 import { useDeskState } from "@/components/card-desk";
 import { MoonPayLink } from "@/components/moonpay-link";
+import { OnchainWallet } from "@/components/onchain";
 import { ApprovalQueue } from "@/components/approval-queue";
 import { CardPreview } from "@/components/card-preview";
 import { CardWall } from "@/components/card-wall";
@@ -220,6 +221,7 @@ export default function CardsView() {
               </div>
             )}
           </Panel>
+          <OnchainWallet />
         </div>
 
         <section className="surface flex flex-col p-5 md:min-h-0 md:p-6">
