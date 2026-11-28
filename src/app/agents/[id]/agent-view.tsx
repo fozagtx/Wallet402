@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
+import { CardWall } from "@/components/card-wall";
 import { ClaimPanel } from "@/components/claim-panel";
 import { LimitsForm, limitsBody, limitsFrom, type LimitsDraft } from "@/components/limits-form";
 import { OrdersTable } from "@/components/orders-table";
@@ -119,7 +120,7 @@ export default function AgentView() {
         </div>
       ) : null}
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Panel title="Wallet" right={<span className="text-[12px] text-muted">Open Wallet Standard · Solana devnet</span>}>
           {a.wallet_address && pay ? (
             <div className="flex flex-col gap-4 sm:flex-row">
@@ -155,7 +156,7 @@ export default function AgentView() {
         <SpendPanel agent={a} onSaved={reload} />
       </div>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
         <Panel title="Pairing">
           <dl className="grid grid-cols-[110px_1fr] gap-y-2 text-[13px]">
             <dt className="text-muted">API key</dt>
@@ -208,6 +209,11 @@ export default function AgentView() {
 
       <div className="mt-4">
         <Panel title="Cards">
+          {data.orders.some((o) => o.last4) ? (
+            <div className="mb-6">
+              <CardWall orders={data.orders} agentName={() => a.name} />
+            </div>
+          ) : null}
           {data.orders.length ? <OrdersTable orders={data.orders} /> : <p className="text-[14px] text-muted">No orders yet.</p>}
         </Panel>
       </div>

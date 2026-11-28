@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePollar } from "@pollar/react";
 import { useDeskState } from "@/components/card-desk";
+import { CardWall } from "@/components/card-wall";
 import { OrdersTable } from "@/components/orders-table";
 import { Button, Container, CopyButton, ErrorLine, Field, PageHead, Panel, SignedOut } from "@/components/shell";
 import { CARD_LIMIT_FREQUENCY, CARD_LIMIT_UNIT } from "@/lib/config";
@@ -95,11 +96,13 @@ export default function CardsView() {
         <div className="mb-5 rounded-[16px] border border-alert/30 bg-alert/5 px-4 py-3 text-[14px] text-alert">Last card: {desk.message}</div>
       ) : null}
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Panel title="Pollar card account" right={<button type="button" className="text-[13px] underline underline-offset-2" onClick={() => void account.reload()}>Refresh</button>}>
-          {account.error ? <ErrorLine>{account.error}</ErrorLine> : null}
+          {account.error ? <ErrorLine>Pollar didn&rsquo;t answer: {account.error}</ErrorLine> : null}
           {!a ? (
-            <div className="h-24 animate-pulse rounded-[12px] bg-sunk" />
+            account.error ? null : (
+              <div className="h-24 animate-pulse rounded-[12px] bg-sunk" />
+            )
           ) : !a.providers.length ? (
             <div className="text-[14px]">
               <p className="font-medium">Cards aren&rsquo;t enabled for this Pollar app.</p>
@@ -207,6 +210,14 @@ export default function CardsView() {
           )}
         </Panel>
       </div>
+
+      {all.some((o) => o.last4) ? (
+        <div className="mt-4">
+          <Panel title="Issued cards">
+            <CardWall orders={all} />
+          </Panel>
+        </div>
+      ) : null}
 
       <div className="mt-4">
         <Panel title="All cards" right={<span className="text-[12px] text-muted">{live ? "live" : "refreshing every 10 s"}</span>}>

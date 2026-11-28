@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore, type ReactNode } from "react";
 import { SiSolana, SiSupabase } from "react-icons/si";
+import { CreditCard } from "@/components/credit-card";
 import { HeroBackground } from "@/components/hero-background";
 import { AwwwardsNav } from "@/components/ui/awwwards-nav";
 import { FeatureCopy, Panel, ResearchBentoGrid } from "@/components/ui/research-bento-grid";
@@ -155,22 +156,8 @@ function HeroProof() {
           <span className="text-white/45">{"// → { number, cvc, exp_month, exp_year }\n// paid 5.00 USDC on Solana, inside your limits"}</span>
         </pre>
       </div>
-      <div className="mx-auto w-full max-w-[280px] -rotate-3 sm:max-w-[340px]">
-        <div className="aspect-[1.586] rounded-[20px] bg-[linear-gradient(135deg,#ffcf8a_0%,#f6a19a_45%,#c9b7f2_100%)] p-5 text-ink shadow-[0_28px_60px_-28px_rgba(29,23,48,.7)]">
-          <div className="flex h-full flex-col justify-between">
-            <div className="flex items-start justify-between">
-              <span className="text-[14px] font-semibold tracking-[-0.02em]">Pennypay</span>
-              <span className="text-[14px] font-semibold italic tracking-wide">VISA</span>
-            </div>
-            <div className="text-left">
-              <div className="mono text-[clamp(14px,2.6vw,17px)] tracking-[0.14em]">•••• •••• •••• ••••</div>
-              <div className="mt-2 flex items-end justify-between text-[12px]">
-                <span>Issued to your agent</span>
-                <span className="num text-[15px] font-semibold">$5.00</span>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div className="mx-auto w-full max-w-[290px] -rotate-3 sm:max-w-[350px]">
+        <CreditCard holder="Issued to your agent" amount="$5.00" live />
       </div>
     </div>
   );
