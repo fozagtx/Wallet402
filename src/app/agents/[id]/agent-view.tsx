@@ -7,7 +7,7 @@ import { CardWall } from "@/components/card-wall";
 import { ClaimPanel } from "@/components/claim-panel";
 import { LimitsForm, everyLabel, limitsBody, limitsFrom, periodLabel, type LimitsDraft } from "@/components/limits-form";
 import { OrdersTable } from "@/components/orders-table";
-import { Button, Container, CopyButton, Empty, ErrorLine, Meter, PageHead, Panel, SignedOut, StatusPill } from "@/components/shell";
+import { Button, Container, CopyButton, Empty, ErrorLine, Meter, Panel, SignedOut, StatusPill } from "@/components/shell";
 import { WalletQr } from "@/components/wallet-qr";
 import { EXPLORER_ADDRESS, USDC_MINT } from "@/lib/config";
 import { useApi, useLoad, useOwnerEvents } from "@/lib/client";
@@ -67,151 +67,129 @@ export default function AgentView() {
       setBusy(null);
     }
   };
-  const group = groups.data?.groups.find((g) => g.id === a.group_id);
   const pay = a.wallet_address ? `solana:${a.wallet_address}?spl-token=${USDC_MINT}&label=${encodeURIComponent(`Top up ${a.name}`)}` : null;
 
+  const newCode = () => void run("pair", async () => setClaim((await call<{ claim: Claim }>(`/api/agents/${id}/pair`, {})).claim));
+
   return (
-    <Container>
-      <div className="mb-3 text-[13px]">
-        <Link href="/agents" className="text-muted hover:text-ink">
-          ← Fleet
-        </Link>
-      </div>
-      <PageHead
-        title={
-          <span className="flex flex-wrap items-center gap-3">
+    // One screen on desktop: header with every action, then wallet + limits | cards. Only the card list scrolls.
+    <div className="mx-auto flex w-full max-w-6xl flex-col px-4 pb-6 md:h-[calc(100dvh-24px)] md:px-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <Link href="/agents" className="text-[13px] text-muted hover:text-ink">
+            ← Agents
+          </Link>
+          <h1 className="bento-title mt-1 flex flex-wrap items-center gap-3 text-[clamp(26px,3vw,34px)]">
             {a.name} <StatusPill status={a.status} />
-          </span>
-        }
-        sub={`${group ? `${group.name} · ` : ""}Added ${ago(a.created_at)} · last seen ${ago(a.last_seen_at)}`}
-        right={
-          a.status === "pending" ? null : a.status === "suspended" ? (
-            <Button onClick={() => void run("status", () => call(`/api/agents/${id}/status`, { status: "active" }))} disabled={!!busy}>
-              Resume agent
+          </h1>
+          <p className="mt-1 text-[13px] text-muted">
+            Added {ago(a.created_at)} · last seen {ago(a.last_seen_at)}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={a.group_id ?? ""}
+            onChange={(e) => void run("group", () => call(`/api/agents/${id}`, { group_id: e.target.value || null }, "PATCH"))}
+            className="min-h-9 rounded-full border border-line bg-surface px-3 text-[13px]"
+            aria-label="Group"
+          >
+            <option value="">No group</option>
+            {(groups.data?.groups ?? []).map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+          {a.status === "pending" ? null : (
+            <Button small kind="ghost" onClick={newCode} disabled={!!busy}>
+              Reconnect
+            </Button>
+          )}
+          {a.status === "pending" ? null : a.status === "suspended" ? (
+            <Button small onClick={() => void run("status", () => call(`/api/agents/${id}/status`, { status: "active" }))} disabled={!!busy}>
+              Resume
             </Button>
           ) : (
-            <Button kind="danger" onClick={() => void run("status", () => call(`/api/agents/${id}/status`, { status: "suspended" }))} disabled={!!busy}>
-              Pause agent
+            <Button small kind="danger" onClick={() => void run("status", () => call(`/api/agents/${id}/status`, { status: "suspended" }))} disabled={!!busy}>
+              Pause
             </Button>
-          )
-        }
-      />
+          )}
+          <Button
+            small
+            kind="ghost"
+            disabled={!!busy}
+            onClick={() => {
+              if (!window.confirm(`Delete ${a.name}? It won't be able to buy anything again, and its history is removed.`)) return;
+              void run("delete", async () => {
+                await call(`/api/agents/${id}`, undefined, "DELETE");
+                router.replace("/agents");
+              });
+            }}
+          >
+            Delete
+          </Button>
+        </div>
+      </div>
       <ErrorLine>{err}</ErrorLine>
 
       {a.status === "suspended" ? (
-        <div className="mb-5 rounded-[16px] border border-alert/30 bg-alert/5 px-4 py-3 text-[14px] text-alert">
-          Paused {ago(a.suspended_at)}. It can’t buy anything, and anything it was waiting on was cancelled.
+        <p className="mt-3 rounded-full border border-alert/30 bg-alert/5 px-4 py-2 text-[13px] text-alert">
+          Paused {ago(a.suspended_at)}. It can’t buy anything until you resume it.
+        </p>
+      ) : a.status === "pending" && !claim ? (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-full border border-line bg-surface py-1.5 pl-4 pr-1.5 text-[13px]">
+          <span>
+            Not connected yet.{a.claim_expires_at ? ` Its code works until ${when(a.claim_expires_at)}.` : ""}
+          </span>
+          <Button small onClick={newCode} disabled={!!busy}>
+            New setup code
+          </Button>
         </div>
       ) : null}
 
-      {claim ? (
-        <div className="mb-5">
-          <ClaimPanel claim={claim} agentName={a.name} onDone={() => setClaim(null)} />
-        </div>
-      ) : a.status === "pending" ? (
-        <div className="mb-5 rounded-[16px] border border-line bg-surface px-4 py-4 text-[14px]">
-          <p className="font-medium">This agent hasn&rsquo;t claimed its code yet.</p>
-          <p className="mt-1 text-muted">Codes are shown once. Make a new one to pair it{a.claim_expires_at ? `; the current one works until ${when(a.claim_expires_at)}` : ""}.</p>
-          <div className="mt-3">
-            <Button small onClick={() => void run("pair", async () => setClaim((await call<{ claim: Claim }>(`/api/agents/${id}/pair`, {})).claim))} disabled={!!busy}>
-              New setup code
-            </Button>
-          </div>
-        </div>
-      ) : null}
+      <div className="mt-4 grid grid-cols-1 gap-4 md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
+        <div className="flex flex-col gap-4 md:min-h-0 md:overflow-y-auto">
+          {claim ? <ClaimPanel claim={claim} agentName={a.name} onDone={() => setClaim(null)} /> : null}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Panel title="Wallet" right={<span className="text-[12px] text-muted">Solana · test money</span>}>
-          {a.wallet_address && pay ? (
-            <div className="flex flex-col gap-4 sm:flex-row">
-              <WalletQr text={pay} label={`QR code to send USDC to ${a.name}'s wallet`} />
-              <div className="min-w-0 flex-1">
-                <div className="flex gap-6">
-                  <div>
-                    <div className="text-[12px] text-muted">Balance</div>
-                    <div className="num text-[22px] font-semibold tracking-[-0.02em]">{data.balance ? fmtUsd(data.balance.usdc_cents) : "—"}</div>
+          <Panel title="Wallet" right={<span className="num text-[20px] font-semibold tracking-[-0.02em]">{data.balance ? fmtUsd(data.balance.usdc_cents) : "—"}</span>}>
+            {a.wallet_address && pay ? (
+              <div className="flex gap-4">
+                <WalletQr text={pay} size={104} label={`QR code to send USDC to ${a.name}'s wallet`} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[12px] leading-snug text-muted">What the agent spends from. Scan to add USDC. Free test USDC: faucet.circle.com.</p>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    <CopyButton text={a.wallet_address} label="Copy address" />
+                    <a href={EXPLORER_ADDRESS(a.wallet_address)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center rounded-full border border-line px-3 text-[12px] font-medium hover:bg-sunk">
+                      Activity
+                    </a>
                   </div>
                 </div>
-                <div className="mono mt-3 break-all rounded-[10px] bg-sunk/70 px-2.5 py-2 text-[12px]">{a.wallet_address}</div>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  <CopyButton text={a.wallet_address} label="Copy address" />
-                  <a href={EXPLORER_ADDRESS(a.wallet_address)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center rounded-full border border-line px-3 text-[12px] font-medium hover:bg-sunk">
-                    View activity
-                  </a>
-                </div>
-                <p className="mt-3 text-[12px] leading-snug text-muted">
-                  This is what the agent spends from. Scan the code to add USDC. For test money, get free USDC at faucet.circle.com.
-                </p>
               </div>
-            </div>
-          ) : (
-            <p className="text-[14px] text-muted">The agent creates its own wallet when it claims its code.</p>
-          )}
-        </Panel>
+            ) : (
+              <p className="text-[13px] text-muted">The agent gets its own wallet when it connects.</p>
+            )}
+          </Panel>
 
-        <SpendPanel agent={a} onSaved={reload} />
-      </div>
+          <SpendPanel agent={a} onSaved={reload} />
+        </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Panel title="Connection">
-          <dl className="grid grid-cols-[110px_1fr] gap-y-2 text-[13px]">
-            <dt className="text-muted">Connected</dt>
-            <dd className="mono">{a.api_key_prefix ? "yes" : "not yet"}</dd>
-                        <dt className="text-muted">Group</dt>
-            <dd>
-              <select
-                value={a.group_id ?? ""}
-                onChange={(e) => void run("group", () => call(`/api/agents/${id}`, { group_id: e.target.value || null }, "PATCH"))}
-                className="min-h-9 rounded-lg border border-line bg-paper/40 px-2 text-[13px]"
-                aria-label="Group"
-              >
-                <option value="">No group</option>
-                {(groups.data?.groups ?? []).map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.name}
-                  </option>
-                ))}
-              </select>
-            </dd>
-          </dl>
-          <p className="mt-3 text-[12px] leading-snug text-muted">
-            Card numbers are locked so only this agent can read them, not even Wallet402. Reconnecting gives the agent a new setup code and a new wallet.
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Button small kind="ghost" onClick={() => void run("pair", async () => setClaim((await call<{ claim: Claim }>(`/api/agents/${id}/pair`, {})).claim))} disabled={!!busy}>
-              Reconnect agent
-            </Button>
-            <Button
-              small
-              kind="danger"
-              disabled={!!busy}
-              onClick={() => {
-                if (!window.confirm(`Delete ${a.name}? It won't be able to buy anything again, and its history is removed.`)) return;
-                void run("delete", async () => {
-                  await call(`/api/agents/${id}`, undefined, "DELETE");
-                  router.replace("/agents");
-                });
-              }}
-            >
-              Delete
-            </Button>
+        <section className="surface flex flex-col p-5 md:min-h-0 md:p-6">
+          <h2 className="bento-title text-[17px]">Cards</h2>
+          <div className="mt-4 md:min-h-0 md:flex-1 md:overflow-y-auto">
+            {data.orders.some((o) => o.last4) ? (
+              <div className="mb-6">
+                <CardWall orders={data.orders} agentName={() => a.name} />
+              </div>
+            ) : null}
+            {data.orders.length ? (
+              <OrdersTable orders={data.orders} />
+            ) : (
+              <p className="text-[14px] text-muted">No cards yet. When {a.name} buys one, it shows up here.</p>
+            )}
           </div>
-        </Panel>
-
-        {/* Webhook settings belong to the agent (it sets them through the API), not to this page. */}
+        </section>
       </div>
-
-      <div className="mt-4">
-        <Panel title="Cards">
-          {data.orders.some((o) => o.last4) ? (
-            <div className="mb-6">
-              <CardWall orders={data.orders} agentName={() => a.name} />
-            </div>
-          ) : null}
-          {data.orders.length ? <OrdersTable orders={data.orders} /> : <p className="text-[14px] text-muted">No orders yet.</p>}
-        </Panel>
-      </div>
-    </Container>
+    </div>
   );
 }
 
@@ -256,7 +234,7 @@ function SpendPanel({ agent: a, onSaved }: { agent: Agent; onSaved: () => void }
           </div>
         </>
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3.5">
           <div>
             <div className="mb-1 flex justify-between text-[13px]">
               <span className="text-muted">{periodLabel(a.limit_days)} · limit {fmtUsd(a.daily_cents)} {everyLabel(a.limit_days)}</span>
@@ -285,7 +263,6 @@ function SpendPanel({ agent: a, onSaved }: { agent: Agent; onSaved: () => void }
               <dd className="num text-[16px] font-semibold">{a.approval_over_cents === null ? "never" : fmtUsd(a.approval_over_cents)}</dd>
             </div>
           </dl>
-          <p className="text-[12px] text-muted">If the agent asks for more than it has left, it&rsquo;s told no and how much it has left. Each card only works up to its own amount.</p>
         </div>
       )}
     </Panel>
