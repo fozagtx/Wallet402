@@ -49,6 +49,13 @@ export function CardDesk() {
 
   const issueOne = useCallback(
     async (id: string) => {
+      // No card provider (Pollar Cards off, or Test mode, where none exists): leave paid orders
+      // paid and untouched, so they don't burn their three tries and end up "failed".
+      const providers = await pollar.getClient().getCardProviders().catch(() => null);
+      if (!providers?.length) {
+        setDesk({ state: "idle", message: "Paid cards wait here until card issuing is on" });
+        return;
+      }
       let claim: Claim;
       try {
         claim = await call<Claim>(`/api/orders/${id}/claim`, {});
