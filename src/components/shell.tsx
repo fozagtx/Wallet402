@@ -196,7 +196,7 @@ export function PageHead({ title, sub, right }: { title: ReactNode; sub?: ReactN
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[clamp(26px,3vw,34px)] font-semibold leading-tight tracking-[-0.035em]">{title}</h1>
+        <h1 className="bento-title text-[clamp(28px,3.2vw,38px)]">{title}</h1>
         {sub ? <p className="mt-1 max-w-xl text-[14px] text-muted">{sub}</p> : null}
       </div>
       {right ? <div className="flex flex-wrap items-center gap-2">{right}</div> : null}
@@ -209,7 +209,7 @@ export function Panel({ title, children, right }: { title?: ReactNode; children:
     <section className="surface p-5 md:p-6">
       {title ? (
         <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 className="text-[13px] font-medium text-muted">{title}</h2>
+          <h2 className="bento-title text-[17px]">{title}</h2>
           {right}
         </div>
       ) : null}
@@ -276,8 +276,8 @@ export function SignedOut({ what }: { what: string }) {
 }
 
 const TONE: Record<string, string> = {
-  active: "bg-ok/10 text-ok",
-  ready: "bg-[#edff00] text-black",
+  active: "chip-accent",
+  ready: "chip-accent",
   delivered: "bg-ok/10 text-ok",
   suspended: "bg-alert/10 text-alert",
   failed: "bg-alert/10 text-alert",
@@ -367,8 +367,8 @@ export function Meter({ used, limit, label }: { used: number; limit: number; lab
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-[18px] border border-dashed border-line px-6 py-12 text-center">
-      <p className="text-[15px] font-medium">{title}</p>
+    <div className="surface px-6 py-12 text-center">
+      <p className="bento-title text-[18px]">{title}</p>
       {children ? <div className="mx-auto mt-2 max-w-md text-[14px] text-muted">{children}</div> : null}
     </div>
   );

@@ -122,10 +122,10 @@ export default function FleetView() {
             <li key={a.id} className="surface flex flex-wrap items-center gap-x-5 gap-y-3 p-4 md:flex-nowrap">
               <Link href={`/agents/${a.id}`} className="min-w-0 flex-1 basis-56">
                 <span className="flex items-center gap-2">
-                  <span className="truncate text-[15px] font-semibold tracking-[-0.01em]">{a.name}</span>
+                  <span className="bento-title truncate text-[17px]">{a.name}</span>
                   <StatusPill status={a.status} />
                   {a.spend.pending_approvals ? (
-                    <span className="num rounded-full bg-[var(--glow-1)]/70 px-2 py-0.5 text-[11px] font-medium">{a.spend.pending_approvals} to approve</span>
+                    <span className="chip-accent num px-2.5 py-0.5 text-[11px] font-medium">{a.spend.pending_approvals} to approve</span>
                   ) : null}
                 </span>
                 <span className="mt-0.5 block truncate text-[12px] text-muted">

@@ -22,7 +22,7 @@ export function SidebarSummary() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="rounded-[13px] border border-line bg-paper/60 p-3.5">
+      <div className="surface p-3.5">
         <div className="px-1 text-[11px] font-medium uppercase tracking-wider text-muted">Today</div>
         {agents === null ? (
           <div className="mt-3 space-y-2 px-1">
@@ -49,7 +49,7 @@ export function SidebarSummary() {
         ) : null}
       </div>
 
-      <Link href="/cards" className="block rounded-[13px] border border-line bg-paper/60 p-3.5 hover:bg-sunk/50" title="Cards are made while Wallet402 is open">
+      <Link href="/cards" className="surface block p-3.5" title="Cards are made while Wallet402 is open">
         <div className="flex items-center justify-between px-1">
           <span className="text-[11px] font-medium uppercase tracking-wider text-muted">Cards</span>
           <span className="flex items-center gap-1.5 text-[11px] text-muted">

@@ -118,3 +118,29 @@ button.surface:hover {
   border-radius: 13px;
   box-shadow: 0 18px 40px -16px rgba(29, 23, 48, 0.35);
 }
+
+/* Chips from the landing bento: the yellow accent tag and the light pill, both lifted off the card. */
+.chip-accent {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: #edff00;
+  color: #000;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.16), 0 0 14px rgba(237, 255, 0, 0.18);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: #f2f2f2;
+  color: #000;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.14);
+}
+/* Bento headings: medium weight, tight tracking. */
+.bento-title {
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+  color: #09090b;
+}

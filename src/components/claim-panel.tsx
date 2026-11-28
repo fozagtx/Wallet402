@@ -14,11 +14,11 @@ export function ClaimPanel({ claim, agentName, onDone }: { claim: Claim; agentNa
   const message = `Set yourself up with Wallet402 so you can pay for things with your own card. Follow ${site}/skill.md and use the setup code ${claim.code}.`;
 
   return (
-    <div className="rounded-[18px] border border-ink/15 bg-[var(--glow-1)]/25 p-5">
+    <div className="surface p-5 md:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[13px] font-medium text-muted">Setup code for {agentName}</p>
-          <p className="mono mt-1 text-[clamp(24px,3vw,30px)] font-semibold tracking-[0.06em]">{claim.code}</p>
+          <p className="bento-title text-[17px]">Setup code for {agentName}</p>
+          <p className="chip-accent mono mt-3 px-4 py-1.5 text-[clamp(22px,2.6vw,28px)] font-semibold tracking-[0.06em]">{claim.code}</p>
           <p className="mt-1 text-[12px] text-muted">Works once, until {when(claim.expires_at)}. You won’t see it again.</p>
         </div>
         {onDone ? (

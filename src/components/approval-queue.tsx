@@ -45,8 +45,8 @@ export function ApprovalQueue({ onDecided }: { onDecided?: () => void }) {
 
   return (
     <section className="mb-6">
-      <h2 className="mb-3 text-[15px] font-semibold">
-        Waiting for your OK <span className="num ml-1 rounded-full bg-alert/10 px-2 py-0.5 text-[12px] text-alert">{orders.length}</span>
+      <h2 className="bento-title mb-3 text-[20px]">
+        Waiting for your OK <span className="chip-accent num ml-1.5 px-2.5 py-0.5 text-[13px] tracking-normal">{orders.length}</span>
       </h2>
       <ul className="flex flex-col gap-3">
         {orders.map((o) => {
