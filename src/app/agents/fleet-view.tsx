@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ClaimPanel } from "@/components/claim-panel";
 import { AgentStack } from "@/components/agent-stack";
+import { MetalButton } from "@/components/metal-button";
+import { Plus } from "@phosphor-icons/react";
 import { DEFAULT_LIMITS, LimitsForm, limitsBody, periodLabel, type LimitsDraft } from "@/components/limits-form";
 import { Button, Container, Empty, ErrorLine, Field, Meter, PageHead, Panel, SignedOut, StatusPill } from "@/components/shell";
 import { useApi, useLoad, useOwnerEvents } from "@/lib/client";
@@ -55,9 +57,15 @@ export default function FleetView() {
         right={
           <>
             <NewGroup onCreated={reload} />
-            <Button onClick={() => setCreating((v) => !v)} kind={creating ? "ghost" : "primary"}>
-              {creating ? "Close" : "New agent"}
-            </Button>
+            {creating ? (
+              <Button onClick={() => setCreating(false)} kind="ghost">
+                Close
+              </Button>
+            ) : (
+              <MetalButton size="sm" onClick={() => setCreating(true)} icon={<Plus size={16} weight="bold" />}>
+                New agent
+              </MetalButton>
+            )}
           </>
         }
       />
@@ -115,7 +123,9 @@ export default function FleetView() {
           Add an agent, set how much it can spend, and give it its setup code. A minute later it can pay for things with its own Visa card.
           <AgentStack className="mt-5 justify-center" label="Any agent works: Claude Code, Codex, Grok, Cursor, Copilot" />
           <div className="mt-5">
-            <Button onClick={() => setCreating(true)}>New agent</Button>
+            <MetalButton size="sm" onClick={() => setCreating(true)} icon={<Plus size={16} weight="bold" />}>
+              New agent
+            </MetalButton>
           </div>
         </Empty>
       ) : (

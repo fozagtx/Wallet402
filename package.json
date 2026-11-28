@@ -12,6 +12,7 @@
     "test:sql": "psql \"$SCRATCH_DB_URL\" -v ON_ERROR_STOP=1 -q -f supabase/migrations/0001_init.sql -f supabase/tests/policy_test.sql"
   },
   "dependencies": {
+    "@paper-design/shaders-react": "^0.0.82",
     "@phosphor-icons/react": "^2.1.10",
     "@pollar/core": "^0.12.0",
     "@pollar/react": "^0.12.0",

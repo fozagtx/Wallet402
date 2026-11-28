@@ -1,6 +1,8 @@
 "use client";
 
 import { AgentStack } from "@/components/agent-stack";
+import { MetalButton } from "@/components/metal-button";
+import { ArrowRight } from "@phosphor-icons/react";
 
 import { useSyncExternalStore, type ReactNode } from "react";
 import { SiSolana, SiSupabase } from "react-icons/si";
@@ -120,9 +122,9 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
 
 function CTA({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <button onClick={onClick} className="min-h-12 rounded-full bg-ink px-7 text-[15px] font-medium text-surface transition-colors duration-150 hover:bg-ink/85">
+    <MetalButton onClick={onClick} icon={<ArrowRight size={18} weight="bold" />}>
       {children}
-    </button>
+    </MetalButton>
   );
 }
 

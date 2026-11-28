@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { CreditCard } from "@phosphor-icons/react";
+import { MetalButton } from "@/components/metal-button";
 
 /**
  * What a card will look like, before there is one: the bento-style card slipped
@@ -21,7 +22,6 @@ export function CardPreview({
   note?: string;
   compact?: boolean;
 }) {
-  const button = "inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-surface hover:bg-ink/85";
   return (
     <div className={`flex flex-col items-center text-center ${compact ? "py-4" : "py-8"}`}>
       <div className="relative" style={{ width: compact ? 230 : 280, height: compact ? 190 : 230 }} aria-hidden>
@@ -57,15 +57,9 @@ export function CardPreview({
       <p className={`bento-title ${compact ? "mt-4 text-[17px]" : "mt-6 text-[20px]"}`}>Your agents’ cards will live here</p>
       <p className="mt-1.5 max-w-sm text-[13px] text-muted">{note}</p>
       <div className="mt-4">
-        {applyHref ? (
-          <Link href={applyHref} className={button}>
-            Apply for the card
-          </Link>
-        ) : (
-          <button type="button" onClick={onApply} className={button}>
-            Apply for the card
-          </button>
-        )}
+        <MetalButton size="sm" href={applyHref} onClick={onApply} icon={<CreditCard size={16} weight="bold" />}>
+          Apply for the card
+        </MetalButton>
       </div>
     </div>
   );
