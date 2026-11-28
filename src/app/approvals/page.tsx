@@ -1,8 +1,6 @@
-import View from "./approvals-view";
+import { redirect } from "next/navigation";
 
-// Needs the Pollar session, which only exists in the browser.
-export const instant = false;
-
+// Approvals live at the top of the Cards page now.
 export default function Page() {
-  return <View />;
+  redirect("/cards");
 }

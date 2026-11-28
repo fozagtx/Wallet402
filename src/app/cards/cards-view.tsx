@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePollar } from "@pollar/react";
 import { useDeskState } from "@/components/card-desk";
+import { ApprovalQueue } from "@/components/approval-queue";
 import { CardWall } from "@/components/card-wall";
 import { OrdersTable } from "@/components/orders-table";
 import { Button, Container, CopyButton, ErrorLine, Field, PageHead, Panel, SignedOut } from "@/components/shell";
@@ -94,6 +95,8 @@ export default function CardsView() {
       {desk.state === "error" ? (
         <div className="mb-5 rounded-[16px] border border-alert/30 bg-alert/5 px-4 py-3 text-[14px] text-alert">Last card: {desk.message}</div>
       ) : null}
+
+      <ApprovalQueue onDecided={() => orders.reload()} />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Panel title="Pollar card account" right={<button type="button" className="text-[13px] underline underline-offset-2" onClick={() => void account.reload()}>Refresh</button>}>

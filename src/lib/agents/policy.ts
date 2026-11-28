@@ -1,7 +1,10 @@
 // What the agent is told when the policy engine (create_card_order in SQL) says no.
 import { fmtUsd } from "@/lib/money";
 
-export type Breach = { error: string; limit_cents?: number; remaining_cents?: number; phase?: string };
+export type Breach = { error: string; limit_cents?: number; remaining_cents?: number; phase?: string; period_days?: number };
+
+/** "every day" / "every 5 days" */
+export const everyDays = (d: number) => (d === 1 ? "every day" : `every ${d} days`);
 
 export function refusal(b: Breach): { status: number; code: string; message: string } {
   const lim = fmtUsd(b.limit_cents ?? 0);
@@ -10,11 +13,11 @@ export function refusal(b: Breach): { status: number; code: string; message: str
     case "over_per_order_limit":
       return { status: 403, code: b.error, message: `That's over this agent's ${lim} limit per card.` };
     case "over_daily_limit":
-      return { status: 403, code: b.error, message: `That's over this agent's ${lim} limit for 24 hours. ${left} is left.` };
+      return { status: 403, code: b.error, message: `That's over this agent's limit of ${lim} ${everyDays(b.period_days ?? 1)}. ${left} is left.` };
     case "over_lifetime_limit":
       return { status: 403, code: b.error, message: `That's over this agent's ${lim} lifetime limit. ${left} is left.` };
     case "agent_suspended":
-      return { status: 403, code: b.error, message: "This agent is suspended. Its operator has to resume it before it can buy cards." };
+      return { status: 403, code: b.error, message: "This agent is paused. Its owner has to resume it before it can buy cards." };
     case "agent_not_active":
       return { status: 403, code: b.error, message: "This agent hasn't been claimed yet." };
     case "agent_not_claimed":

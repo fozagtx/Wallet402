@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { CardWall } from "@/components/card-wall";
 import { ClaimPanel } from "@/components/claim-panel";
-import { LimitsForm, limitsBody, limitsFrom, type LimitsDraft } from "@/components/limits-form";
+import { LimitsForm, everyLabel, limitsBody, limitsFrom, periodLabel, type LimitsDraft } from "@/components/limits-form";
 import { OrdersTable } from "@/components/orders-table";
 import { Button, Container, CopyButton, Empty, ErrorLine, Meter, PageHead, Panel, SignedOut, StatusPill } from "@/components/shell";
 import { WalletQr } from "@/components/wallet-qr";
@@ -259,21 +259,21 @@ function SpendPanel({ agent: a, onSaved }: { agent: Agent; onSaved: () => void }
         <div className="flex flex-col gap-4">
           <div>
             <div className="mb-1 flex justify-between text-[13px]">
-              <span className="text-muted">Last 24 hours</span>
+              <span className="text-muted">{periodLabel(a.limit_days)} · limit {fmtUsd(a.daily_cents)} {everyLabel(a.limit_days)}</span>
               <span className="num">
                 {fmtUsd(a.spend.day_cents)} <span className="text-muted">of {fmtUsd(a.daily_cents)}</span>
               </span>
             </div>
-            <Meter used={a.spend.day_cents} limit={a.daily_cents} label="Spend in the last 24 hours" />
+            <Meter used={a.spend.day_cents} limit={a.daily_cents} label="Spend in this period" />
           </div>
           <div>
             <div className="mb-1 flex justify-between text-[13px]">
-              <span className="text-muted">Lifetime</span>
+              <span className="text-muted">In total</span>
               <span className="num">
                 {fmtUsd(a.spend.lifetime_cents)} <span className="text-muted">of {fmtUsd(a.lifetime_cents)}</span>
               </span>
             </div>
-            <Meter used={a.spend.lifetime_cents} limit={a.lifetime_cents} label="Lifetime spend" />
+            <Meter used={a.spend.lifetime_cents} limit={a.lifetime_cents} label="Spend in total" />
           </div>
           <dl className="grid grid-cols-2 gap-3 text-[13px]">
             <div className="rounded-[12px] bg-sunk/60 px-3 py-2">
@@ -285,7 +285,7 @@ function SpendPanel({ agent: a, onSaved }: { agent: Agent; onSaved: () => void }
               <dd className="num text-[16px] font-semibold">{a.approval_over_cents === null ? "never" : fmtUsd(a.approval_over_cents)}</dd>
             </div>
           </dl>
-          <p className="text-[12px] text-muted">Over a limit, the agent gets a 403 with what&rsquo;s left. Each card is also capped at its own value by the card network.</p>
+          <p className="text-[12px] text-muted">If the agent asks for more than it has left, it&rsquo;s told no and how much it has left. Each card only works up to its own amount.</p>
         </div>
       )}
     </Panel>

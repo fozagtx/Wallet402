@@ -8,7 +8,7 @@ import { walletBalances } from "@/lib/solana/server";
 export async function GET(req: Request) {
   try {
     const { agent } = await requireAgent(req);
-    const since = new Date(Date.now() - 24 * 3600_000).toISOString();
+    const since = new Date(Date.now() - (agent.limit_days ?? 1) * 86400_000).toISOString();
     const [day, life, balance] = await Promise.all([
       db().rpc("agent_spend", { p_agent: agent.id, p_since: since }),
       db().rpc("agent_spend", { p_agent: agent.id, p_since: "-infinity" }),
@@ -21,7 +21,8 @@ export async function GET(req: Request) {
       agent: { id: agent.id, name: agent.name, status: agent.status, wallet_address: agent.wallet_address },
       limits: {
         per_order_usd: usd(agent.per_order_cents),
-        daily_usd: usd(agent.daily_cents),
+        daily_usd: usd(agent.daily_cents), // the most per period
+        period_days: agent.limit_days ?? 1,
         lifetime_usd: usd(agent.lifetime_cents),
         approval_over_usd: agent.approval_over_cents === null ? null : usd(agent.approval_over_cents),
       },

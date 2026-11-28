@@ -45,7 +45,7 @@ export type Order = {
 
 export type Budget = {
   agent: { id: string; name: string; status: string; wallet_address: string };
-  limits: { per_order_usd: string; daily_usd: string; lifetime_usd: string; approval_over_usd: string | null };
+  limits: { per_order_usd: string; daily_usd: string; period_days?: number; lifetime_usd: string; approval_over_usd: string | null };
   spent: { last_24h_usd: string; lifetime_usd: string };
   remaining: { next_card_max_usd: string; last_24h_usd: string; lifetime_usd: string };
   wallet: { usdc: string; sol: number } | null;

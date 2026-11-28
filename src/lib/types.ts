@@ -15,6 +15,7 @@ export type Agent = {
   claim_expires_at: string | null;
   per_order_cents: number;
   daily_cents: number;
+  limit_days: number;
   lifetime_cents: number;
   approval_over_cents: number | null;
   webhook_url: string | null;

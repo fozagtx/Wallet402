@@ -71,6 +71,7 @@ export async function POST(req: Request) {
         limits: {
           per_order_usd: centsToUsd(agent.per_order_cents),
           daily_usd: centsToUsd(agent.daily_cents),
+          period_days: agent.limit_days ?? 1,
           lifetime_usd: centsToUsd(agent.lifetime_cents),
           approval_over_usd: agent.approval_over_cents === null ? null : centsToUsd(agent.approval_over_cents),
         },

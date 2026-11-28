@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ClaimPanel } from "@/components/claim-panel";
-import { DEFAULT_LIMITS, LimitsForm, limitsBody, type LimitsDraft } from "@/components/limits-form";
+import { DEFAULT_LIMITS, LimitsForm, limitsBody, periodLabel, type LimitsDraft } from "@/components/limits-form";
 import { Button, Container, Empty, ErrorLine, Field, Meter, PageHead, Panel, SignedOut, StatusPill } from "@/components/shell";
 import { useApi, useLoad, useOwnerEvents } from "@/lib/client";
 import { ago, shortAddr } from "@/lib/format";
@@ -141,12 +141,12 @@ export default function FleetView() {
               </Link>
               <div className="w-full basis-48 md:w-48">
                 <div className="mb-1 flex justify-between text-[12px]">
-                  <span className="text-muted">Today</span>
+                  <span className="text-muted">{periodLabel(a.limit_days)}</span>
                   <span className="num">
                     {fmtUsd(a.spend.day_cents)} <span className="text-muted">/ {fmtUsd(a.daily_cents)}</span>
                   </span>
                 </div>
-                <Meter used={a.spend.day_cents} limit={a.daily_cents} label={`${a.name} spend in 24 hours`} />
+                <Meter used={a.spend.day_cents} limit={a.daily_cents} label={`${a.name} spend, ${periodLabel(a.limit_days).toLowerCase()}`} />
                 <div className="mt-1 text-right text-[11px] text-muted">
                   all time <span className="num">{fmtUsd(a.spend.lifetime_cents)}</span> / <span className="num">{fmtUsd(a.lifetime_cents)}</span>
                 </div>

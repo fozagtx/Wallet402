@@ -36,7 +36,7 @@ const NAV_COLUMNS = [
     title: "App",
     links: [
       { label: "Fleet", href: "/agents" },
-      { label: "Approvals", href: "/approvals" },
+      { label: "Cards", href: "/cards" },
       { label: "Cards", href: "/cards" },
     ],
   },

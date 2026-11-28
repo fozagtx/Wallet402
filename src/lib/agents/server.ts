@@ -22,6 +22,7 @@ export type AgentRow = {
   claim_expires_at: string | null;
   per_order_cents: number;
   daily_cents: number;
+  limit_days: number;
   lifetime_cents: number;
   approval_over_cents: number | null;
   webhook_url: string | null;
@@ -63,7 +64,7 @@ export type OrderRow = {
 
 /** Agent columns safe to show the operator (no hashes, no webhook secret). */
 export const AGENT_COLUMNS =
-  "id, owner_id, group_id, name, status, wallet_address, seal_public_key, api_key_prefix, claim_expires_at, per_order_cents, daily_cents, lifetime_cents, approval_over_cents, webhook_url, last_seen_at, suspended_at, created_at";
+  "id, owner_id, group_id, name, status, wallet_address, seal_public_key, api_key_prefix, claim_expires_at, per_order_cents, daily_cents, limit_days, lifetime_cents, approval_over_cents, webhook_url, last_seen_at, suspended_at, created_at";
 
 /** Order columns for the operator: everything but the sealed card. */
 export const ORDER_COLUMNS =

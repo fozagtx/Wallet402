@@ -30,7 +30,7 @@ export async function POST(req: Request) {
   try {
     const { userId, profile } = await owner(req);
     const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
-    const limits = parseLimits(body, { per_order_cents: 2500, daily_cents: 10000, lifetime_cents: 50000, approval_over_cents: null });
+    const limits = parseLimits(body, { per_order_cents: 2500, daily_cents: 10000, limit_days: 1, lifetime_cents: 50000, approval_over_cents: null });
     const ins = await db()
       .from("agents")
       .insert({

@@ -12,7 +12,6 @@ import { humanPhase } from "@/lib/agents/policy";
 
 const NAV = [
   { href: "/agents", label: "Agents", match: (p: string) => p === "/agents" || p.startsWith("/agents/"), icon: "fleet" },
-  { href: "/approvals", label: "Approvals", match: (p: string) => p === "/approvals", icon: "check" },
   { href: "/cards", label: "Cards", match: (p: string) => p === "/cards", icon: "card" },
   { href: "/audit", label: "History", match: (p: string) => p === "/audit", icon: "list" },
 ] as const;
@@ -26,13 +25,6 @@ function Icon({ name }: { name: IconName }) {
       <svg {...common}>
         <rect x="4" y="7" width="16" height="12" rx="3.5" />
         <path d="M12 7V4M9 12.5h.01M15 12.5h.01M9.5 16h5" />
-      </svg>
-    );
-  if (name === "check")
-    return (
-      <svg {...common}>
-        <circle cx="12" cy="12" r="8.5" />
-        <path d="M8.5 12.2l2.4 2.4 4.8-5" />
       </svg>
     );
   if (name === "card")

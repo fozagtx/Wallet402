@@ -46,7 +46,7 @@ async function main() {
       say(`${b.agent.name} (${b.agent.status})  wallet ${b.agent.wallet_address}`);
       say(`  balance     ${b.wallet ? `${b.wallet.usdc} USDC, ${b.wallet.sol} SOL` : "unavailable"}`);
       say(`  per card    $${b.limits.per_order_usd}${b.limits.approval_over_usd !== null ? `  (asks a human over $${b.limits.approval_over_usd})` : ""}`);
-      say(`  24 hours    $${b.spent.last_24h_usd} of $${b.limits.daily_usd}`);
+      say(`  ${(b.limits.period_days ?? 1) === 1 ? "Today" : `Last ${b.limits.period_days} days`}: $${b.spent.last_24h_usd} of $${b.limits.daily_usd}`);
       say(`  lifetime    $${b.spent.lifetime_usd} of $${b.limits.lifetime_usd}`);
       say(`  next card   up to $${b.remaining.next_card_max_usd}`);
       return;

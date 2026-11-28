@@ -6,7 +6,7 @@ import { fmtUsd, parseUsd } from "@/lib/money";
 import { newClaimCode } from "./keys";
 import { AGENT_COLUMNS, type AgentRow } from "./server";
 
-export type Limits = { per_order_cents: number; daily_cents: number; lifetime_cents: number; approval_over_cents: number | null };
+export type Limits = { per_order_cents: number; daily_cents: number; limit_days: number; lifetime_cents: number; approval_over_cents: number | null };
 
 /**
  * Limits from the dashboard, in dollars: per_order_usd, daily_usd, lifetime_usd and
@@ -23,10 +23,15 @@ export function parseLimits(body: Record<string, unknown>, current?: Limits): Pa
     return c;
   };
   const per = money("per_order_usd", "The limit per card");
-  const day = money("daily_usd", "The 24-hour limit");
+  const day = money("daily_usd", "The spending limit");
   const life = money("lifetime_usd", "The lifetime limit");
   if (per !== undefined) out.per_order_cents = per;
   if (day !== undefined) out.daily_cents = day;
+  if (body.limit_days !== undefined) {
+    const d = Number(body.limit_days);
+    if (!Number.isInteger(d) || d < 1 || d > 365) throw new Invalid("The number of days must be a whole number from 1 to 365.", "bad_limit");
+    out.limit_days = d;
+  }
   if (life !== undefined) out.lifetime_cents = life;
   if (body.approval_over_usd !== undefined) {
     const v = body.approval_over_usd;
@@ -39,10 +44,10 @@ export function parseLimits(body: Record<string, unknown>, current?: Limits): Pa
   }
   const merged = { ...current, ...out } as Limits;
   if (merged.per_order_cents !== undefined && merged.daily_cents !== undefined && merged.per_order_cents > merged.daily_cents) {
-    throw new Invalid("The limit per card can't be more than the 24-hour limit.", "bad_limit");
+    throw new Invalid("The most per card can't be more than the spending limit.", "bad_limit");
   }
   if (merged.daily_cents !== undefined && merged.lifetime_cents !== undefined && merged.daily_cents > merged.lifetime_cents) {
-    throw new Invalid("The 24-hour limit can't be more than the lifetime limit.", "bad_limit");
+    throw new Invalid("The spending limit can't be more than the total ever.", "bad_limit");
   }
   return out;
 }

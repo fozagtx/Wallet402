@@ -35,7 +35,7 @@ export function SidebarSummary() {
             <Line label="Spent today" value={fmtUsd(today)} note={`${agents.length} agent${agents.length === 1 ? "" : "s"}`} />
             <Line label="Agents on" value={String(active)} note={suspended ? `${suspended} paused` : "none paused"} noteTone={suspended ? "alert" : undefined} />
             <li>
-              <Link href="/approvals" className="flex items-baseline justify-between gap-2 rounded-lg px-1 py-1.5 hover:bg-sunk/70">
+              <Link href="/cards" className="flex items-baseline justify-between gap-2 rounded-lg px-1 py-1.5 hover:bg-sunk/70">
                 <span className="block text-[13px] text-ink/80">Need your OK</span>
                 <span className={`num shrink-0 text-[14px] font-semibold ${waiting ? "text-alert" : "text-ink"}`}>{waiting}</span>
               </Link>
