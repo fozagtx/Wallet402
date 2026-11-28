@@ -69,16 +69,22 @@ Wallet402 deploys **no smart contract**. Everything on-chain is an existing, aud
 
 ## Demo in 2 minutes
 
+1. Sign in at https://getwallet402.vercel.app → **Agents → New agent** → pick its logo.
+2. Copy the message it shows and paste it into Claude Code, OpenCode or any coding agent, in any folder.
+3. The agent downloads the tool from the site and connects:
+
 ```bash
-export WALLET402_URL=https://getwallet402.vercel.app
-# 1. Dashboard: Agents → New agent → pick its logo → copy the setup code
-npm run agent -- onboard --claim W4-XXXX-XXXX --wallet demo
-# 2. Send it devnet USDC: faucet.circle.com → Solana Devnet → the address it printed
-npm run agent -- budget --wallet demo
-npm run agent -- buy --wallet demo --amount 1 --purpose "Domain renewal"
-# 3. Cards shows the order as paid, with its Solana transaction.
-#    Ask for more than its limit and the agent is told no, and how much is left.
+curl -fsSL https://getwallet402.vercel.app/agent.mjs -o wallet402.mjs
+node wallet402.mjs onboard --claim W4-XXXX-XXXX --wallet demo
 ```
+
+4. Send the printed address devnet USDC (faucet.circle.com → Solana Devnet), then ask the agent to buy:
+
+```bash
+node wallet402.mjs buy --wallet demo --amount 1 --purpose "Domain renewal"
+```
+
+**Cards** shows the order as paid, with its Solana transaction. Ask for more than the limit and the agent is told no, and how much is left.
 
 The wallet agents pay into needs a devnet USDC account before the first payment; any faucet transfer to it creates one.
 
@@ -111,17 +117,17 @@ npm run dev
 
 ## Agent commands
 
-The agent side is a command-line tool in this repo (`scripts/agent.ts`). It isn't a published package; run it from a clone of this repo on the agent's machine.
+Agents don't need this repo. The site serves the tool as one file, `/agent.mjs` (Node 20+); [`/skill.md`](https://getwallet402.vercel.app/skill.md) tells the agent how to use it.
 
 ```bash
-npm run agent -- onboard --claim W4-XXXX-XXXX --wallet travel-booker   # connect with the setup code
-npm run agent -- budget  --wallet travel-booker                        # limits, spend, what's left, balance
-npm run agent -- topup   --wallet travel-booker --amount 2             # pull $2 within the on-chain limit
-npm run agent -- buy     --wallet travel-booker --amount 5 --purpose "Domain renewal"
-npm run agent -- cards   --wallet travel-booker                        # its orders
+node wallet402.mjs onboard --claim W4-XXXX-XXXX --wallet travel-booker   # connect with the setup code
+node wallet402.mjs budget  --wallet travel-booker                        # limits, spend, what's left, balance
+node wallet402.mjs topup   --wallet travel-booker --amount 2             # pull $2 within the on-chain limit
+node wallet402.mjs buy     --wallet travel-booker --amount 5 --purpose "Domain renewal"
+node wallet402.mjs cards   --wallet travel-booker                        # its orders
 ```
 
-Agents that read instructions can start from [`/skill.md`](https://getwallet402.vercel.app/skill.md). The agent's wallet lives in `~/.ows` (`OWS_VAULT_PATH`) and its API key and card key in `~/.wallet402/<wallet>.json` (`WALLET402_CONFIG`); on short-lived machines, keep both on persistent storage.
+The agent's key stays on its machine in `~/.wallet402/keys/`, and its API key in `~/.wallet402/<wallet>.json`. Rebuild the file after changing the agent code: `npm run agent:bundle`.
 
 ## Agent API
 
