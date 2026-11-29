@@ -44,6 +44,7 @@ Each integration has its own file. Open it to see the job, the keys it needs, an
 * [Squads v4](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/squadsIntegration.ts) · Onchain spending limits through the Squads program `SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf`
 * [Solana](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/solanaIntegration.ts) · USDC payments over x402, settled on Solana
 * [Phantom](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/phantomIntegration.ts) · Connect Phantom to sign the onchain actions, and sign in with Phantom
+* [Agent](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/agentIntegration.ts) · The agent tool and the Agent API: onboard with a setup code, budget, topup, buy, cards
 
 ## Spend controls
 
@@ -117,7 +118,7 @@ npm run dev
 
 ## Agent commands
 
-Agents don't need this repo. The site serves the tool as one file, `/agent.mjs` (Node 20+); [`/skill.md`](https://getwallet402.vercel.app/skill.md) tells the agent how to use it.
+Agents don't need this repo. The site serves the tool as one file, `/agent.mjs` (Node 20+); [`/skill.md`](https://getwallet402.vercel.app/skill.md) tells the agent how to use it. The server side of the tool and the API lives in the [Agent integration](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/agentIntegration.ts).
 
 ```bash
 node wallet402.mjs onboard --claim W4-XXXX-XXXX --wallet travel-booker   # connect with the setup code
