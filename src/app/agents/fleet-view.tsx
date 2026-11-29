@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ClaimPanel } from "@/components/claim-panel";
 import { AgentLogo, BrandPicker } from "@/components/agent-logo";
 import { AgentStack } from "@/components/agent-stack";
@@ -32,6 +32,17 @@ export default function FleetView() {
   const [claim, setClaim] = useState<{ claim: Claim; name: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const agentFormRef = useRef<HTMLDivElement | null>(null);
+  const groupFormRef = useRef<HTMLDivElement | null>(null);
+
+  // The forms open below the Bento tiles, off screen on most viewports.
+  // Bring the form to the user instead of leaving them to hunt for it.
+  useEffect(() => {
+    if (creating) agentFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [creating]);
+  useEffect(() => {
+    if (creatingGroup) groupFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [creatingGroup]);
 
   if (!isAuthenticated) return <SignedOut what="run your agent fleet" />;
 
@@ -88,7 +99,7 @@ export default function FleetView() {
       />
 
       {creatingGroup ? (
-        <div className="mb-6">
+        <div className="mb-6" ref={groupFormRef}>
           <NewGroupPanel
             onCreated={(g) => {
               setCreatingGroup(false);
@@ -109,7 +120,7 @@ export default function FleetView() {
       ) : null}
 
       {creating ? (
-        <div className="mb-6">
+        <div className="mb-6" ref={agentFormRef}>
           <NewAgent
             groups={groups}
             initialGroup={preselectGroup}
