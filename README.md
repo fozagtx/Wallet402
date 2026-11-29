@@ -1,5 +1,3 @@
-![Wallet402 dashboard: one agent spend account and one group spend account](public/readme-hero.png)
-
 <img src="src/app/icon.svg" width="64" height="64" alt="Wallet402 logo">
 
 # Wallet402
