@@ -6,6 +6,7 @@ import { PublicKey } from "@solana/web3.js";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { SolanaWalletStandardAdapter } from "@pollar/solana-wallet-standard-adapter";
 import { useSolanaAdapters } from "@/components/providers";
+import { PhantomLogo, usePhantomAdapter } from "@/components/phantom";
 import { RPC_URL } from "@/lib/config";
 import { Button, CopyButton, ErrorLine, Meter, Panel } from "@/components/shell";
 import { useApi, useMe } from "@/lib/client";
@@ -124,6 +125,58 @@ export function LinkWallet() {
           </a>
         )}
       </div>
+      <ErrorLine>{err}</ErrorLine>
+    </div>
+  );
+}
+
+/** Connect Phantom, and only Phantom, for signing. No Phantom installed: get it. */
+export function PhantomConnect() {
+  const phantom = usePhantomAdapter();
+  const l = useLinked();
+  const [err, setErr] = useState<string | null>(null);
+
+  if (l)
+    return (
+      <div className="flex items-center justify-between gap-2 rounded-[12px] border border-line bg-paper/60 px-3 py-2 text-[13px]">
+        <span className="flex min-w-0 items-center gap-2 truncate">
+          <PhantomLogo size={18} />
+          <span className="truncate">
+            <span className="font-medium">{l.name}</span> <span className="mono text-muted">{shortAddr(l.address, 4)}</span>
+          </span>
+        </span>
+        <button type="button" onClick={() => setLinked(null)} className="shrink-0 text-[12px] text-muted underline underline-offset-2 hover:text-ink">
+          Disconnect
+        </button>
+      </div>
+    );
+
+  if (!phantom)
+    return (
+      <div>
+        <a href="https://phantom.com/download" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2.5 rounded-full bg-ink px-5 text-sm font-medium text-surface hover:bg-ink/85">
+          <PhantomLogo size={20} />
+          Get Phantom
+        </a>
+        <p className="mt-2 text-[12px] text-muted">Install it, then come back and connect it here.</p>
+      </div>
+    );
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() =>
+          void phantom
+            .connect()
+            .then((r) => setLinked({ adapter: phantom, address: r.address, name: phantom.meta.label }))
+            .catch((e) => setErr((e as Error).message || "Phantom didn't connect."))
+        }
+        className="inline-flex min-h-11 items-center gap-2.5 rounded-full bg-ink px-5 text-sm font-medium text-surface hover:bg-ink/85"
+      >
+        <PhantomLogo size={20} />
+        Connect Phantom
+      </button>
       <ErrorLine>{err}</ErrorLine>
     </div>
   );

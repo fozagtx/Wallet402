@@ -24,6 +24,8 @@ export function useAccount() {
     address: solanaWallet?.address ?? null,
     isAuthenticated: pollar.isAuthenticated,
     openLogin: pollar.openLoginModal,
+    /** Sign in with a wallet adapter directly, e.g. `loginWithWallet("solana:Phantom")`: Pollar runs SIWS against it. */
+    loginWithWallet: (provider: string) => pollar.login({ provider }),
     logout: pollar.logout,
     sendPayment: pollar.sendPayment,
     authedFetch,

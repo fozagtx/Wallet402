@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AsciiField } from "@/components/ascii-field";
 import { SolanaLogo, UsdcLogo } from "@/components/brand-logos";
@@ -9,12 +9,15 @@ import { GradientBackground } from "@/components/gradient-surface";
 import { APP_NAME } from "@/lib/config";
 import { kindDefaults } from "@/lib/gradient-engine";
 import { useAccount } from "@/lib/pollar/useAccount";
+import { PhantomLogo, usePhantomAdapter } from "@/components/phantom";
 
 /** Only same-site paths are allowed as the place to land after sign-in. */
 const safeNext = (n: string | null) => (n && n.startsWith("/") && !n.startsWith("//") ? n : "/agents");
 
 export default function SigninView() {
-  const { isAuthenticated, openLogin } = useAccount();
+  const { isAuthenticated, openLogin, loginWithWallet } = useAccount();
+  const phantom = usePhantomAdapter();
+  const [phantomErr, setPhantomErr] = useState<string | null>(null);
   const router = useRouter();
   const next = safeNext(useSearchParams().get("next"));
 
@@ -39,6 +42,39 @@ export default function SigninView() {
             Continue
           </button>
           <p className="mt-4 text-[13px] text-muted">Email, Google, or a Solana wallet. Your Pollar account is also the card account your agents&rsquo; Visa cards come from.</p>
+          {phantom ? (
+            <div className="mt-6">
+              <button
+                onClick={() => {
+                  setPhantomErr(null);
+                  try {
+                    loginWithWallet(phantom.type);
+                  } catch (e) {
+                    setPhantomErr((e as Error).message || "Phantom didn't sign in.");
+                  }
+                }}
+                className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-line bg-surface px-6 text-[15px] font-medium transition-colors duration-150 hover:bg-sunk"
+              >
+                <PhantomLogo size={22} />
+                Continue with Phantom
+              </button>
+              {phantomErr ? (
+                <p role="alert" className="mt-2 text-[13px] text-alert">
+                  {phantomErr}
+                </p>
+              ) : (
+                <p className="mt-2 text-[13px] text-muted">Signs you in with your Phantom wallet. The same wallet signs the on-chain actions.</p>
+              )}
+            </div>
+          ) : (
+            <div className="mt-6">
+              <a href="https://phantom.com/download" target="_blank" rel="noreferrer" className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-line bg-surface px-6 text-[15px] font-medium transition-colors duration-150 hover:bg-sunk">
+                <PhantomLogo size={22} />
+                Get Phantom to sign in
+              </a>
+              <p className="mt-2 text-[13px] text-muted">Signs you in with your Phantom wallet. The same wallet signs the on-chain actions.</p>
+            </div>
+          )}
           <div className="mt-10 border-t border-line pt-6 text-[13px] text-muted">
             <Link href="/" className="hover:text-ink">
               ← Back to the site
