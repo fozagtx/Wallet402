@@ -125,14 +125,13 @@ export default async function Image() {
           <div key={i} style={{ position: "absolute", left: p.x, top: p.y, width: p.s, height: p.s, background: p.c, opacity: p.o }} />
         ))}
 
-        {/* brand, top left */}
+        {/* brand, top left: the stack mark, no wordmark in the mark itself */}
         <div style={{ position: "absolute", left: 56, top: 48, display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{ width: 34, height: 34, borderRadius: 9, background: INK, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <div style={{ width: 24, height: 24, borderRadius: 999, background: "radial-gradient(circle at 35% 30%, #fff6e6, #f6a19a 55%, #c9b7f2)", display: "flex", alignItems: "center", justifyContent: "center", gap: 2 }}>
-              {[6, 12, 9, 4].map((h, i) => (
-                <div key={i} style={{ width: 2, height: h, borderRadius: 2, background: INK }} />
-              ))}
-            </div>
+          <div style={{ position: "relative", width: 34, height: 34, borderRadius: 9, background: INK, overflow: "hidden" }}>
+            <div style={{ position: "absolute", left: 7, top: 7, width: 16, height: 11, borderRadius: 3, background: "#c9b7f2" }} />
+            <div style={{ position: "absolute", left: 9, top: 11, width: 16, height: 11, borderRadius: 3, background: "#f6a19a" }} />
+            <div style={{ position: "absolute", left: 11, top: 15, width: 16, height: 11, borderRadius: 3, background: "#fbfbf8" }} />
+            <div style={{ position: "absolute", left: 13, top: 17, width: 4, height: 3, borderRadius: 1, background: "#edff00" }} />
           </div>
           <div style={{ fontSize: 26, fontWeight: 600, letterSpacing: -0.8 }}>Wallet402</div>
         </div>

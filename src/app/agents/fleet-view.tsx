@@ -7,6 +7,7 @@ import { ClaimPanel } from "@/components/claim-panel";
 import { AgentLogo, BrandPicker } from "@/components/agent-logo";
 import { AgentStack } from "@/components/agent-stack";
 import { MetalButton } from "@/components/metal-button";
+import { StartBento } from "@/components/start-bento";
 import { Plus } from "@phosphor-icons/react";
 import { DEFAULT_LIMITS, LimitsForm, limitsBody, periodLabel, type LimitsDraft } from "@/components/limits-form";
 import { Button, Container, Empty, ErrorLine, Field, Meter, PageHead, Panel, SignedOut, StatusPill } from "@/components/shell";
@@ -25,6 +26,8 @@ export default function FleetView() {
   useOwnerEvents((e) => (e.event === "agent" || e.event === "order") && reload());
 
   const [creating, setCreating] = useState(params.get("new") === "1");
+  const [creatingGroup, setCreatingGroup] = useState(false);
+  const [preselectGroup, setPreselectGroup] = useState("");
   const [filter, setFilter] = useState<string>("all");
   const [claim, setClaim] = useState<{ claim: Claim; name: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -57,7 +60,6 @@ export default function FleetView() {
         sub={<AgentStack size={44} label="Works with Claude Code, Codex, Grok, Muse and Cursor" className="mt-1" />}
         right={
           <>
-            <NewGroup onCreated={reload} />
             {creating ? (
               <Button onClick={() => setCreating(false)} kind="ghost">
                 Close
@@ -71,6 +73,35 @@ export default function FleetView() {
         }
       />
 
+      <StartBento
+        agentCount={agents.length}
+        groupCount={groups.length}
+        onNewAgent={() => {
+          setCreatingGroup(false);
+          setPreselectGroup("");
+          setCreating(true);
+        }}
+        onNewGroup={() => {
+          setCreating(false);
+          setCreatingGroup(true);
+        }}
+      />
+
+      {creatingGroup ? (
+        <div className="mb-6">
+          <NewGroupPanel
+            onCreated={(g) => {
+              setCreatingGroup(false);
+              setPreselectGroup(g.id);
+              setFilter(g.id);
+              setCreating(true);
+              reload();
+            }}
+            onCancel={() => setCreatingGroup(false)}
+          />
+        </div>
+      ) : null}
+
       {claim ? (
         <div className="mb-6">
           <ClaimPanel claim={claim.claim} agentName={claim.name} onDone={() => setClaim(null)} />
@@ -81,6 +112,7 @@ export default function FleetView() {
         <div className="mb-6">
           <NewAgent
             groups={groups}
+            initialGroup={preselectGroup}
             onCreated={(r) => {
               setCreating(false);
               setClaim({ claim: r.claim, name: r.agent.name });
@@ -184,10 +216,10 @@ export default function FleetView() {
   );
 }
 
-function NewAgent({ groups, onCreated }: { groups: Group[]; onCreated: (r: { agent: Agent; claim: Claim }) => void }) {
+function NewAgent({ groups, initialGroup = "", onCreated }: { groups: Group[]; initialGroup?: string; onCreated: (r: { agent: Agent; claim: Claim }) => void }) {
   const { call } = useApi();
   const [name, setName] = useState("");
-  const [group, setGroup] = useState("");
+  const [group, setGroup] = useState(initialGroup);
   const [brand, setBrand] = useState("claudecode");
   const [limits, setLimits] = useState<LimitsDraft>(DEFAULT_LIMITS);
   const [busy, setBusy] = useState(false);
@@ -240,45 +272,50 @@ function NewAgent({ groups, onCreated }: { groups: Group[]; onCreated: (r: { age
   );
 }
 
-function NewGroup({ onCreated }: { onCreated: () => void }) {
+/** A group to organise agents under one name. Each agent in it keeps its own spend account and limits. */
+function NewGroupPanel({ onCreated, onCancel }: { onCreated: (g: Group) => void; onCancel: () => void }) {
   const { call } = useApi();
-  const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  if (!open)
-    return (
-      <Button kind="ghost" onClick={() => setOpen(true)}>
-        New group
-      </Button>
-    );
+
+  async function submit() {
+    setBusy(true);
+    setErr(null);
+    try {
+      const r = await call<{ group: Group }>("/api/groups", { name });
+      onCreated(r.group);
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <form
-      className="flex items-center gap-2"
-      onSubmit={(e) => {
-        e.preventDefault();
-        call("/api/groups", { name }).then(
-          () => {
-            setOpen(false);
-            setName("");
-            setErr(null);
-            onCreated();
-          },
-          (x) => setErr(x.message),
-        );
-      }}
-    >
-      <input
-        autoFocus
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        placeholder="Group name"
-        aria-label="Group name"
-        className="min-h-11 w-40 rounded-full border border-line bg-surface px-4 text-sm outline-none focus:border-ink"
-      />
-      <Button type="submit" kind="ghost" disabled={!name.trim()}>
-        Add
-      </Button>
-      {err ? <span className="text-[12px] text-alert">{err}</span> : null}
-    </form>
+    <Panel title="New group">
+      <p className="mb-4 max-w-lg text-[14px] text-muted">
+        One name for a team, a project, or an environment. Add agents to it next: each agent keeps its own spend account and its own limits, under this group.
+      </p>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        <div className="max-w-sm">
+          <Field label="Group name" value={name} onChange={setName} placeholder="e.g. travel team" />
+        </div>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <Button type="submit" disabled={busy || !name.trim()}>
+            {busy ? "Creating…" : "Create group and add an agent"}
+          </Button>
+          <Button kind="ghost" onClick={onCancel}>
+            Cancel
+          </Button>
+          <ErrorLine>{err}</ErrorLine>
+        </div>
+      </form>
+    </Panel>
   );
 }
