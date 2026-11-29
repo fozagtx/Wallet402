@@ -1,5 +1,3 @@
-![Wallet402 dashboard: one agent spend account and one group spend account]
-
 <img width="1280" height="745" alt="image" src="https://github.com/user-attachments/assets/4c14f62c-bff8-48ce-88af-5cadb5df580b" />
 
 
@@ -23,19 +21,15 @@ Spending cards for AI agents. Each agent gets its own Solana wallet and a budget
 | **Onchain limits** | Squads v4: each agent may pull up to $N a day, week or month, into its own wallet | Test and Live |
 | **Sign in** | Email, or Phantom with Sign In With Solana | Test |
 
-![One agent, one spend account: cards stacked behind each other]
-
-![A group spend account: cards fanned out]
 <img width="1280" height="745" alt="image" src="https://github.com/user-attachments/assets/3a20c3b5-c319-4efa-8177-4c803eb28920" />
 
 
-![Sign in with Phantom]
 <img width="1280" height="745" alt="image" src="https://github.com/user-attachments/assets/5849766e-d4b6-4162-9ff9-2556b6d1f6fd" />
 
 
 ## Social banner
 
-![Wallet402 social banner: Spending cards for AI agents] <img width="1200" height="630" alt="image" src="https://github.com/user-attachments/assets/4c882a2f-f528-49e8-9a16-08b7ca6759ca" />
+<img width="1200" height="630" alt="image" src="https://github.com/user-attachments/assets/4c882a2f-f528-49e8-9a16-08b7ca6759ca" />
 
 
 This is the image social media shows when a link to the site is shared. The file is public/readme-social-banner.png. Download it from there.
