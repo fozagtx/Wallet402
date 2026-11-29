@@ -127,7 +127,7 @@ export default async function Image() {
 
         {/* brand, top left: the stack mark, no wordmark in the mark itself */}
         <div style={{ position: "absolute", left: 56, top: 48, display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{ position: "relative", width: 34, height: 34, borderRadius: 9, background: INK, overflow: "hidden" }}>
+          <div style={{ position: "relative", width: 34, height: 34, borderRadius: 9, background: INK, overflow: "hidden", display: "flex" }}>
             <div style={{ position: "absolute", left: 7, top: 7, width: 16, height: 11, borderRadius: 3, background: "#c9b7f2" }} />
             <div style={{ position: "absolute", left: 9, top: 11, width: 16, height: 11, borderRadius: 3, background: "#f6a19a" }} />
             <div style={{ position: "absolute", left: 11, top: 15, width: 16, height: 11, borderRadius: 3, background: "#fbfbf8" }} />

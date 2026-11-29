@@ -6,11 +6,41 @@
 
 Spending cards for AI agents. Each agent gets its own Solana wallet and a budget, pays in USDC over x402, and gets a Visa card for exactly what it paid. You run the whole fleet from one dashboard.
 
-**Live (test mode):** https://getwallet402.vercel.app · Solana devnet, test USDC
+**Live:** [getwallet402.vercel.app](https://getwallet402.vercel.app) (test mode) · **Agent skill:** [/skill.md](https://getwallet402.vercel.app/skill.md) · **Agent tool:** [/agent.mjs](https://getwallet402.vercel.app/agent.mjs)
 
-## Why
+## What is it?
 
-Agents can decide what to buy. Paying is the risky part: hand an agent your card and it can spend your whole credit line, the number ends up in its logs, and stopping it means cancelling your card. Wallet402 gives each agent its own wallet, hard limits, and a fresh card per purchase.
+| Part | What it does | Mode |
+|---|---|---|
+| **Dashboard** | The fleet: every agent, its wallet, limits, orders, cards | Test |
+| **Groups** | A group for a team, a project, or an environment; each agent keeps its own spend account and limits | Test |
+| **Agent tool** | `onboard`, `budget`, `topup`, `buy`, `cards`, from the agent's own machine | Test |
+| **Agent API** | `claim`, `me`, `cards`, `pay`, `ack` | Test |
+| **Cards** | Pollar issues a Visa for exactly the paid amount | Test: paid orders wait as paid |
+| **Onchain limits** | Squads v4: each agent may pull up to $N a day, week or month, into its own wallet | Test and Live |
+| **Sign in** | Email, or Phantom with Sign In With Solana | Test |
+
+![One agent, one spend account: cards stacked behind each other](public/readme-single.png)
+
+![A group spend account: cards fanned out](public/readme-group.png)
+
+![Sign in with Phantom](public/readme-signin.png)
+
+## Social banner
+
+![Wallet402 social banner: Spending cards for AI agents](public/readme-social-banner.png)
+
+This is the image social media shows when a link to the site is shared. The file is public/readme-social-banner.png. Download it from there.
+
+## Why use it?
+
+Agents can decide what to buy. Paying is the risky part: hand an agent your card and it can spend your whole credit line, the number ends up in its logs, and stopping it means cancelling your card.
+
+**Your money stays with you.** The agent pays your wallet directly. Wallet402 holds zero keys and zero money.
+
+**Card numbers stay locked.** Your browser locks each card to the agent's own key (X25519 + AES 256 GCM, bound to the order). The server keeps the locked copy and deletes it once the agent has opened it.
+
+**One card per purchase,** capped at its own amount.
 
 ## How it works
 
@@ -31,38 +61,30 @@ Agents can decide what to buy. Paying is the risky part: hand an agent your card
    locked to the agent's key ─────────────────────▶ the agent key opens it
 ```
 
-* **Your money stays with you.** The agent pays your wallet directly. Wallet402 holds zero keys and zero money.
-* **Card numbers stay locked.** Your browser locks each card to the agent's own key (X25519 + AES 256 GCM, bound to the order). The server keeps the locked copy and deletes it once the agent has opened it.
-* **One card per purchase,** capped at its own amount.
-
-## Dashboard
-
-![One agent, one spend account: cards stacked behind each other](public/readme-single.png)
-
-![A group spend account: cards fanned out](public/readme-group.png)
-
-![Sign in with Phantom](public/readme-signin.png)
-
 ## Integrations
 
 Each integration has its own file. Open it to see the job, the keys it needs, and the entry points.
 
-* [Pollar](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/pollarIntegration.ts) · Sign in, your wallet, and the Visa cards in Live (`issueCard`, `revealCardSecrets`)
-* [Supabase](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/supabaseIntegration.ts) · Agents, limits, orders, history; live updates to the dashboard
-* [Squads v4](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/squadsIntegration.ts) · Onchain spending limits through the Squads program `SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf`
-* [Solana](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/solanaIntegration.ts) · USDC payments over x402, settled on Solana
-* [Phantom](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/phantomIntegration.ts) · Connect Phantom to sign the onchain actions, and sign in with Phantom
-* [Agent](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/agentIntegration.ts) · The agent tool and the Agent API: onboard with a setup code, budget, topup, buy, cards
+| Tool | Job | File |
+|---|---|---|
+| **Pollar** | Sign in, your wallet, and the Visa cards in Live (`issueCard`, `revealCardSecrets`) | [pollarIntegration.ts](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/pollarIntegration.ts) |
+| **Supabase** | Agents, limits, orders, history; live updates to the dashboard | [supabaseIntegration.ts](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/supabaseIntegration.ts) |
+| **Squads v4** | Onchain spending limits through the Squads program `SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf` | [squadsIntegration.ts](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/squadsIntegration.ts) |
+| **Solana** | USDC payments over x402, settled on Solana | [solanaIntegration.ts](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/solanaIntegration.ts) |
+| **Phantom** | Connect Phantom to sign the onchain actions, and sign in with Phantom | [phantomIntegration.ts](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/phantomIntegration.ts) |
+| **Agent** | The agent tool and the Agent API: onboard with a setup code, budget, topup, buy, cards | [agentIntegration.ts](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/agentIntegration.ts) |
 
 ## Spend controls
 
-* **Per card, per period, in total.** For example "$20 every 5 days". Checked in one SQL call that locks the agent, so two purchases at once cannot both slip under a limit. Editable any time on the agent page.
-* **Ask me first.** Purchases over an amount you set wait for your OK at the top of **Cards**.
-* **Pause.** Pause an agent and it cannot buy anything; anything it was waiting on is cancelled at once.
-* **Onchain limit.** A hard cap Solana enforces itself, through Squads. See the Squads integration above.
-* **Groups and logos.** Group agents; each shows its logo (Claude Code, Codex, Grok, Muse, Cursor, Copilot).
-* **History.** Every change: who, what, when. The log grows by appends. The database refuses edits.
-* **Webhooks.** Optional, signed (`Wallet402-Signature: t=…,v1=HMAC SHA256`), for approvals, rejections and ready cards.
+| Control | What it does |
+|---|---|
+| **Per card, per period, in total** | For example "$20 every 5 days". Checked in one SQL call that locks the agent, so two purchases at once cannot both slip under a limit. Editable any time on the agent page. |
+| **Ask me first** | Purchases over an amount you set wait for your OK at the top of **Cards**. |
+| **Pause** | Pause an agent and it cannot buy anything; anything it was waiting on is cancelled at once. |
+| **Onchain limit** | A hard cap Solana enforces itself, through Squads. See the Squads integration above. |
+| **Groups and logos** | Group agents; each shows its logo (Claude Code, Codex, Grok, Muse, Cursor, Copilot). |
+| **History** | Every change: who, what, when. The log grows by appends. The database refuses edits. |
+| **Webhooks** | Optional, signed (`Wallet402-Signature: t=…,v1=HMAC SHA256`), for approvals, rejections and ready cards. |
 
 ## Onchain limits with Squads
 
@@ -84,8 +106,13 @@ Wallet402 deploys zero contracts. Everything onchain is an existing, audited Sol
 
 ## Test and Live
 
-* **Test** (this deployment): Solana devnet and test USDC. Everything works. The card itself waits: Pollar's card provider runs in Live, so paid orders wait as **paid**.
-* **Live**: a separate deployment with Live Pollar keys (Cards on), mainnet USDC, a mainnet x402 facilitator and its own database, so test data stays apart from real money. Real cards are issued here.
+| | Test | Live |
+|---|---|---|
+| **Network** | Solana devnet | Mainnet |
+| **Money** | Test USDC | Mainnet USDC |
+| **Cards** | Paid orders wait as **paid** | Real cards are issued |
+| **Pollar keys** | Test keys, Cards off | Live keys, Cards on |
+| **Data** | Test data | Real money, separate database |
 
 ## Demo in 2 minutes
 
@@ -108,7 +135,7 @@ node wallet402.mjs buy --wallet demo --amount 1 --purpose "Domain renewal"
 
 The wallet agents pay into needs a devnet USDC account before the first payment; any faucet transfer to it creates one.
 
-## Run it yourself
+## Install
 
 Requires Node.js 22+.
 
@@ -123,6 +150,24 @@ npm run dev
 1. In the Supabase SQL Editor, run the files in `supabase/migrations/` in order: `0001_init.sql`, `0002_spending_period.sql`, `0003_agent_brand.sql`, `0004_squads.sql`.
 2. In the Pollar dashboard (Test mode = devnet), under Developers → Websites, add your site to **Allowed origins** and `/signin` to **Allowed redirect URIs**. Use the `sec_testnet_…` key as `POLLAR_SECRET_KEY`.
 3. Sign in, then **Agents → New agent** and onboard it as in the demo, with `WALLET402_URL=http://localhost:3000`.
+
+## Configuration
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_POLLAR_PUBLISHABLE_KEY` | Yes | Pollar publishable key (`pub_testnet_...`) |
+| `POLLAR_SECRET_KEY` | Yes | Pollar secret key, server side (`sec_testnet_...`) |
+| `NEXT_PUBLIC_RPC_URL` | Yes | Solana RPC, devnet by default |
+| `NEXT_PUBLIC_USDC_MINT` | Yes | Devnet USDC mint |
+| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Realtime broadcast; every table is closed to it |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Server side |
+| `NEXT_PUBLIC_SITE_URL` | No | Public URL, used in links the API hands agents; defaults to the request origin |
+| `X402_FACILITATOR_URL` | No | x402 facilitator that pays agents' transaction fees; defaults to https://www.x402.org/facilitator |
+| `NEXT_PUBLIC_CARD_LIMIT_FREQUENCY` | No | How each card's limit is sent to Pollar; defaults to `allTime` |
+| `NEXT_PUBLIC_CARD_LIMIT_UNIT` | No | Limit units sent to Pollar; defaults to `dollars` |
+
+Keep keys in `.env.local` and in Vercel.
 
 ## Agent commands
 
@@ -142,19 +187,35 @@ The agent's key stays on its machine in `~/.wallet402/keys/`, and its API key in
 
 Send `Authorization: Bearer <api key>`.
 
-* `POST /api/v1/agents/claim` · `{ claim_code, wallet_address, seal_public_key, webhook_url? }` → API key
-* `GET /api/v1/me` · Limits, spend, what's left, balance, onchain allowance
-* `POST /api/v1/cards` · `{ amount_usd, purpose }`, optional `Idempotency-Key` → 201 / 202 / 403
-* `GET|POST /api/v1/cards/:id/pay` · x402: 402 with what to pay, or settle `PAYMENT-SIGNATURE`
-* `GET /api/v1/cards/:id` · The order; once ready, the locked card
-* `POST /api/v1/cards/:id/ack` · Card opened: delete the locked copy
+| Endpoint | What it does |
+|---|---|
+| `POST /api/v1/agents/claim` | Trade the setup code for an API key |
+| `GET /api/v1/me` | Limits, spend, what's left, balance, onchain allowance |
+| `POST /api/v1/cards` | Create an order; 201 / 202 / 403 |
+| `GET\|POST /api/v1/cards/:id/pay` | x402: 402 with what to pay, or settle `PAYMENT-SIGNATURE` |
+| `GET /api/v1/cards/:id` | The order; once ready, the locked card |
+| `POST /api/v1/cards/:id/ack` | Card opened: delete the locked copy |
 
-## Known limits
+The claim body: `{ claim_code, wallet_address, seal_public_key, webhook_url? }`. The cards body: `{ amount_usd, purpose }`, optional `Idempotency-Key`.
+
+## Important limits
 
 * Cards are issued from your open dashboard tab, because Pollar's card calls need your own session.
 * Pollar types `issueCard`'s `limit` without units; Wallet402 sends dollars, all time (`NEXT_PUBLIC_CARD_LIMIT_UNIT`, `NEXT_PUBLIC_CARD_LIMIT_FREQUENCY`). To confirm with Pollar.
 * Pollar has no freeze call; each card is capped at its own amount.
 * Squads periods are a day, week or month; "every 5 days" is enforced by Wallet402's own limit check.
+
+## Update
+
+```bash
+git pull && npm install && npm run build
+```
+
+Pushing to `main` deploys to Vercel.
+
+## Remove
+
+Delete the Vercel project and the Supabase project, and revoke the Pollar keys.
 
 ## Development
 
@@ -165,5 +226,3 @@ npm test                                       # unit tests: limits, sealing, OW
 SCRATCH_DB_URL=postgres://… npm run test:sql   # the spend policy on a scratch Postgres (all migrations)
 npm run build
 ```
-
-Pushing to `main` deploys to Vercel.
