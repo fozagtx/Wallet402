@@ -73,6 +73,7 @@ Each integration has its own file. Open it to see the job, the keys it needs, an
 | **Solana** | USDC payments over x402, settled on Solana | [solanaIntegration.ts](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/solanaIntegration.ts) |
 | **Phantom** | Connect Phantom to sign the onchain actions, and sign in with Phantom | [phantomIntegration.ts](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/phantomIntegration.ts) |
 | **Agent** | The agent tool and the Agent API: onboard with a setup code, budget, topup, buy, cards | [agentIntegration.ts](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/agentIntegration.ts) |
+| **Solana app** | How all six tools combine into one commerce flow: sign in, vault limits, USDC payment, Visa card | [solanaAppIntegration.ts](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/solanaAppIntegration.ts) |
 
 ## Spend controls
 
