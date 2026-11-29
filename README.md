@@ -1,3 +1,5 @@
+![Wallet402 dashboard: one agent spend account and one group spend account](public/readme-hero.png)
+
 <img src="src/app/icon.svg" width="64" height="64" alt="Wallet402 logo">
 
 # Wallet402
@@ -26,12 +28,20 @@ Agents can decide what to buy. Paying is the risky part: hand an agent your card
               └─ otherwise ───────────────────▶ pays 5 USDC over x402, settled on Solana
  Cards (your open tab):
    Pollar issues a $5 Visa, revealed on your device,
-   locked to the agent's key ─────────────────────▶ only the agent can open it
+   locked to the agent's key ─────────────────────▶ the agent key opens it
 ```
 
-* **No custody.** The agent pays your wallet directly. Wallet402 holds no keys and no money.
-* **Card numbers are never stored readable.** Your browser locks each card to the agent's own key (X25519 + AES 256 GCM, bound to the order). The server keeps only the locked copy and deletes it once the agent has opened it.
+* **Your money stays with you.** The agent pays your wallet directly. Wallet402 holds zero keys and zero money.
+* **Card numbers stay locked.** Your browser locks each card to the agent's own key (X25519 + AES 256 GCM, bound to the order). The server keeps the locked copy and deletes it once the agent has opened it.
 * **One card per purchase,** capped at its own amount.
+
+## Dashboard
+
+![One agent, one spend account: cards stacked behind each other](public/readme-single.png)
+
+![A group spend account: cards fanned out](public/readme-group.png)
+
+![Sign in with Phantom](public/readme-signin.png)
 
 ## Integrations
 
@@ -42,6 +52,7 @@ Each integration has its own file. Open it to see the job, the keys it needs, an
 * [Squads v4](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/squadsIntegration.ts) · Onchain spending limits through the Squads program `SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf`
 * [Solana](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/solanaIntegration.ts) · USDC payments over x402, settled on Solana
 * [Phantom](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/phantomIntegration.ts) · Connect Phantom to sign the onchain actions, and sign in with Phantom
+* [Agent](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/agentIntegration.ts) · The agent tool and the Agent API: onboard with a setup code, budget, topup, buy, cards
 
 ## Spend controls
 
@@ -50,18 +61,18 @@ Each integration has its own file. Open it to see the job, the keys it needs, an
 * **Pause.** Pause an agent and it cannot buy anything; anything it was waiting on is cancelled at once.
 * **Onchain limit.** A hard cap Solana enforces itself, through Squads. See the Squads integration above.
 * **Groups and logos.** Group agents; each shows its logo (Claude Code, Codex, Grok, Muse, Cursor, Copilot).
-* **History.** Every change: who, what, when. Append only: the database refuses edits.
+* **History.** Every change: who, what, when. The log grows by appends. The database refuses edits.
 * **Webhooks.** Optional, signed (`Wallet402-Signature: t=…,v1=HMAC SHA256`), for approvals, rejections and ready cards.
 
-## Onchain limits with Squads: no smart contract of our own
+## Onchain limits with Squads
 
-Wallet402 deploys **no smart contract**. Everything onchain is an existing, audited Solana program.
+Wallet402 deploys zero contracts. Everything onchain is an existing, audited Solana program.
 
-* **Spending limits: Squads v4** `SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf` (devnet and mainnet). Your Squads wallet holds the agents money. Each agent may pull up to $N a day, week or month, only into its own wallet. Over the limit Solana refuses (`SpendingLimitExceeded`); to any other wallet too (`InvalidDestination`).
+* **Spending limits: Squads v4** `SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf` (devnet and mainnet). Your Squads wallet holds the agents money. Each agent may pull up to $N a day, week or month, into its own wallet. Over the limit Solana refuses (`SpendingLimitExceeded`); to any other wallet too (`InvalidDestination`).
 * **Payments: SPL Token + the x402 facilitator.** The agent's exact USDC transfer; the facilitator settles it and pays the fee.
 * **Wallets: System and SPL Token programs.** The agents wallets and yours.
 
-**In the dashboard** (you stay signed in with email; your Solana wallet is linked only to sign):
+**In the dashboard** (you stay signed in with email; your Solana wallet is linked to sign):
 
 1. **Cards → Onchain wallet → Add Phantom** (or Solflare / Backpack), then **Create**. In Phantom, turn on Testnet mode for devnet.
 2. **Add USDC** to it.
@@ -73,8 +84,8 @@ Wallet402 deploys **no smart contract**. Everything onchain is an existing, audi
 
 ## Test and Live
 
-* **Test** (this deployment): Solana devnet and test USDC. Everything works except the card itself: Pollar's card provider only exists in Live, so paid orders wait as **paid**.
-* **Live**: a separate deployment with Live Pollar keys (Cards on), mainnet USDC, a mainnet x402 facilitator and its own database, so test data never mixes with real money. Real cards are issued here.
+* **Test** (this deployment): Solana devnet and test USDC. Everything works. The card itself waits: Pollar's card provider runs in Live, so paid orders wait as **paid**.
+* **Live**: a separate deployment with Live Pollar keys (Cards on), mainnet USDC, a mainnet x402 facilitator and its own database, so test data stays apart from real money. Real cards are issued here.
 
 ## Demo in 2 minutes
 
@@ -93,7 +104,7 @@ node wallet402.mjs onboard --claim W4-XXXX-XXXX --wallet demo
 node wallet402.mjs buy --wallet demo --amount 1 --purpose "Domain renewal"
 ```
 
-**Cards** shows the order as paid, with its Solana transaction. Ask for more than the limit and the agent is told no, and how much is left.
+**Cards** shows the order as paid, with its Solana transaction. Ask for more than the limit and the agent gets a refusal with how much is left.
 
 The wallet agents pay into needs a devnet USDC account before the first payment; any faucet transfer to it creates one.
 
@@ -115,7 +126,7 @@ npm run dev
 
 ## Agent commands
 
-Agents don't need this repo. The site serves the tool as one file, `/agent.mjs` (Node 20+); [`/skill.md`](https://getwallet402.vercel.app/skill.md) tells the agent how to use it.
+Agents don't need this repo. The site serves the tool as one file, `/agent.mjs` (Node 20+); [`/skill.md`](https://getwallet402.vercel.app/skill.md) tells the agent how to use it. The server side of the tool and the API lives in the [Agent integration](https://github.com/fozagtx/Wallet402/blob/main/src/lib/integrations/agentIntegration.ts).
 
 ```bash
 node wallet402.mjs onboard --claim W4-XXXX-XXXX --wallet travel-booker   # connect with the setup code
@@ -142,7 +153,7 @@ Send `Authorization: Bearer <api key>`.
 
 * Cards are issued from your open dashboard tab, because Pollar's card calls need your own session.
 * Pollar types `issueCard`'s `limit` without units; Wallet402 sends dollars, all time (`NEXT_PUBLIC_CARD_LIMIT_UNIT`, `NEXT_PUBLIC_CARD_LIMIT_FREQUENCY`). To confirm with Pollar.
-* Pollar has no freeze call yet; each card is capped at its own amount instead.
+* Pollar has no freeze call; each card is capped at its own amount.
 * Squads periods are a day, week or month; "every 5 days" is enforced by Wallet402's own limit check.
 
 ## Development
